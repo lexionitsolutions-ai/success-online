@@ -425,6 +425,12 @@ test('application statuses use the requested labels and keep rejected cases visi
   assert.equal(run("isActiveCase({status:'Rejected',payment_state:'paid',document_state:'complete'})"),true);
   run("me={id:'office',role:'backoffice'};const workflowItem={id:'case',backoffice:{id:'office'},status:'Assigned',payment_state:'paid',document_state:'complete'};");
   assert.match(run('progressControls(workflowItem)'),/Documents OK/);
+  assert.doesNotMatch(run('progressControls(workflowItem)'),/<option[^>]*value="Correction Required"/);
+  assert.match(run('progressControls(workflowItem)'),/Return to sales/);
+  run("workflowItem.document_state='missing'");
+  assert.doesNotMatch(run('progressControls(workflowItem)'),/id="nextStatus"|Update status/);
+  assert.match(run('progressControls(workflowItem)'),/Return to sales/);
+  run("workflowItem.document_state='complete'");
   assert.doesNotMatch(run('progressControls(workflowItem)'),/Customer Action Required/);
   run("workflowItem.status='Rejected'");
   assert.match(run('progressControls(workflowItem)'),/Application Resubmitted/);
@@ -459,14 +465,15 @@ test('returning a case to sales requires instructions and uses correction status
   const note={value:' ',focus(){this.focused=true;}};
   const status={value:'Ready to Submit'};
   context.document.querySelector=selector=>selector==='#note'?note:selector==='#nextStatus'?status:null;
-  run("let returned;progress=async id=>{returned=id;};");
+  run("let returned;progress=async (id,status)=>{returned={id,status};};");
   await run("returnCaseToSales('c1')");
   assert.equal(run('returned'),undefined);
   assert.equal(note.focused,true);
   note.value='Please replace the blurry document';
   await run("returnCaseToSales('c1')");
-  assert.equal(status.value,'Correction Required');
-  assert.equal(run('returned'),'c1');
+  assert.equal(status.value,'Ready to Submit');
+  assert.equal(run('returned.id'),'c1');
+  assert.equal(run('returned.status'),'Correction Required');
 });
 
 test('background updates avoid unnecessary redraws and defer changed lists until forms close',async()=>{

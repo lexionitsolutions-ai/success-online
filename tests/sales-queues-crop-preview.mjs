@@ -38,8 +38,12 @@ try {
   const upload=()=>page.locator('input[type=file]').first().setInputFiles({name:'scan.png',mimeType:'image/png',buffer:Buffer.from(png,'base64')});
   await upload();
   await page.locator('.document-crop-dialog').waitFor();
-  await page.locator('[data-crop-edge="0"]').fill('200');await page.locator('[data-crop-edge="0"]').dispatchEvent('input');
-  await page.locator('[data-crop-edge="2"]').fill('800');await page.locator('[data-crop-edge="2"]').dispatchEvent('input');
+  assert.equal(await page.locator('.document-crop-dialog input[type=range]').count(),0);
+  const rectangleStage=await page.locator('.document-crop-stage').boundingBox();
+  await page.mouse.move(rectangleStage.x+rectangleStage.width*.2,rectangleStage.y);
+  await page.mouse.down();
+  await page.mouse.move(rectangleStage.x+rectangleStage.width*.8,rectangleStage.y+rectangleStage.height,{steps:10});
+  await page.mouse.up();
   mkdirSync('deliverables/sales-queues',{recursive:true});
   await page.screenshot({path:'deliverables/sales-queues/document-crop.png'});
   await page.getByRole('button',{name:'Use crop',exact:true}).click();
@@ -82,7 +86,8 @@ try {
   await page.screenshot({path:'deliverables/sales-queues/pending-documents-marathi.png',fullPage:true});
   await page.evaluate(()=>testWorkflow('Assigned'));
   assert.match(await page.locator('#nextStatus').innerText(),/कागदपत्रे योग्य आहेत/);
-  assert.match(await page.locator('#nextStatus').innerText(),/कागदपत्रे प्रलंबित/);
+  assert.doesNotMatch(await page.locator('#nextStatus').innerText(),/कागदपत्रे प्रलंबित/);
+  assert.equal(await page.locator('.return-to-sales').count(),1);
   await page.evaluate(()=>testWorkflow('Ready to Submit'));
   assert.match(await page.locator('#nextStatus').innerText(),/अर्ज सादर केला/);
   assert.match(await page.locator('#nextStatus').innerText(),/अर्ज पुन्हा सादर केला/);
