@@ -21,6 +21,37 @@ function client() {
   return { context, run: source => vm.runInContext(source, context) };
 }
 
+test('government tracking controls are restricted to assigned staff and render official text safely',()=>{
+  const {run}=client();
+  run(`me={id:'office',role:'backoffice'};const tracked={id:'p1',status:'Under Government Review',service:{slug:'passport'},backoffice:{id:'office'},governmentTracking:{enabled:true,status:'<script>unsafe</script>',lastError:{code:'unavailable',message:'<img src=x>'},history:[{status:'Pending',at:'2026-11-30T00:00:00Z'}]}};`);
+  let html=run('governmentTrackingPanel(tracked)');
+  assert.match(html,/name="fileNumber"/);assert.match(html,/Check now/);assert.match(html,/Awaiting activation/);
+  assert.ok(html.includes('&lt;script&gt;'));assert.ok(!html.includes('<script>unsafe'));
+  assert.ok(html.includes('&lt;img src=x&gt;'));
+  run("me={id:'sales',role:'sales'}");html=run('governmentTrackingPanel(tracked)');
+  assert.doesNotMatch(html,/name="fileNumber"|Check now|Save tracking/);assert.match(html,/Pending/);
+  run("me={id:'another',role:'backoffice'}");assert.doesNotMatch(run('governmentTrackingPanel(tracked)'),/Save tracking details/);
+  run("me={id:'admin',role:'admin'};tracked.service.slug='gazette'");
+  html=run('governmentTrackingPanel(tracked)');assert.match(html,/name="applicantId"/);assert.match(html,/name="registrationNumber"/);
+  run("tracked.status='Closed'");assert.doesNotMatch(run('governmentTrackingPanel(tracked)'),/Save tracking details/);
+  assert.equal(run("governmentTrackingPanel({service:{slug:'pan'}})"),'');
+});
+
+test('admin and back office have a common progress button and concise service tracker headers',()=>{
+  const {run}=client();
+  for(const role of ['admin','backoffice']) {
+    run(`me={id:'employee',role:'${role}',name:'Employee',username:'employee'};cases=[];`);
+    assert.match(run('shell("")'),/track-all-progress-button/);
+  }
+  run("me={id:'sales',role:'sales',name:'Sales',username:'sales'}");
+  assert.doesNotMatch(run('shell("")'),/track-all-progress-button/);
+  const html=run("governmentTrackingPanel({id:'c',service:{slug:'caste-validity'},status:'Assigned',governmentTrackingCapability:{name:'Caste Validity Certificate',mode:'manual',provider:'manual',portalUrl:'https://cvc.barti.in/',note:'Remove this long paragraph'}})");
+  assert.match(html,/Automatic tracking: Not available/);assert.match(html,/https:\/\/cvc.barti.in\//);
+  assert.doesNotMatch(html,/Remove this long paragraph|tracking\. Internal case/);
+  const support=run("governmentProgressBody({cases:[],services:[{name:'Caste Validity',mode:'manual',portalUrl:'https://cvc.barti.in/',note:'Remove this long paragraph'}]})");
+  assert.doesNotMatch(support,/Remove this long paragraph/);assert.match(support,/Official tracker/);
+});
+
 test('every service shows the business-supplied average timeline and its qualifiers',()=>{
   const {context,run}=client();
   context.timelineServices=serviceCatalog;

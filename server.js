@@ -30,6 +30,8 @@ import {announcementSchema, createAnnouncements} from './announcements.js';
 import {staffPerformance} from './staff-performance.js';
 import {cashAccount,cashSummary,CASH_SALES_ID} from './cash-payments.js';
 import {deleteUnpaidCase,paymentBlocksDeletion} from './case-deletion.js';
+import {GOVERNMENT_TRACKING_KEY,publicTracking,createGovernmentTracking} from './government-tracking.js';
+import {governmentService} from './government-tracking-services.js';
 
 if (existsSync('.env')) loadEnvFile('.env');
 
@@ -440,7 +442,7 @@ async function caseRows(rows) {
     const cashPlan=cashAccounts.find(a=>a.case_id===c.id);
     const cashPayment=cashSummary(cashPlan,payments.filter(p=>p.case_id===c.id));
     const pendingUploads=(rawDetails[INTAKE_UPLOADS]?.finalized===false ? rawDetails[INTAKE_UPLOADS].files.filter(file=>!file.documentId || !documents.some(doc=>doc.id===file.documentId)) : []).map(({key,docType,fileName})=>({key,docType,fileName}));
-    return {...c,additionalPayment:rawDetails[ADDITIONAL_PAYMENT_KEY]?.amount || 0,adminPaymentApproval:rawDetails[ADMIN_APPROVAL_KEY] || null,discount:JSON.parse(c.details_json || '{}')[DISCOUNT_KEY]?.amount || 0,syntheticTest:isAcceptanceCase(c,SESSION_SECRET),pendingUploads,quote:quotedServices.includes(serviceMap.get(c.service_id)?.slug) ? caseQuote(c) : null,deletionAllowed:c.status!=='Deleted' && !paymentBlocksDeletion(c,paymentHistory.filter(p=>p.case_id===c.id)),uploads,cashPayment,cashReceipts:cashPayment?payments.filter(p=>p.case_id===c.id && (['cash','balance_upi'].includes(p.gateway) || p.gateway==='direct_upi' && ['PAID','verified','offline_approved','REFUNDED'].includes(p.status))).map(p=>({id:p.id,amount:p.amount,method:p.gateway==='cash'?'Cash':'UPI',status:p.status,created_at:p.created_at,verified_at:p.verified_at,utr:p.transaction_id})):[],details_json:JSON.stringify(details),payment_state:cashPayment ? cashPayment.releaseAllowed?'paid':cashPayment.processingAllowed?'partially_paid':'unpaid' : payment ? ['PAID','verified','offline_approved'].includes(payment.status) ? 'paid' : payment.status : 'unpaid',document_state:missing?'missing':'complete',customer:customerMap.get(c.customer_id),service:serviceMap.get(c.service_id),variant:{...variant,fields:json(variant,'fields_json',[]),documents:requirements},details,payment,received_document:['Closed','Delivered'].includes(c.status) && received && (!cashPayment || cashPayment.releaseAllowed) ? publicDocument(received) : null,amounts:cashPlan?{serviceCharge:cashPlan.service_charge,officialFee:cashPlan.official_fee,tax:cashPlan.tax,total:cashPlan.total}:payment ? {serviceCharge:payment.service_charge,officialFee:payment.official_fee,tax:payment.tax,total:payment.amount} : discountedAmounts(caseQuote(c) ? quoteAmounts(caseQuote(c)) : amounts(variant,details,customPriceMap.get(c.sales_user_id + ':' + c.variant_id)),JSON.parse(c.details_json || '{}')),sales:publicUser(userMap.get(c.sales_user_id)),backoffice:publicUser(userMap.get(c.backoffice_user_id))};
+    return {...c,governmentTrackingCapability:governmentService(serviceMap.get(c.service_id)?.slug),governmentTracking:publicTracking(rawDetails[GOVERNMENT_TRACKING_KEY]),additionalPayment:rawDetails[ADDITIONAL_PAYMENT_KEY]?.amount || 0,adminPaymentApproval:rawDetails[ADMIN_APPROVAL_KEY] || null,discount:JSON.parse(c.details_json || '{}')[DISCOUNT_KEY]?.amount || 0,syntheticTest:isAcceptanceCase(c,SESSION_SECRET),pendingUploads,quote:quotedServices.includes(serviceMap.get(c.service_id)?.slug) ? caseQuote(c) : null,deletionAllowed:c.status!=='Deleted' && !paymentBlocksDeletion(c,paymentHistory.filter(p=>p.case_id===c.id)),uploads,cashPayment,cashReceipts:cashPayment?payments.filter(p=>p.case_id===c.id && (['cash','balance_upi'].includes(p.gateway) || p.gateway==='direct_upi' && ['PAID','verified','offline_approved','REFUNDED'].includes(p.status))).map(p=>({id:p.id,amount:p.amount,method:p.gateway==='cash'?'Cash':'UPI',status:p.status,created_at:p.created_at,verified_at:p.verified_at,utr:p.transaction_id})):[],details_json:JSON.stringify(details),payment_state:cashPayment ? cashPayment.releaseAllowed?'paid':cashPayment.processingAllowed?'partially_paid':'unpaid' : payment ? ['PAID','verified','offline_approved'].includes(payment.status) ? 'paid' : payment.status : 'unpaid',document_state:missing?'missing':'complete',customer:customerMap.get(c.customer_id),service:serviceMap.get(c.service_id),variant:{...variant,fields:json(variant,'fields_json',[]),documents:requirements},details,payment,received_document:['Closed','Delivered'].includes(c.status) && received && (!cashPayment || cashPayment.releaseAllowed) ? publicDocument(received) : null,amounts:cashPlan?{serviceCharge:cashPlan.service_charge,officialFee:cashPlan.official_fee,tax:cashPlan.tax,total:cashPlan.total}:payment ? {serviceCharge:payment.service_charge,officialFee:payment.official_fee,tax:payment.tax,total:payment.amount} : discountedAmounts(caseQuote(c) ? quoteAmounts(caseQuote(c)) : amounts(variant,details,customPriceMap.get(c.sales_user_id + ':' + c.variant_id)),JSON.parse(c.details_json || '{}')),sales:publicUser(userMap.get(c.sales_user_id)),backoffice:publicUser(userMap.get(c.backoffice_user_id))};
   });
 }
 function amounts(v, details = {}, override) { const p=servicePrices.get(v.id);const base=priceAmounts(v,p?.price,p?.original,override);return json(v,'fields_json',[]).some(f=>[IntakeRules.available,IntakeRules.addressProof].includes(f.label)) ? IntakeRules.withSurcharge(base,details) : base; }
@@ -450,6 +452,7 @@ async function caseDetailData(c, user) {
     all('SELECT * FROM documents WHERE case_id=$id ORDER BY created_at', { $id:c.id }),
     all('SELECT n.*,u.name actor FROM notes n JOIN users u ON u.id=n.actor_id WHERE case_id=$id ORDER BY created_at', { $id:c.id })
   ]);
+  item.governmentTracking=publicTracking(json(c,'details_json',{})[GOVERNMENT_TRACKING_KEY],user.role==='admin' || user.role==='backoffice' && c.backoffice_user_id===user.id);
   item.reupload = reuploadState(item, documents, notes);
   return { case:item, documents:documents.filter(d=>!(user.role==='sales' && d.doc_type===RECEIVED_DOCUMENT_TYPE && item.cashPayment && !item.cashPayment.releaseAllowed)).map(publicDocument), notes:user.role==='sales' ? notes.filter(note=>note.visibility==='sales') : notes };
 }
@@ -1351,6 +1354,7 @@ async function preserveServicePrices() {
   for(const v of await all('SELECT v.*,s.slug service_slug FROM variants v JOIN services s ON s.id=v.service_id')) await run('INSERT INTO service_prices(variant_id,price,original_price,original_config) VALUES ($id,$price,$price,$original) ON CONFLICT(variant_id) DO NOTHING',{$id:v.id,$price:v.service_charge,$original:JSON.stringify({serviceCharge:v.service_charge,officialFee:v.official_fee,taxRate:v.tax_rate,...(['income-certificate','domicile-certificate','caste-certificate','police-clearance'].includes(v.service_slug) ? {testPricingExempt:true} : {})})});
 }
 let initialization;
+const governmentTracking=createGovernmentTracking({db,requireUser,canSee,staffCanReadCase,body,send,caseDetailData,isSynthetic:c=>isAcceptanceCase(c,SESSION_SECRET)});
 export async function initialize({setup = false} = {}) {
   if (setup || !db.cloud) {
     if (!db.cloud) await migrate();
@@ -1384,6 +1388,9 @@ export async function handler(req, res) {
     initialization ||= initialize().catch(error => { initialization = null; throw error; });
     await initialization;
     if (!url.pathname.startsWith('/api/')) return staticFile(req, res, url);
+    // Portal requests run outside a database transaction; the tracker takes short
+    // row locks only when claiming and storing a check.
+    if(await governmentTracking.handle(req,res,url)) return;
     // Commit before sending success; a database failure must not appear successful.
     let response;
     const buffered = {

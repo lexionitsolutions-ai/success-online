@@ -19,6 +19,10 @@ Chrome/Edge, `BROWSER_EXECUTABLE`, or Playwright's installed Chromium.
 
 ## Stack
 
+All service cases include government application progress, with a common admin/back-office checker for supported portals and manual follow-up for other services.
+See [tracking setup and validation](docs/government-tracking.md) for back-office
+fields, cron activation, portal limitations, and the live verification still needed.
+
 Node 24, an asynchronous Node API, static HTML/CSS/JS, PostgreSQL through Supabase's transaction pooler, and private Supabase Storage. Local development can use built-in SQLite when DATABASE_URL is unset. The cloud deployment uses the committed Vercel API entry point and configuration.
 
 ## Run locally

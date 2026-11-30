@@ -697,7 +697,7 @@ function shell(content) {
     <div class="workspace">
       <header class="top">
         <div class="top-identity"><div class="mobile-brand">${brandMark()}<div><strong>Success Online</strong><small>${h(roleName(me.role))}</small></div></div><p class="desktop-identity">${h(me.name)} <span class="role">${h(roleName(me.role))}</span></p></div>
-        <div class="top-actions"><button class="workspace-notification-button" aria-label="Open notifications" onclick="setView('notifications')">${icon('notifications')}<span data-unread-count ${caseNotifications.length?'':'hidden'}>${caseNotifications.length}</span></button>${languageToggle()}${canCreate?`<button class="primary new-case-button" onclick="startCase()">${icon('plus')}<span>New Case</span></button>`:''}<details class="profile"><summary class="profile-button" aria-label="Open profile menu"><span class="avatar">${h(initials)}</span></summary><div class="profile-menu"><p class="eyebrow">Your account</p><strong>${h(me.name)}</strong><small>${h(roleName(me.role))}</small><div class="profile-login"><span>Staff login</span><strong>${h(me.username)}</strong></div><button onclick="setView('dashboard')">${icon('dashboard')}Live Dashboard</button><button onclick="switchAccount()">${icon('switch')}Switch account</button><button class="profile-signout" onclick="logout()">${icon('logout')}Sign out</button></div></details></div>
+        <div class="top-actions"><button class="workspace-notification-button" aria-label="Open notifications" onclick="setView('notifications')">${icon('notifications')}<span data-unread-count ${caseNotifications.length?'':'hidden'}>${caseNotifications.length}</span></button>${languageToggle()}${['admin','backoffice'].includes(me.role)?`<button class="quiet track-all-progress-button" onclick="openGovernmentProgress(true)">${icon('activity')}<span>Track all progress</span></button>`:''}${canCreate?`<button class="primary new-case-button" onclick="startCase()">${icon('plus')}<span>New Case</span></button>`:''}<details class="profile"><summary class="profile-button" aria-label="Open profile menu"><span class="avatar">${h(initials)}</span></summary><div class="profile-menu"><p class="eyebrow">Your account</p><strong>${h(me.name)}</strong><small>${h(roleName(me.role))}</small><div class="profile-login"><span>Staff login</span><strong>${h(me.username)}</strong></div><button onclick="setView('dashboard')">${icon('dashboard')}Live Dashboard</button><button onclick="switchAccount()">${icon('switch')}Switch account</button><button class="profile-signout" onclick="logout()">${icon('logout')}Sign out</button></div></details></div>
       </header>
       <main class="content">${content}</main>
       <nav class="mobile-nav" aria-label="Mobile navigation">${primaryLinks.map(item=>navButton(item,true)).join('')}${moreLinks.length?`<details class="mobile-more"><summary class="${moreLinks.includes(view)?'active':''}">${icon('more')}<span>More</span></summary><div class="more-menu"><p class="eyebrow">Admin workspace</p>${moreLinks.map(item=>navButton(item)).join('')}</div></details>`:''}</nav>
@@ -787,6 +787,7 @@ async function refreshCaseUpdates() {
     announcementsUnavailable = Boolean(announcementData.unavailable);
     if (casesChanged || (announcementsChanged && view==='dashboard')) caseListNeedsRender = true;
     cases = caseData.cases.filter(c=>!deletedCaseIds.has(c.id));
+    refreshGovernmentTrackingDisplay();
     caseNotifications = noticeData.notifications || [];
     lastWorkspaceRefresh=new Date();
     updateCaseIndicators();
@@ -936,7 +937,7 @@ function caseTable(rows, completed = false) {
     <td><strong><button class="case-link" onclick="event.stopPropagation();openCase('${item.id}')" aria-label="Open request ${h(item.ref)}"><i class="case-update-dot" data-case-update="${item.id}" ${caseNotifications.some(notice => notice.caseId === item.id) ? '' : 'hidden'} title="Unread case update" aria-hidden="true"></i>${h(item.ref)}</button></strong><small>${item.syntheticTest ? 'SYNTHETIC TEST ? No payment required' : h(item.priority)}</small></td>
     <td><strong>${h(item.customer.name)}</strong><small>${h(item.customer.mobile.replace(/\d(?=\d{4})/g, 'x'))}</small></td>
     <td>${h(item.service.name)}<small>${h(item.variant.name)}</small></td>
-    <td>${statusBadge(item.status)}${hasPendingApproval(item) && item.status!=='Admin Approved Payment Pending' ? statusBadge('Admin Approved Payment Pending') : ''}${item.quote && !item.quote.submittedAt && item.uploads ? `<small>${item.uploads.completed} / ${item.uploads.total} files saved${item.pendingUploads?.length ? ' ? Uploads need attention' : ''}</small>` : ''}</td><td>${statusBadge(item.payment?.status || item.payment_state)}<small>${item.quote && !item.quote.amount ? 'Price after review' : money(item.amounts.total)}</small>${item.quote?.amount && !isPaymentConfirmed(item) && ['sales','admin'].includes(me.role) ? `<a href="/?pay=${encodeURIComponent(item.id)}" onclick="event.stopPropagation();event.preventDefault();pay('${item.id}')">Pay ${money(item.amounts.total)}</a>` : ''}<small>${h(item.payment?.gateway_order_id || '')}</small></td>
+    <td>${statusBadge(item.status)}${item.governmentTracking?.status?`<small class="government-status-summary" data-language-preserve>Government: ${h(item.governmentTracking.status)}</small>`:''}${hasPendingApproval(item) && item.status!=='Admin Approved Payment Pending' ? statusBadge('Admin Approved Payment Pending') : ''}${item.quote && !item.quote.submittedAt && item.uploads ? `<small>${item.uploads.completed} / ${item.uploads.total} files saved${item.pendingUploads?.length ? ' ? Uploads need attention' : ''}</small>` : ''}</td><td>${statusBadge(item.payment?.status || item.payment_state)}<small>${item.quote && !item.quote.amount ? 'Price after review' : money(item.amounts.total)}</small>${item.quote?.amount && !isPaymentConfirmed(item) && ['sales','admin'].includes(me.role) ? `<a href="/?pay=${encodeURIComponent(item.id)}" onclick="event.stopPropagation();event.preventDefault();pay('${item.id}')">Pay ${money(item.amounts.total)}</a>` : ''}<small>${h(item.payment?.gateway_order_id || '')}</small></td>
     <td>${h(item.backoffice?.name || 'Unassigned')}</td>${me?.role==='sales'?'':`<td data-language-preserve>${h(item.sales?.username || 'Unassigned')}</td>`}<td>${dateTime(item.updated_at)}</td>
     ${completed ? `<td class="completed-download-cell">${item.received_document ? `<a class="completed-download" href="${h(item.received_document.download_url)}" download onclick="event.stopPropagation()" aria-label="Download completed document for ${h(item.ref)}">${icon('download')}<span>Download</span></a>` : item.cashPayment && !item.cashPayment.releaseAllowed ? `<button class="quiet" onclick="event.stopPropagation();openCase('${item.id}')">Pay pending amount</button>` : '<span class="muted">Not available</span>'}</td>` : ''}
     ${me?.role==='admin' && !completed ? `<td onclick="event.stopPropagation()">${canApprovePendingCase(item) ? `<button class="primary" onclick="openCaseApproval('${item.id}')">Approve Case</button>` : hasPendingApproval(item) ? statusBadge('Admin Approved Payment Pending') : item.quote && !item.quote.amount && !isPaymentSettled(item) ? '<small>Set case price first</small>' : '<span class="muted">?</span>'}</td>` : ''}
@@ -2237,6 +2238,129 @@ async function approvePendingCase(event,caseId) {
   catch(error) {toast(error.message);} finally {button.disabled=false;}
 }
 Object.assign(window,{approvePendingCase,openCaseApproval});
+let governmentProgressState=null,governmentProgressGeneration=0;
+function trackingAvailability(capability,manual=false) {
+  const automatic=capability.mode==='automatic' && !manual;
+  return `<span class="tracking-availability ${automatic?'is-automatic':'is-manual'}">Automatic tracking: ${automatic?'Available':'Not available'}</span>`;
+}
+function governmentProgressBody(state) {
+  const rows=state.cases || [],outcomes=Object.values(state.results || {}),ready=rows.filter(row=>row.eligibility.code==='ready').length;
+  const manual=rows.filter(row=>row.eligibility.code==='manual_required').length,missing=rows.filter(row=>row.eligibility.code==='missing_details').length;
+  return `<div class="drawer-head"><div><p class="eyebrow">Application progress</p><h2>Track all progress</h2><p>${me.role==='admin'?'Active cases across the workspace':'Your assigned active cases'}, across all services.</p></div><button class="quiet" onclick="closeDrawer()">Close</button></div>
+    <div class="government-progress-counts"><span><strong>${rows.length}</strong> active cases</span><span><strong>${ready}</strong> ready</span><span><strong>${manual}</strong> manual checks</span><span><strong>${missing}</strong> need details</span></div>
+    <div class="government-progress-actions"><button class="primary" onclick="checkAllGovernmentProgress()" ${state.running || !ready?'disabled':''}>${state.running?'Checking applications...':'Check all progress'}</button><button onclick="openGovernmentProgress(false)" ${state.running?'disabled':''}>Refresh list</button></div>
+    <p class="government-progress-feedback" role="status" aria-live="polite">${state.running?`Processed ${state.processed || 0} of ${state.total || 0} eligible applications. Keep this panel open to finish all batches.`:outcomes.length?`${outcomes.filter(result=>result.ok).length} confirmed · ${outcomes.filter(result=>result.ok===false).length} need attention · ${outcomes.filter(result=>result.skipped).length} not checked.`:'Save tracking details in each case before checking. Manual-check services remain available below.'}</p>
+    ${state.error?`<p class="correction-notice" role="alert">${h(state.error)}</p>`:''}
+    <div class="government-progress-list">${rows.map(row=>{const result=state.results?.[row.id],tracking=result?.tracking || row.tracking;return `<article data-progress-case="${h(row.id)}"><div class="government-progress-case"><strong>${h(row.ref)}</strong><span>${h(row.service)}</span><small>${h(row.internalStatus)}</small></div><div class="government-progress-status"><strong data-language-preserve>${h(tracking?.status || 'No confirmed progress yet')}</strong><small>${h(result?.label || row.eligibility.label)}</small><p>${h(result?.message || row.eligibility.message)}</p></div><div class="government-progress-case-actions"><button onclick="openCase('${row.id}')" ${state.running?'disabled':''}>${row.eligibility.code==='missing_details'?'Add tracking details':'Open case'}</button>${row.portalUrl?`<a href="${h(row.portalUrl)}" target="_blank" rel="noopener noreferrer">Official tracker</a>`:''}</div></article>`;}).join('') || empty('No assigned active applications to track.')}</div>
+    <details class="government-progress-support"><summary>Tracking support for all ${state.services?.length || 0} services</summary>${(state.services || []).map(service=>`<article><div><strong>${h(service.name)}</strong>${trackingAvailability(service)}</div>${service.portalUrl?`<a class="official-tracker-link" href="${h(service.portalUrl)}" target="_blank" rel="noopener noreferrer">Official tracker <span aria-hidden="true">↗</span></a>`:''}</article>`).join('')}</details>`;
+}
+function drawGovernmentProgress() {
+  const root=document.querySelector('#governmentProgress');
+  if(root && governmentProgressState)root.innerHTML=governmentProgressBody(governmentProgressState);
+}
+async function openGovernmentProgress(runChecks=false) {
+  if(!['admin','backoffice'].includes(me?.role) || drawerBusy)return;
+  const generation=++governmentProgressGeneration,owner=me.id;
+  closeDrawer();
+  document.body.insertAdjacentHTML('beforeend','<div class="drawer" id="drawer"><div class="panel government-progress-panel" id="governmentProgress"><div class="drawer-head"><h2>Application progress</h2><button onclick="closeDrawer()">Close</button></div><p role="status">Loading active applications...</p></div></div>');
+  try {
+    const data=await api('/api/government-tracking');
+    if(generation!==governmentProgressGeneration || me?.id!==owner || !document.querySelector('#governmentProgress'))return;
+    governmentProgressState={...data,generation,owner,results:{},running:false};drawGovernmentProgress();
+    if(runChecks)await checkAllGovernmentProgress();
+  }catch(error){const root=document.querySelector('#governmentProgress');if(generation===governmentProgressGeneration && root)root.innerHTML=`<div class="drawer-head"><h2>Application progress</h2><button onclick="closeDrawer()">Close</button></div><p role="alert">${h(error.message)}</p>`;}
+}
+async function checkAllGovernmentProgress() {
+  const state=governmentProgressState;
+  if(!state || state.running || state.owner!==me?.id)return;
+  const ids=state.cases.filter(row=>row.eligibility.code==='ready').map(row=>row.id);
+  if(!ids.length)return;
+  state.running=true;state.results={};state.error='';state.processed=0;state.total=ids.length;drawGovernmentProgress();
+  try {
+    for(let index=0;index<ids.length;index+=8) {
+      if(state.generation!==governmentProgressGeneration || state.owner!==me?.id || !document.querySelector('#governmentProgress'))break;
+      const data=await api('/api/government-tracking/check-all',{method:'POST',body:{caseIds:ids.slice(index,index+8)}});
+      for(const result of data.results || [])state.results[result.id]=result;
+      state.processed+=Math.min(8,ids.length-index);
+      if(state.generation!==governmentProgressGeneration || state.owner!==me?.id)return;
+      drawGovernmentProgress();
+    }
+    if(state.generation!==governmentProgressGeneration || state.owner!==me?.id || !document.querySelector('#governmentProgress'))return;
+    const latest=await api('/api/government-tracking');state.cases=latest.cases;state.services=latest.services;
+    void refreshCaseUpdates();
+  }catch(error){state.error=`${error.message} Some checks may already be saved. Refresh the list before retrying.`;}
+  finally {state.running=false;if(state.generation===governmentProgressGeneration && state.owner===me?.id)drawGovernmentProgress();}
+}
+Object.assign(window,{openGovernmentProgress,checkAllGovernmentProgress});
+function governmentTrackingPanel(item) {
+  const slug=item.service?.slug,capability=item.governmentTrackingCapability || (['passport','gazette'].includes(slug)?{provider:slug,name:slug==='passport'?'Passport Seva':'Maharashtra Gazette',mode:'automatic'}:null);
+  if(!capability)return '';
+  const tracking=item.governmentTracking,provider=capability.provider,manual=tracking?.provider==='manual' || capability.mode==='manual',editable=(me.role==='admin' || me.role==='backoffice' && item.backoffice?.id===me.id) && !['Deleted','Cancelled','Closed','Delivered'].includes(item.status);
+  const portal=tracking?.portalUrl || capability.portalUrl || (provider==='passport'?'https://www.passportindia.gov.in/psp/trackApplicationService':'https://egazzete.mahaonline.gov.in/Forms/CitizenApplicationStatus.aspx');
+  const referenceField=`<label>Application or registration reference<input name="applicationReference" required maxlength="80" value="${h(tracking?.applicationReference || '')}"></label>`;
+  let fields=provider==='passport'
+    ? `<label>Passport file number<input name="fileNumber" required maxlength="15" pattern="[A-Za-z]{2}[0-9]{13}" value="${h(tracking?.fileNumber || '')}" placeholder="File number from acknowledgement"><small>Use the file number, not the application reference number.</small></label><label>Applicant date of birth<input name="dateOfBirth" type="date" required value="${h(tracking?.dateOfBirth || '')}"></label>`
+    : `<label>Gazette service<select name="service">${['Change in Name','Change in Date of Birth','Change in Religion'].map(service=>`<option ${tracking?.service===service?'selected':''}>${h(service)}</option>`).join('')}</select></label><label>Applicant ID<input name="applicantId" required maxlength="80" value="${h(tracking?.applicantId || '')}"></label><label>Registration number<input name="registrationNumber" required maxlength="80" value="${h(tracking?.registrationNumber || '')}"></label>`;
+  if(provider==='manual')fields=`<input type="hidden" name="trackingMethod" value="manual">${referenceField}`;
+  if(provider==='aaplesarkar')fields=`<label>Application portal<select name="trackingMethod" onchange="switchGovernmentTrackingMethod(this)"><option value="aaplesarkar" ${manual?'':'selected'}>Aaple Sarkar application</option><option value="manual" ${manual?'selected':''}>Other portal / manual check</option></select></label><div class="form-grid" data-tracking-fields="aaplesarkar" ${manual?'hidden':''}><label>Aaple Sarkar service<select name="portalServiceId" ${manual?'disabled':''}>${(capability.portalServices || []).map(option=>`<option value="${h(option.id)}" ${tracking?.portalServiceId===option.id?'selected':''}>${h(option.label)}</option>`).join('')}</select></label><label>Application ID<input name="applicationId" required maxlength="80" value="${h(tracking?.applicationId || '')}" ${manual?'disabled':''}></label></div><div data-tracking-fields="manual" ${manual?'':'hidden'}>${referenceField.replace('name="applicationReference"',`name="applicationReference" ${manual?'':'disabled'}`)}</div>`;
+  const verifiedAt=tracking?.lastVerifiedAt || tracking?.lastCheckedAt;
+  return `<section class="detail-section government-tracking"><div class="panel-title government-tracking-heading"><div><h3>Government application status</h3>${trackingAvailability(capability,manual)}</div>${portal?`<a class="official-tracker-link" href="${h(portal)}" target="_blank" rel="noopener noreferrer">Official tracker <span aria-hidden="true">↗</span></a>`:''}</div>
+    <div class="government-tracking-overview"><div class="review"><div><span>Latest confirmed status</span><strong data-language-preserve>${h(tracking?.status || 'Not checked yet')}</strong></div><div><span>Last confirmed check</span><strong>${verifiedAt?dateTime(verifiedAt):'Not checked yet'}</strong></div><div><span>Automatic checks</span><strong>${manual?'Manual check required':tracking?.enabled?(tracking.lastError?.code==='manual_required'?'Staff attention needed':tracking.automaticChecksConfigured?'Enabled':'Awaiting activation'):'Paused'}</strong></div></div>
+    ${tracking?.statusSource==='staff'?'<p class="muted">This status was recorded by staff after a manual portal check.</p>':''}
+    ${tracking?.enabled && !tracking.automaticChecksConfigured?`<p class="muted">Automatic checks need server setup.${editable?' Staff can use Check now in the meantime.':''}</p>`:''}
+    ${tracking?.lastError?`<div class="correction-notice" role="status"><strong>${tracking.lastError.code==='manual_required'?'Manual check required':'Latest check unsuccessful'}</strong><p>${h(tracking.lastError.message)}</p>${tracking.lastAttemptAt?`<small>Attempted ${dateTime(tracking.lastAttemptAt)}</small>`:''}</div>`:''}
+    </div>${editable?`<form class="government-tracking-form" onsubmit="saveGovernmentTracking(event,'${item.id}')"><div class="form-grid">${fields}</div>${provider!=='manual'?`<label class="check" data-tracking-auto ${manual?'hidden':''}><input type="checkbox" name="enabled" ${manual?'disabled':''} ${tracking?.enabled!==false?'checked':''}>Automatically check the official portal</label>`:''}<div class="form-actions"><button type="submit" class="primary">Save tracking details</button>${tracking && !manual?`<button type="button" onclick="checkGovernmentTracking('${item.id}',this)">Check now</button>`:''}</div><p class="muted">${manual?'Use the official tracker, then record the checked status below.':'Saving details queues the first check. Use Check now or Track all progress to refresh supported applications.'}</p><p class="government-tracking-result" role="status" aria-live="polite"></p></form>${tracking?`<details class="manual-progress-record"><summary>Record a manually checked status</summary><form onsubmit="recordGovernmentProgress(event,'${item.id}')"><label>Status shown on the official portal<textarea name="status" required maxlength="2000" rows="3"></textarea></label><label class="check"><input type="checkbox" name="confirmed" required>I checked this status on the official portal</label><button type="submit">Record checked status</button><p role="status"></p></form></details>`:''}`:!tracking?'<p class="muted">The assigned back-office employee or admin can add the government tracking details after submitting the application.</p>':''}
+    <div class="government-tracking-history">${tracking?.history?.length?`<details><summary>Status history (${tracking.history.length})</summary><div class="timeline">${[...tracking.history].reverse().map(entry=>`<div><i></i><span><strong data-language-preserve>${h(entry.status)}</strong><small>${dateTime(entry.at)} · ${entry.source==='staff'?`Recorded by ${h(entry.actor || 'staff')}`:'Official portal'}</small></span></div>`).join('')}</div></details>`:''}</div></section>`;
+}
+function switchGovernmentTrackingMethod(select) {
+  const form=select.closest('form'),manual=select.value==='manual';
+  form.querySelectorAll('[data-tracking-fields]').forEach(group=>{const active=group.dataset.trackingFields===select.value;group.hidden=!active;group.querySelectorAll('input,select').forEach(input=>input.disabled=!active);});
+  const automatic=form.querySelector('[data-tracking-auto]');if(automatic){automatic.hidden=manual;automatic.querySelector('input').disabled=manual;}
+}
+async function recordGovernmentProgress(event,caseId) {
+  event.preventDefault();if(drawerBusy)return;
+  const form=event.target,button=form.querySelector('button'),output=form.querySelector('[role=status]');button.disabled=true;
+  setDrawerBusy('Recording manually checked application progress...');
+  try {const result=await api(`/api/cases/${caseId}/government-tracking/record`,{method:'POST',body:{status:form.elements.status.value,confirmed:form.elements.confirmed.checked,revision:selectedCase?.case.governmentTracking?.revision}});setDrawerBusy();renderSavedCase(result);toast('Manually checked progress recorded');void refreshCaseUpdates();}
+  catch(error){output.textContent=error.message;}finally{setDrawerBusy();button.disabled=false;}
+}
+Object.assign(window,{switchGovernmentTrackingMethod,recordGovernmentProgress});
+function refreshGovernmentTrackingDisplay() {
+  const panel=document.querySelector('#drawer .government-tracking');
+  if(!panel || !selectedCase)return;
+  const latest=cases.find(item=>item.id===selectedCase.case.id)?.governmentTracking;
+  if(!latest)return;
+  selectedCase.case.governmentTracking={...selectedCase.case.governmentTracking,...latest};
+  const content=document.createElement('div');content.innerHTML=governmentTrackingPanel(selectedCase.case);
+  for(const selector of ['.government-tracking-overview','.government-tracking-history']) {
+    const target=panel.querySelector(selector),source=content.querySelector(selector);
+    if(target && source && target.innerHTML!==source.innerHTML)target.innerHTML=source.innerHTML;
+  }
+}
+async function saveGovernmentTracking(event,caseId) {
+  event.preventDefault();if(drawerBusy)return;
+  const form=event.target,button=form.querySelector('[type=submit]'),output=form.querySelector('.government-tracking-result');
+  const fields=new FormData(form),payload={enabled:fields.has('enabled'),revision:selectedCase?.case.governmentTracking?.revision || null};
+  for(const key of ['fileNumber','dateOfBirth','service','applicantId','registrationNumber','trackingMethod','portalServiceId','applicationId','applicationReference']) if(fields.has(key))payload[key]=fields.get(key);
+  button.disabled=true;setDrawerBusy('Saving government tracking details...');
+  try {
+    const result=await api(`/api/cases/${caseId}/government-tracking`,{method:'POST',body:payload});
+    setDrawerBusy();renderSavedCase(result);toast('Government tracking details saved');
+  } catch(error) {output.textContent=error.message;}
+  finally {setDrawerBusy();button.disabled=false;}
+}
+async function checkGovernmentTracking(caseId,button) {
+  if(drawerBusy)return;
+  const output=button.closest('form').querySelector('.government-tracking-result');
+  button.disabled=true;output.textContent='Checking the official portal...';setDrawerBusy('Checking government application status...');
+  try {
+    const result=await api(`/api/cases/${caseId}/government-tracking/check`,{method:'POST',body:{}});
+    setDrawerBusy();renderSavedCase(result);
+    toast(result.case.governmentTracking?.lastError?'The latest check needs attention. Review the tracking message.':'Government application status updated');
+  } catch(error) {output.textContent=error.message;}
+  finally {setDrawerBusy();button.disabled=false;}
+}
+Object.assign(window,{saveGovernmentTracking,checkGovernmentTracking});
 function caseDetail(item, documents, notes) {
   const intakeDetails = Object.entries(item.details || {}).filter(([, value]) => value).map(([label, value]) => `<div><span>${h(label)}</span><strong${label === 'Password' ? ' class="pf-password-value"' : ''}>${h(value)}</strong>${label === 'Password' && (me.role === 'admin' || (me.role === 'backoffice' && item.backoffice?.id === me.id)) ? `<button type="button" class="quiet" onclick="togglePFPassword('${item.id}',this)">Show password</button>` : ''}</div>`).join('');
   const priced = item.amounts.total > 0;
@@ -2244,6 +2368,7 @@ function caseDetail(item, documents, notes) {
     ${item.syntheticTest ? '<aside class="correction-notice"><strong>Synthetic acceptance test</strong><p>No real money has been received. Do not pay or submit this test case to a government portal.</p></aside>' : ''}
     <div class="case-summary"><div><span>Status</span>${statusBadge(item.status)}</div><div><span>Payment</span>${statusBadge(item.payment_state)}</div><div><span>${priced ? 'Total' : 'Price'}</span><strong>${priced ? money(item.amounts.total) : 'To be confirmed'}</strong></div><div><span>Working Person</span><strong data-language-preserve>${h(item.backoffice?.name || 'Unassigned')}</strong></div></div>
     ${serviceTimeline(item.service)}
+    ${governmentTrackingPanel(item)}
     ${adminApprovalPanel(item)}
     ${intakeDetails ? `<section class="detail-section"><div class="panel-title"><div><h3>Application details</h3><p>Information collected for this service request.</p></div></div><div class="review">${intakeDetails}</div></section>` : ''}
     ${item.status === 'Correction Required' ? `<section class="correction-notice"><strong>Documents Pending - returned to sales for correction</strong><p>${h(notes.filter(note => note.new_status === 'Correction Required').at(-1)?.note || 'Review the case timeline and update the requested documents.')}</p></section>` : ''}
