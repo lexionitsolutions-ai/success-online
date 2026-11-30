@@ -9,7 +9,6 @@ export function createUploadBatch(manifest, requirements, details, matches) {
     if (!requirement || typeof file.key !== 'string' || file.key.length > 160 || !file.key || keys.has(file.key) || typeof file.fileName !== 'string' || !file.fileName || file.fileName.length > 255 || !['image/jpeg','image/png','application/pdf'].includes(file.mimeType) || !Number.isInteger(file.size) || file.size < 1 || file.size > 10_000_000) throw Object.assign(new Error('Invalid selected document manifest.'), {status:400});
     keys.add(file.key);
     counts.set(file.docType, (counts.get(file.docType) || 0) + 1);
-    if (!requirement.multiple && counts.get(file.docType) > 1) throw Object.assign(new Error(`Select only one file for ${file.docType}.`), {status:400});
     return {key:file.key,docType:file.docType,fileName:file.fileName,mimeType:file.mimeType,size:file.size};
   });
   if (allowed.some(doc => doc.required && !counts.has(doc.label))) throw Object.assign(new Error('Select every required document before creating the case.'), {status:400});

@@ -372,7 +372,8 @@ test('real API: access, document gates, uploads, bundle and completion', async (
       bundledNames.push(bytes.subarray(offset+30,offset+30+nameLength).toString('utf8'));
       offset+=30+nameLength+extraLength+size;
     }
-    assert.deepEqual(bundledNames.sort(),item.documents.map(doc=>'Trial Work/'+doc.file_name).sort());
+    const bundledDocuments=(await request(path,{cookie:sales})).data.documents.filter(doc=>doc.state!=='replaced');
+    assert.deepEqual(bundledNames.sort(),bundledDocuments.map(doc=>'Trial Work/'+doc.file_name).sort());
     assert.ok(bundledNames.every(name=>name.split('/').length===2),'Documents sit directly in the main case folder');
     assert.equal(bytes.readUInt16LE(bytes.length - 12), 5);
 
@@ -561,7 +562,7 @@ test('Sheets reporting and private local uploads remain independent of Google au
     assert.equal(state.reconnectRequired,true); assert.equal(state.connected,false);
     await api(`/api/cases/${c.id}/documents`, {docType:'Aadhaar Card',fileName:'test.pdf',mimeType:'application/pdf',size:pdf.length,content:pdf.toString('base64')});
     const savedDocuments=(await api(`/api/cases/${c.id}`)).documents.filter(document=>document.state==='uploaded');
-    assert.equal(savedDocuments.length,1);
+    assert.equal(savedDocuments.length,2,'Uploading another file keeps the earlier checklist document');
     const savedDownload=await fetch(origin+savedDocuments[0].download_url,{headers:{cookie}});
     assert.equal(savedDownload.status,200);assert.deepEqual(Buffer.from(await savedDownload.arrayBuffer()),pdf);
     const inspectStorage=new DatabaseSync(join(root,'test.sqlite'));

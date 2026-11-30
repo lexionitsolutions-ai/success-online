@@ -410,10 +410,27 @@ test('sales document and payment queues include corrections, quoted payments and
   assert.match(controls,/>Upload document</);
   assert.doesNotMatch(controls,/Scan document|capture=/);
   assert.match(controls,/prepareDocumentSelection/);
+  assert.match(controls,/multiple/);
+  assert.doesNotMatch(run("uploadControls('Received%20Document','case')"),/\smultiple\s/);
   const multipleControls=run("uploadControls('Photo','case',true)");
   assert.match(multipleControls,/>Upload document</);
   assert.match(multipleControls,/multiple/);
   assert.equal((multipleControls.match(/type="file"/g) || []).length,1);
+});
+
+test('checklist document selections append every file across repeated selections',async()=>{
+  const {run}=client();
+  run(`cloudUploads=true;setDrawerBusy=message=>{drawerBusy=!!message;};
+    const file=name=>({name,type:'application/pdf',size:20});
+    const selection={files:[file('front.pdf'),file('back.pdf')],value:'selected'};
+  `);
+  await run("prepareDocumentSelection('Aadhaar%20Card','',true,selection)");
+  assert.equal(run("draft.docs['Aadhaar Card'].pages.map(page=>page.fileName).join(',')"),'front.pdf,back.pdf');
+  run("selection.files=[file('extra.pdf')]");
+  await run("prepareDocumentSelection('Aadhaar%20Card','',true,selection)");
+  assert.equal(run("draft.docs['Aadhaar Card'].pages.length"),3);
+  await run("removeDraftPage('Aadhaar%20Card',1)");
+  assert.equal(run("draft.docs['Aadhaar Card'].pages.map(page=>page.fileName).join(',')"),'front.pdf,extra.pdf');
 });
 
 test('application statuses use the requested labels and keep rejected cases visible',()=>{

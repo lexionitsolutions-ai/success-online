@@ -22,7 +22,7 @@ test('back office sees cases only after payment and uploads finish; admin can re
     await confirmTestReceiver(request,admin);
     const variant=(await request('/api/services',{cookie:sales})).data.services.find(service=>service.slug==='pf-assistance').variants[0];
     const pdf=Buffer.from('%PDF-1.4\nbackground fixture\n%%EOF');
-    const manifest=[...variant.documents.filter(doc=>doc.required).map(doc=>doc.label),'Other Supporting Documents','Other Supporting Documents'].map((docType,index)=>({key:randomUUID(),docType,fileName:`proof-${index}.pdf`,mimeType:'application/pdf',size:pdf.length}));
+    const manifest=[variant.documents.find(doc=>doc.required && !doc.multiple).label,...variant.documents.filter(doc=>doc.required).map(doc=>doc.label),'Other Supporting Documents','Other Supporting Documents'].map((docType,index)=>({key:randomUUID(),docType,fileName:`proof-${index}.pdf`,mimeType:'application/pdf',size:pdf.length}));
     const payload={clientRequestId:randomUUID(),variantId:variant.id,customer:{name:'Background Trial',mobile:'9876543210'},details:pfDetails,consent:true,uploadManifest:manifest};
     const created=await request('/api/cases',{cookie:sales,body:payload});
     assert.equal(created.status,201,JSON.stringify(created.data));
@@ -85,6 +85,7 @@ test('back office sees cases only after payment and uploads finish; admin can re
     await hidden();
     const detail=(await request(`/api/cases/${c.id}`,{cookie:sales})).data;
     assert.equal(detail.documents.length,manifest.length);
+    assert.equal(detail.documents.filter(doc=>doc.doc_type===manifest[0].docType).length,2,'Every selected file remains active for ordinary checklist documents');
     assert.equal(detail.case.uploads.completed,manifest.length);
     assert.equal(detail.case.document_state,'missing','Final acknowledgement is still required');
     const finalized=await request(`/api/cases/${c.id}/finish-uploads`,{cookie:sales,body:{}});

@@ -1078,8 +1078,8 @@ async function routeApi(req, res, url) {
       if (['Closed','Delivered','Cancelled'].includes(c.status)) return send(res, 409, { error: 'This case is closed for uploads' });
       const variant = (await one('SELECT id,documents_json FROM variants WHERE id=$id', { $id: c.variant_id }));
       const allowed = caseChecklist(c,variant).map(d => d.label);
-      const multiple = caseChecklist(c,variant).some(d => d.label === b.docType && d.multiple);
       const isReceivedDocument = b.docType === RECEIVED_DOCUMENT_TYPE;
+      const multiple = !isReceivedDocument;
       if (isReceivedDocument && (!['backoffice','admin'].includes(user.role) || c.status !== 'Document Received')) {
         return send(res, 403, { error: 'The received document can only be uploaded by back office when the status is Document Received' });
       }
@@ -1093,7 +1093,10 @@ async function routeApi(req, res, url) {
       if (manifestFile && content.length !== manifestFile.size) return send(res,400,{error:'Upload size does not match the saved document manifest.'});
       if (intent && content.length !== intent.size) return send(res,400,{error:'Upload size does not match the selected document.'});
       const signatureOK = b.mimeType === 'application/pdf' ? content.subarray(0, 5).toString() === '%PDF-' : b.mimeType === 'image/png' ? content.subarray(0, 8).equals(Buffer.from([137,80,78,71,13,10,26,10])) : content[0] === 255 && content[1] === 216 && content[2] === 255;
-      if (!signatureOK) return send(res, 400, { error: 'File content does not match JPG, PNG, or PDF format' });
+      if (!signatureOK) {
+        if (intent) await run('UPDATE upload_intents SET expires_at=$at WHERE id=$id',{$at:now(),$id:intent.id});
+        return send(res, 400, { error: 'File content does not match JPG, PNG, or PDF format' });
+      }
       let storage;
       if (storageEnabled()) {
         const path = intent ? intent.storage_path : `cases/${c.id}/${randomUUID()}/${safeFileName(safeName)}`;

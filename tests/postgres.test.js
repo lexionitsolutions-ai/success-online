@@ -126,7 +126,7 @@ test('PostgreSQL API and signed cloud uploads: access, large files, retries, ana
     const retry = await request(path+'/documents',{cookie:accounts.sales,body:{uploadId:first.uploadId}});assert.equal(retry.status,200);
     const bad = await upload('Photo',Buffer.from('not a pdf'));
     assert.equal(bad.result.status,400);
-    // A new valid upload supersedes a failed intent of the same type.
+    // Invalid content expires its intent without blocking later uploads.
     for (const type of ['Photo','Ration Card','Talathi Report']) assert.equal((await upload(type)).result.status,201);
     const detail = await request(path,{cookie:accounts.sales});
     assert.equal(detail.data.documents.length,4);
