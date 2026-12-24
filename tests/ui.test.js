@@ -27,7 +27,7 @@ test('customer receipt omits dashboard controls and WhatsApp uses the saved reci
   const html=run("publicReceiptHTML({id:'c1',ref:'SO-2026-000001',customer:{name:'Asha',mobile:'9876543210'},service:{name:'PAN'},amounts:{total:100},downloadCode:'aabbccddeeff112233445566'})");
   assert.match(html,/Case submitted/);assert.match(html,/Download Document/);assert.doesNotMatch(html,/Private download code|private download code|aabb-ccdd|Using another device/);
   assert.doesNotMatch(html,/Active Requests|Pending Documents|Pending Payment|Case Pricing|Completed Requests|Notifications|Staff login|Employees|Business Reports/);
-  run("draft={step:4,details:{},customer:{name:'Test',mobile:'9876543210'},docs:{}};const publicService={name:'PAN',slug:'pan'},publicVariant={amounts:{serviceCharge:100,officialFee:0,tax:0,total:100}}");
+  run("draft={step:3,details:{},customer:{name:'Test',mobile:'9876543210'},docs:{}};const publicService={name:'PAN',slug:'pan'},publicVariant={amounts:{serviceCharge:100,officialFee:0,tax:0,total:100}}");
   const review=run('wizardBody(publicService,publicVariant)');
   assert.match(review,/>Pay<\/button>/);assert.doesNotMatch(review,/Save & create another|Save & pay later|Create & pay/);
   const correction=run("publicReceiptHTML({id:'c1',ref:'SO',customer:{name:'Asha',mobile:'9876543210'},service:{name:'PAN'},status:'Correction Required',payment_state:'paid',amounts:{total:100}})");
@@ -188,7 +188,7 @@ test('staff language control translates labels while preserving stored option va
 
 test('quote intake replaces checkout with review and shows exact quoted payment links',()=>{
   const {run}=client();
-  run("me={role:'sales'};draft={step:4,customer:{name:'Test Client',mobile:'9876543210'},details:{},docs:{}};");
+  run("me={role:'sales'};draft={step:3,customer:{name:'Test Client',mobile:'9876543210'},details:{},docs:{}};");
   const review=run("wizardBody({slug:'passport',name:'Passport'},{amounts:{serviceCharge:100,officialFee:0,tax:0,total:100}})");
   assert.match(review,/Submit to back office/);assert.doesNotMatch(review,/Create & pay|Save & pay later/);
   const pending=run("casePaymentCard({id:'test',status:'Awaiting Back Office Review',quote:{submittedAt:'2026-11-11'},document_state:'complete'})");
@@ -229,7 +229,7 @@ test('caste validity form is downloadable in guidance and upload views and is re
   context.service=serviceCatalog.find(service=>service.slug==='caste-validity');
   context.form=context.service.documents.find(doc=>doc.templateUrl);
   assert.equal(readFileSync(`public${context.form.templateUrl}`).subarray(0,5).toString(),'%PDF-');
-  run("draft={step:3,details:{},docs:{}};me={role:'sales'}");
+  run("draft={step:2,details:{},docs:{}};me={role:'sales'}");
   assert.match(run('serviceGuidance(service,service,{})').split('<details')[0],/href="\/downloads\/caste-validity-information-form.pdf" download/);
   for(const markup of [
     run('serviceGuidance(service,service,{})'),
@@ -239,16 +239,16 @@ test('caste validity form is downloadable in guidance and upload views and is re
     assert.match(markup,/href="\/downloads\/caste-validity-information-form.pdf" download/);
   }
   run("for(const doc of service.documents.filter(doc=>doc.required && doc!==form)) draft.docs[doc.label]={fileName:'proof.pdf'}");
-  assert.match(run('wizardBody(service,service)'),/onclick="saveStep3\(\)" disabled/);
+  assert.match(run('wizardBody(service,service)'),/onclick="saveStep2\(\)" disabled/);
   run("draft.docs[form.label]={fileName:'completed-form.pdf'}");
-  assert.doesNotMatch(run('wizardBody(service,service)'),/onclick="saveStep3\(\)" disabled/);
+  assert.doesNotMatch(run('wizardBody(service,service)'),/onclick="saveStep2\(\)" disabled/);
 });
 
 test('EWS preserves saved ancestor uploads, explains the area limit and allows omitting other documents',()=>{
   const {context,run}=client();
   context.location={origin:'https://example.test'};
   context.service=serviceCatalog.find(service=>service.slug==='ews-certificate');
-  run("draft={step:3,details:{},docs:{}};me={role:'sales'}");
+  run("draft={step:2,details:{},docs:{}};me={role:'sales'}");
   const saved=run("documentChecklist({id:'case-1',ref:'SO-TEST',customer:{name:'Test Applicant',mobile:'9876543210'},status:'Draft',variant:service,details:{}},[{id:'doc-1',doc_type:'Relative School Leaving Certificate (pre-1967)',file_name:'ancestor-proof.pdf',version:1,download_url:'/proof.pdf'}])");
   assert.match(saved,/Grandfather \/ Great-grandfather School Leaving Certificate/);
   assert.match(saved,/ancestor-proof.pdf/);
@@ -258,12 +258,12 @@ test('EWS preserves saved ancestor uploads, explains the area limit and allows o
   assert.match(saved,/Optional supporting document/);
   run("for(const doc of service.documents.filter(doc=>doc.required)) draft.docs[doc.label]={fileName:'proof.pdf'}");
   assert.equal(run("draft.docs['Other Document']"),undefined);
-  assert.doesNotMatch(run('wizardBody(service,service)'),/onclick="saveStep3\(\)" disabled/);
+  assert.doesNotMatch(run('wizardBody(service,service)'),/onclick="saveStep2\(\)" disabled/);
 });
 
 test('ration ABC and police forms have download instructions and matching upload slots',()=>{
   const {context,run}=client();
-  run("draft={step:3,details:{},docs:{}};me={role:'sales'}");
+  run("draft={step:2,details:{},docs:{}};me={role:'sales'}");
   for(const [slug,label,path,note] of [
     ['ration-card','Ration Shop A.B.C. Certificate','/downloads/ration-card-abc-dakhla.pdf',/signature and stamp from the ration retail store/],
     ['police-clearance','Office Letter / NOC','/downloads/police-clearance-form.pdf',/fill in the supplied police clearance form/]
@@ -358,7 +358,7 @@ test('domicile always requires address proof and never offers the removed affida
   context.variant={...context.service,amounts:{serviceCharge:20000,total:20000}};
   assert.ok(!context.service.fields.some(field=>field.label==='Do you have proof confirming the entered address?'));
   assert.equal(context.service.documents.find(doc=>doc.label==='Family Member Address Proof (15+ years old)').required,true);
-  run("draft={step:4,details:{'Do you have proof confirming the entered address?':'No'},customer:{name:'Test Applicant'},docs:{}}");
+  run("draft={step:3,details:{'Do you have proof confirming the entered address?':'No'},customer:{name:'Test Applicant'},docs:{}}");
   assert.doesNotMatch(run('serviceGuidance(service,variant,draft.details)'),/affidavit-notice/);
   assert.doesNotMatch(run('wizardBody(service,variant)'),/affidavit fee/);
 });
@@ -366,11 +366,11 @@ test('domicile always requires address proof and never offers the removed affida
 test('Non-Creamy Layer cannot continue without the three-year income certificate',()=>{
   const {context,run}=client();
   context.service=serviceCatalog.find(service=>service.slug==='non-creamy-layer');
-  run("draft={step:3,details:{'Applicant under 18?':'No'},docs:{}}");
+  run("draft={step:2,details:{'Applicant under 18?':'No'},docs:{}}");
   run("for(const doc of applicableDocuments(service.documents,draft.details).filter(doc=>doc.label!=='3 Years Income Certificate')) draft.docs[doc.label]={fileName:'proof.pdf'}");
-  assert.match(run('wizardBody(service,service)'),/onclick="saveStep3\(\)" disabled/);
+  assert.match(run('wizardBody(service,service)'),/onclick="saveStep2\(\)" disabled/);
   run("draft.docs['3 Years Income Certificate']={fileName:'three-year-income.pdf'}");
-  assert.doesNotMatch(run('wizardBody(service,service)'),/onclick="saveStep3\(\)" disabled/);
+  assert.doesNotMatch(run('wizardBody(service,service)'),/onclick="saveStep2\(\)" disabled/);
 });
 
 test('customer intake omits email and removes numbers from typed or pasted names', () => {
@@ -654,12 +654,12 @@ test('UPI app buttons preserve server-prefilled recipient and amount without ver
 
 test('intake cannot continue while a selected file is being read', async () => {
   const { context, run } = client();
-  run(`draft.step = 3; fileAsBase64 = () => new Promise(resolve => { window.finishRead = resolve; });`);
+  run(`draft.step = 2; fileAsBase64 = () => new Promise(resolve => { window.finishRead = resolve; });`);
   context.file = { name: 'photo.jpg', type: 'image/jpeg', size: 10 };
   const pending = run("pickDoc('Photo', file)");
   assert.equal(run('drawerBusy'), true);
-  run('saveStep3()');
-  assert.equal(run('draft.step'), 3);
+  run('saveStep2()');
+  assert.equal(run('draft.step'), 2);
   assert.equal(run('draft.docs.Photo'), undefined);
   run("window.finishRead('encoded')");
   await pending;
@@ -1141,7 +1141,7 @@ test('staff management exposes admin account controls and quote recovery explain
 
 test('main branch discount controls show the reduced payable total and stay hidden for other users',()=>{
   const {run}=client();
-  run(`me={id:'branch',role:'sales',discountsAllowed:true};draft={step:4,details:{},customer:{name:'Test',mobile:'9876543210'},docs:{},discount:'100'};const service={name:'PAN',slug:'pan'},variant={amounts:{serviceCharge:60000,officialFee:0,tax:0,total:60000}};`);
+  run(`me={id:'branch',role:'sales',discountsAllowed:true};draft={step:3,details:{},customer:{name:'Test',mobile:'9876543210'},docs:{},discount:'100'};const service={name:'PAN',slug:'pan'},variant={amounts:{serviceCharge:60000,officialFee:0,tax:0,total:60000}};`);
   assert.match(run('wizardBody(service,variant)'),/id="reviewDiscount"/);
   assert.match(run('wizardBody(service,variant)'),/500.00/);
   assert.match(run('wizardBody(service,variant)'),/id="reviewDiscount"[\s\S]*id="reviewAdditionalPayment"/);

@@ -54,7 +54,7 @@ try {
     assert.equal(await field('Will you bring a signed Talathi Report?').inputValue(),'');
     await field('Ration card area').selectOption('Village');
     assert.equal(await field('Is Talathi Report available?').count(),0);
-    await page.locator('#drawer').getByRole('button',{name:'Continue',exact:true}).click();
+    await page.locator('.separate-uploads summary').click();
     assert.match(await page.locator('.upload-list').innerText(),/Hospital Letter/);
     await page.evaluate(()=>window.setIntakeLanguage('mr'));
     assert.match(await page.locator('.upload-list').innerText(),/\u0935\u0948\u0926\u094d\u092f\u0915\u0940\u092f \u0926\u093e\u0916\u0932\u093e/u);

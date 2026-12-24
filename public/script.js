@@ -133,7 +133,18 @@ Object.assign(intakeWords, {
   "Duration": "कालावधी",
   "Purpose": "उद्देश",
   "Upload Compiled PDF": "सर्व कागदपत्रांची एक PDF अपलोड करा",
-  "Choose PDF": "PDF निवडा",
+  "Choose files": "फाइल निवडा",
+  "Upload Separately": "वेगवेगळी कागदपत्रे अपलोड करा",
+  "Service & Documents": "सेवा आणि कागदपत्रे",
+  "Review & Payment": "तपासा आणि पैसे भरा",
+  "Upload version": "अपलोडचा प्रकार",
+  "Save version": "प्रकार सेव्ह करा",
+  "Version saved.": "प्रकार सेव्ह झाला.",
+  "Pro": "प्रो",
+  "Beginner": "बिगिनर",
+  "Pro supports automatic sorting. Beginner shows individual uploads only.": "प्रोमध्ये कागदपत्रे आपोआप वेगळी होतात. बिगिनरमध्ये प्रत्येक कागदपत्र वेगळे जोडा.",
+  "Select PDFs and gallery photos together. Use one document per page or photo.": "PDF आणि गॅलरीतील फोटो एकत्र निवडा. एका पानावर किंवा फोटोत एकच कागदपत्र ठेवा.",
+  "30 MB total · 40 pages or photos · Take live photos separately.": "एकूण ३० MB · ४० पाने किंवा फोटो · लाइव्ह फोटो वेगळा घ्या.",
   "One document per page. Review the sorted pages before adding them. Take live photos separately.": "प्रत्येक पानावर एकच कागदपत्र ठेवा. पाने जोडण्यापूर्वी तपासा. लाइव्ह फोटो वेगळा घ्या.",
   "Independent Customers": "स्वतंत्र ग्राहक",
   "Salesperson or customer group": "विक्री कर्मचारी किंवा ग्राहक गट",
@@ -1271,7 +1282,7 @@ async function startCase() {
     cloudUploads = current.cloudUploads === true;
     testPricingMode = current.testPricingMode;
     closeDrawer();
-    draft = { step: 1, customer: {}, details: {}, docs: {} };
+    draft = { step: 1, customer: {}, details: {}, docs: {}, intakeVersion:current.intakeVersion || 'pro' };
     selectedCase = null;
     drawWizard();
   } catch {
@@ -1284,7 +1295,7 @@ async function startCase() {
 function drawWizard() {
   const service = services.find(item => item.id === draft.serviceId);
   const variant = service?.variants.find(item => item.id === draft.variantId);
-  document.body.insertAdjacentHTML('beforeend', `<div class="drawer" id="drawer" data-intake><div class="panel"><div class="drawer-head"><div><p class="eyebrow">Request Intake</p><h2>New Customer Request</h2></div><div class="intake-header-actions"><div class="intake-language-toggle" role="group" aria-label="Form language"><button type="button" lang="en" data-intake-language="en" aria-pressed="${intakeLanguage === 'en'}" onclick="setIntakeLanguage('en')">English</button><button type="button" lang="mr" data-intake-language="mr" aria-pressed="${intakeLanguage === 'mr'}" onclick="setIntakeLanguage('mr')">मराठी</button></div><button class="quiet" onclick="closeDrawer()">Close</button></div></div><div class="steps">${['Customer','Services','Documents','Review'].map((label,index) => `<div class="step ${draft.step === index + 1 ? 'on' : ''}"><span>${index + 1}</span>${label}</div>`).join('')}</div><div id="wizard">${wizardBody(service, variant)}</div></div></div>`);
+  document.body.insertAdjacentHTML('beforeend', `<div class="drawer" id="drawer" data-intake><div class="panel"><div class="drawer-head"><div><p class="eyebrow">Request Intake</p><h2>New Customer Request</h2></div><div class="intake-header-actions"><div class="intake-language-toggle" role="group" aria-label="Form language"><button type="button" lang="en" data-intake-language="en" aria-pressed="${intakeLanguage === 'en'}" onclick="setIntakeLanguage('en')">English</button><button type="button" lang="mr" data-intake-language="mr" aria-pressed="${intakeLanguage === 'mr'}" onclick="setIntakeLanguage('mr')">मराठी</button></div><button class="quiet" onclick="closeDrawer()">Close</button></div></div><div class="steps">${['Customer','Service & Documents','Review & Payment'].map((label,index) => `<div class="step ${draft.step === index + 1 ? 'on' : ''}"><span>${index + 1}</span>${label}</div>`).join('')}</div><div id="wizard">${wizardBody(service, variant)}</div></div></div>`);
   bindWizard();
   const wizard = document.querySelector('#wizard');
   const content = document.createElement('div');
@@ -1326,12 +1337,7 @@ function updateReviewCash(value,total) {
 }
 function wizardBody(service, variant) {
   if (draft.step === 1) return `<div class="formgrid"><label>Full name<input id="name" oninput="removeNameNumbers(this)" autocomplete="name" value="${h(draft.customer.name || '')}"></label><label>${me?.publicCustomer?'Mobile number (WhatsApp by default)':'Mobile number'}<input id="mobile" type="tel" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,10)" autocomplete="tel-national" placeholder="10-digit mobile number" value="${h(draft.customer.mobile || '')}"></label><label>Address<input id="address" autocomplete="street-address" value="${h(draft.customer.address || '')}"></label>${me?.publicCustomer?`<label>WhatsApp number (if different)<input id="whatsapp" type="tel" inputmode="numeric" maxlength="10" pattern="[6-9][0-9]{9}" placeholder="Leave blank to use mobile number" value="${h(draft.customer.whatsapp || '')}"></label><label class="check"><input id="whatsappConsent" type="checkbox" ${draft.customer.whatsappConsent?'checked':''}><span>I agree to receive my completed documents on this WhatsApp number.</span></label>`:''}</div><div class="form-actions"><button class="primary" onclick="saveStep1()">Continue</button></div>`;
-  if (draft.step === 2) return `<div class="formgrid"><label>Services<select id="service"><option value="" disabled hidden ${!draft.serviceId ? 'selected' : ''}>Choose...</option>${services.map(item => `<option value="${item.id}" ${item.id === draft.serviceId ? 'selected' : ''}>${h(item.name)}</option>`)}</select></label></div><div id="serviceTimeline">${serviceTimeline(service)}</div><div id="serviceFields" class="formgrid"></div><div id="svcInfo" class="summary-box"></div><div class="form-actions"><button class="quiet" onclick="wizardBack(1)">Back</button><button class="primary" onclick="saveStep2()">Continue</button></div>`;
-  if (draft.step === 3) {
-    const docs = applicableDocuments(variant?.documents || [], draft.details);
-    const missing = docs.filter(item => item.required && !draft.docs[item.label]);
-    return `<p class="muted">${docs.filter(item => item.required).length - missing.length} of ${docs.filter(item => item.required).length} required documents selected. Upload every required document to continue.</p><section class="compiled-intake"><div><h3>Upload Compiled PDF</h3><p>One document per page. Review the sorted pages before adding them. Take live photos separately.</p><small>PDF · 30 MB · 40 ${intakeLanguage==='mr'?'पाने':'pages'}</small></div><input type="file" accept=".pdf,application/pdf" id="compiledPDF" hidden onchange="addCompiledPDF(this)"><button class="primary" type="button" onclick="document.getElementById('compiledPDF').click()">Choose PDF</button></section><div class="upload-list">${wizardDocumentUploads(service, docs)}</div><div class="form-actions"><button class="quiet" onclick="wizardBack(2)">Back</button><button class="primary" onclick="saveStep3()" ${missing.length ? 'disabled' : ''}>Continue</button></div>`;
-  }
+  if (draft.step === 2) return `<div class="formgrid"><label>Services<select id="service"><option value="" disabled hidden ${!draft.serviceId ? 'selected' : ''}>Choose...</option>${services.map(item => `<option value="${item.id}" ${item.id === draft.serviceId ? 'selected' : ''}>${h(item.name)}</option>`)}</select></label></div><div id="serviceTimeline">${serviceTimeline(service)}</div><div id="serviceFields" class="formgrid"></div><div id="svcInfo" class="summary-box"></div><div id="requestDocuments">${variant?intakeDocuments(service,variant):''}</div><div class="form-actions"><button class="quiet" onclick="wizardBack(1)">Back</button><button class="primary" onclick="saveStep2()" ${variant && applicableDocuments(variant.documents || [],draft.details).some(d=>d.required&&!draft.docs[d.label])?'disabled':''}>Continue</button></div>`;
   const needsQuote=['passport','pf-assistance','ration-card'].includes(service?.slug);
   const baseAmount = variant?.amounts || { serviceCharge:0, officialFee:0, tax:0, total:0 };
   const mainAmount = needsQuote ? {serviceCharge:0,officialFee:0,tax:0,total:0} : ['income-certificate','domicile-certificate'].includes(service?.slug) ? IntakeRules.withSurcharge(baseAmount, draft.details) : baseAmount;
@@ -1339,7 +1345,7 @@ function wizardBody(service, variant) {
   const additionalPayment=me?.discountsAllowed && !needsQuote ? Math.round(Number(draft.additionalPayment || 0)*100) : 0;
   const amount={...mainAmount,serviceCharge:mainAmount.serviceCharge-discount+additionalPayment,total:mainAmount.total-discount+additionalPayment};
   const pages = Object.values(draft.docs).reduce((count,doc) => count + (doc.pages?.length || 1), 0);
-  return `<section class="intake-review"><header class="intake-review-heading"><span class="intake-review-icon">${icon('completed')}</span><div><p class="eyebrow">Ready to submit</p><h3>Review your application</h3><p>Check the details below before saving your request.</p></div></header>${serviceTimeline(service)}<div class="intake-review-card"><div class="intake-review-service"><span>Selected services</span><h3>${h(service.name)}</h3><span class="intake-document-count">${pages} ${pages === 1 ? 'file' : 'files'} ready</span></div><dl class="intake-review-details"><div><dt>Full name</dt><dd>${h(draft.customer.name)}</dd></div><div><dt>Mobile number</dt><dd>${h(draft.customer.mobile)}</dd></div>${Object.entries(draft.details).filter(([,value]) => value).map(([label,value]) => `<div><dt>${h(label)}</dt><dd>${h(variant?.fields?.find(field => field.label === label)?.sensitive ? '\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022' : value)}</dd></div>`).join('')}</dl><div class="intake-review-price"><div><span>Service charge</span><strong id="reviewServiceCharge">${amount.total ? money(amount.serviceCharge) : 'To be confirmed'}</strong></div>${me?.discountsAllowed && !needsQuote ? `<label>Discount (Rs.)<input id="reviewDiscount" data-service-charge="${mainAmount.serviceCharge}" data-total="${mainAmount.total}" type="number" min="0" max="${(Math.min(mainAmount.serviceCharge,mainAmount.total-1)/100).toFixed(2)}" step="0.01" value="${h(draft.discount || '')}" oninput="updateReviewDiscount(this)"></label><label>Additional payment (Rs.)<input id="reviewAdditionalPayment" data-service-charge="${mainAmount.serviceCharge}" data-total="${mainAmount.total}" type="number" min="0" max="1000000" step="0.01" value="${h(draft.additionalPayment || '')}" oninput="updateReviewDiscount(this)" placeholder="Enter extra amount to collect (optional)"></label><div id="reviewDiscountBreakdown" ${discount || additionalPayment?'':'hidden'}>${discount || additionalPayment?`<div><span>Main amount</span><strong>${money(mainAmount.total)}</strong></div><div><span>Discount</span><strong>-${money(discount)}</strong></div><div><span>Additional payment</span><strong>+${money(additionalPayment)}</strong></div>`:''}</div>` : ''}<div class="intake-review-total"><span>Total payable</span><strong id="reviewTotalPayable">${amount.total ? money(amount.total) : 'To be confirmed'}</strong></div></div></div>${needsQuote ? '<p>Back office will review your documents and send a payment request with the final case price.</p>' : cashReviewOptions(amount)}<label class="check intake-review-consent"><input type="checkbox" id="consent"><span>Customer consent accepted for this private assistance service</span></label></section><div class="form-actions intake-review-actions"><button class="quiet" onclick="wizardBack(3)">Back</button>${me?.publicCustomer ? `<button class="primary" onclick="submitCase()">${needsQuote?'Submit':'Pay'}</button>` : needsQuote ? `<button class="primary" onclick="submitCase('review')">Submit to back office</button>` : `<button onclick="submitCase('another')">Save & create another</button><button onclick="submitCase('later')">Save & pay later</button><button class="primary" onclick="submitCase()">Create & pay</button>`}</div>`;
+  return `<section class="intake-review"><header class="intake-review-heading"><span class="intake-review-icon">${icon('completed')}</span><div><p class="eyebrow">Ready to submit</p><h3>Review your application</h3><p>Check the details below before saving your request.</p></div></header>${serviceTimeline(service)}<div class="intake-review-card"><div class="intake-review-service"><span>Selected services</span><h3>${h(service.name)}</h3><span class="intake-document-count">${pages} ${pages === 1 ? 'file' : 'files'} ready</span></div><dl class="intake-review-details"><div><dt>Full name</dt><dd>${h(draft.customer.name)}</dd></div><div><dt>Mobile number</dt><dd>${h(draft.customer.mobile)}</dd></div>${Object.entries(draft.details).filter(([,value]) => value).map(([label,value]) => `<div><dt>${h(label)}</dt><dd>${h(variant?.fields?.find(field => field.label === label)?.sensitive ? '\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022' : value)}</dd></div>`).join('')}</dl><div class="intake-review-price"><div><span>Service charge</span><strong id="reviewServiceCharge">${amount.total ? money(amount.serviceCharge) : 'To be confirmed'}</strong></div>${me?.discountsAllowed && !needsQuote ? `<label>Discount (Rs.)<input id="reviewDiscount" data-service-charge="${mainAmount.serviceCharge}" data-total="${mainAmount.total}" type="number" min="0" max="${(Math.min(mainAmount.serviceCharge,mainAmount.total-1)/100).toFixed(2)}" step="0.01" value="${h(draft.discount || '')}" oninput="updateReviewDiscount(this)"></label><label>Additional payment (Rs.)<input id="reviewAdditionalPayment" data-service-charge="${mainAmount.serviceCharge}" data-total="${mainAmount.total}" type="number" min="0" max="1000000" step="0.01" value="${h(draft.additionalPayment || '')}" oninput="updateReviewDiscount(this)" placeholder="Enter extra amount to collect (optional)"></label><div id="reviewDiscountBreakdown" ${discount || additionalPayment?'':'hidden'}>${discount || additionalPayment?`<div><span>Main amount</span><strong>${money(mainAmount.total)}</strong></div><div><span>Discount</span><strong>-${money(discount)}</strong></div><div><span>Additional payment</span><strong>+${money(additionalPayment)}</strong></div>`:''}</div>` : ''}<div class="intake-review-total"><span>Total payable</span><strong id="reviewTotalPayable">${amount.total ? money(amount.total) : 'To be confirmed'}</strong></div></div></div>${needsQuote ? '<p>Back office will review your documents and send a payment request with the final case price.</p>' : cashReviewOptions(amount)}<label class="check intake-review-consent"><input type="checkbox" id="consent"><span>Customer consent accepted for this private assistance service</span></label></section><div class="form-actions intake-review-actions"><button class="quiet" onclick="wizardBack(2)">Back</button>${me?.publicCustomer ? `<button class="primary" onclick="submitCase()">${needsQuote?'Submit':'Pay'}</button>` : needsQuote ? `<button class="primary" onclick="submitCase('review')">Submit to back office</button>` : `<button onclick="submitCase('another')">Save & create another</button><button onclick="submitCase('later')">Save & pay later</button><button class="primary" onclick="submitCase()">Create & pay</button>`}</div>`;
 }
 
 function documentTemplateLink(item) {
@@ -1352,6 +1358,31 @@ function highlightedDocumentNotes(item) {
   return `<aside class="document-highlighted-notes" aria-label="Important notes"><strong>Important notes / महत्त्वाच्या सूचना</strong><ol start="${item.highlightedNotes[0].number}">${item.highlightedNotes.map(note => `<li value="${note.number}"><span lang="mr">${h(note.marathi)}</span><span lang="en">${h(note.english)}</span></li>`).join('')}</ol></aside>`;
 }
 
+function intakeDocuments(service,variant) {
+  const docs=applicableDocuments(variant.documents || [],draft.details);
+  const required=docs.filter(d=>d.required);
+  const selected=required.filter(d=>draft.docs[d.label]).length;
+  const list=`<div class="upload-list">${wizardDocumentUploads(service,docs)}</div>`;
+  const header=`<h3>Documents</h3><p class="muted">${selected} of ${required.length} required documents selected. Upload every required document to continue.</p>`;
+  if(draft.intakeVersion==='beginner')return header+list;
+  return header+`<section class="compiled-intake"><div><h3>Upload Compiled PDF</h3><p>Select PDFs and gallery photos together. Use one document per page or photo.</p><small>30 MB total · 40 pages or photos · Take live photos separately.</small></div>
+    <input type="file" accept=".pdf,application/pdf,image/jpeg,image/png,image/webp" multiple id="compiledPDF" hidden onchange="addCompiledPDF(this)">
+    <button class="primary" type="button" onclick="document.getElementById('compiledPDF').click()">Choose files</button></section>
+    <details class="separate-uploads" ${draft.separateOpen?'open':''}><summary>Upload Separately</summary>${list}</details>`;
+}
+function refreshIntakeDocuments(service,variant) {
+  const holder=document.querySelector('#requestDocuments');
+  const docs=applicableDocuments(variant.documents || [],draft.details);
+  const signature=JSON.stringify([service.id,variant.id,docs.map(d=>d.label)]);
+  if(holder.dataset.signature!==signature){
+    const previous=holder.querySelector('details.separate-uploads');
+    if(previous)draft.separateOpen=previous.open;
+    holder.dataset.signature=signature;
+    holder.innerHTML=intakeDocuments(service,variant);
+    applyIntakeLanguage();
+  }
+  document.querySelector('#wizard .form-actions .primary').disabled=docs.some(d=>d.required&&!draft.docs[d.label]);
+}
 function wizardDocumentUploads(service, docs) {
   const cards = items => items.map(item => `<div class="doc"><span><strong>${h(item.displayLabel || item.label)}</strong><small>${h(item.note || (item.required ? 'Required document' : 'Optional supporting document'))}</small>${documentTemplateLink(item)}${highlightedDocumentNotes(item)}<em>${h(draft.docs[item.label]?.pages ? `${draft.docs[item.label].pages.length} pages selected` : draft.docs[item.label]?.fileName || 'Not selected')}</em></span>${uploadControls(encodeURIComponent(item.label))}${draft.docs[item.label] && !draft.docs[item.label].pages ? `<ul class="selected-pages"><li><span>${h(draft.docs[item.label].fileName)}</span><button type="button" class="quiet" onclick="previewDraftDocument('${encodeURIComponent(item.label)}')">Preview</button><button type="button" class="quiet" onclick="removeDraftDocument('${encodeURIComponent(item.label)}')" aria-label="Remove ${h(item.label)}">Remove</button></li></ul>` : ''}${draft.docs[item.label]?.pages ? `<ul class="selected-pages">${draft.docs[item.label].pages.map((page,index) => `<li><span>Page ${index+1}: ${h(page.fileName)}</span><button type="button" class="quiet" onclick="previewDraftDocument('${encodeURIComponent(item.label)}',${index})">Preview</button><button type="button" class="quiet" onclick="removeDraftPage('${encodeURIComponent(item.label)}',${index})" aria-label="Remove page ${index+1}">Remove</button></li>`).join('')}</ul>` : ''}</div>`).join('');
   if (docs.some(item => item.section || Number.isInteger(item.checklistOrder))) return groupedDocumentCards(docs, item => cards([item]));
@@ -1425,20 +1456,25 @@ function bindWizard() {
         if (!IntakeRules.matches(field.when, draft.details)) delete draft.details[field.label];
       }
       if (service.slug==='gazette' && label==='Do you have any evidence of the new name?' || variant.fields.some(field => conditionUsesField(field.when, label) || conditionUsesField(field.defaultWhen, label))) update();
-      else document.querySelector('#svcInfo').innerHTML = serviceGuidance(service, variant, draft.details);
+      else {
+        document.querySelector('#svcInfo').innerHTML = serviceGuidance(service, variant, draft.details);
+        refreshIntakeDocuments(service,variant);
+      }
     });
     document.querySelector('#svcInfo').innerHTML = serviceGuidance(service, variant, draft.details);
     for (const input of document.querySelectorAll('#serviceFields [data-field]')) input.addEventListener('input', () => {
       collectFields();
       IntakeRules.applyComputed(variant.fields || [], draft.details);
+      if(input.tagName!=='SELECT')refreshIntakeDocuments(service,variant);
       for (const output of document.querySelectorAll('#serviceFields [data-field]')) {
         const label = decodeURIComponent(output.dataset.field);
         if (variant.fields.some(field => field.label === label && field.computedSum)) output.value = draft.details[label];
       }
     });
+    refreshIntakeDocuments(service,variant);
     if (draft.validationStep === 2) validateWizardFields(document.querySelectorAll('#serviceFields [data-field]'), false);
   };
-  serviceSelect.onchange = () => { collectFields(); draft.details = {}; draft.variantId = ''; delete draft.validationStep; update(); };
+  serviceSelect.onchange = () => { collectFields(); draft.details = {}; draft.docs={}; draft.variantId = ''; delete draft.validationStep; update(); };
   update();
 }
 
@@ -1485,6 +1521,8 @@ function incomeGuidance(variant, details) {
 }
 
 function rerenderWizard({keepScroll=false}={}) {
+  const separate=document.querySelector('#requestDocuments details.separate-uploads');
+  if(separate) draft.separateOpen=separate.open;
   const scroller = () => document.querySelector(window.matchMedia('(max-width:900px)').matches ? '#wizard .wizard-content' : '#drawer .panel');
   const scroll = keepScroll ? (scroller()?.scrollTop || 0) : 0;
   closeDrawer();
@@ -1552,6 +1590,7 @@ function saveStep1() {
   draft.step = 2; rerenderWizard();
 }
 function saveStep2() {
+  if(drawerBusy || documentSelectionBusy)return;
   draft.validationStep = 2;
   if (!validateWizardFields([document.querySelector('#service')])) return;
   const variant = services.find(service => service.id === draft.serviceId)?.variants.find(variant => variant.id === draft.variantId);
@@ -1560,18 +1599,15 @@ function saveStep2() {
   if (!validateWizardFields(document.querySelectorAll('#serviceFields [data-field]'))) return;
   document.querySelectorAll('#serviceFields [data-field]').forEach(input => { draft.details[decodeURIComponent(input.dataset.field)] = input.value; });
   draft.serviceId = document.querySelector('#service').value;
+  if(draftMissing().length)return toast('Upload all required documents to continue');
+  const allowed=new Set(applicableDocuments(variant.documents || [],answers).map(d=>d.label));
+  draft.docs=Object.fromEntries(Object.entries(draft.docs).filter(([label])=>allowed.has(label)));
   draft.step = 3;
   rerenderWizard();
 }
 function draftMissing() {
   const variant = services.find(s => s.id === draft.serviceId)?.variants.find(v => v.id === draft.variantId);
   return applicableDocuments(variant?.documents || [], draft.details).filter(d => d.required && !draft.docs[d.label]);
-}
-function saveStep3() {
-  if (drawerBusy) return;
-  if (draftMissing().length) return toast('Upload all required documents to continue');
-  document.querySelectorAll('.toast').forEach(item => item.remove());
-  draft.step = 4; rerenderWizard();
 }
 function wizardBack(step) {
   if (draft.step === 2) {
@@ -1699,17 +1735,17 @@ function straightenDocumentImage(image,normalizedPoints) {
   context.putImageData(output,0,0);return canvas;
 }
 async function addCompiledPDF(input) {
-  const file=input.files?.[0];
+  const files=Array.from(input.files||[]);
   input.value='';
-  if(!file || drawerBusy || documentSelectionBusy) return;
+  if(draft.intakeVersion==='beginner'||!files.length || drawerBusy || documentSelectionBusy) return;
   const current=draft;
   const variant=services.find(s=>s.id===draft.serviceId)?.variants.find(v=>v.id===draft.variantId);
   if(!variant)return;
   const docs=applicableDocuments(variant.documents || [],draft.details);
-  setDrawerBusy(intakeLanguage==='mr'?'PDF वाचत आहे…':'Reading PDF…');
+  setDrawerBusy(intakeLanguage==='mr'?'फाइल वाचत आहे…':'Reading files…');
   try {
     const {sortPDF}=await import('/compiled-pdf.js');
-    const results=await sortPDF(file,docs,intakeLanguage==='mr');
+    const results=await sortPDF(files,docs,intakeLanguage==='mr');
     if(!results || current!==draft)return;
     const next={...draft.docs};
     for(const {label,file} of results){
@@ -1718,11 +1754,11 @@ async function addCompiledPDF(input) {
       const page={fileName:file.name,mimeType:file.type,size:file.size,...(cloudUploads?{file}:{content:await fileAsBase64(file)})};
       next[label]={pages:[...(existing?.pages || (existing?[existing]:[])),page]};
     }
-    if(current===draft) draft.docs=next;
+    if(current===draft){draft.docs=next;const separate=document.querySelector('.separate-uploads');if(separate)separate.open=true;}
   } catch(error){toast(error.message);}
   finally {
     setDrawerBusy();
-    if(current===draft && draft.step===3)rerenderWizard({keepScroll:true});
+    if(current===draft && draft.step===2)rerenderWizard({keepScroll:true});
   }
 }
 window.addCompiledPDF=addCompiledPDF;
@@ -2740,7 +2776,7 @@ async function setView(next) {
   }
 }
 
-Object.assign(window, { prepareDocumentSelection, startCase, closeDrawer, saveStep1, saveStep2, saveStep3, pickDoc, pickDocs, removeDraftPage, removeDraftDocument, removeSavedDocument, previewDraftDocument, previewDocument, closeDocumentPreview, changePreviewPage, zoomDocumentPreview, uploadCaseDocument, showReuploadRequest, submitReupload, submitCase, openCase, pay, claim, submitReceivedDocument, progress, returnCaseToSales, connectGoogleSheets, activateGoogleSheets, setAnalyticsPeriod, logout, filterCases, setView });
+Object.assign(window, { prepareDocumentSelection, startCase, closeDrawer, saveStep1, saveStep2, pickDoc, pickDocs, removeDraftPage, removeDraftDocument, removeSavedDocument, previewDraftDocument, previewDocument, closeDocumentPreview, changePreviewPage, zoomDocumentPreview, uploadCaseDocument, showReuploadRequest, submitReupload, submitCase, openCase, pay, claim, submitReceivedDocument, progress, returnCaseToSales, connectGoogleSheets, activateGoogleSheets, setAnalyticsPeriod, logout, filterCases, setView });
 Object.assign(window, { downloadCaseFiles, wizardBack, removeNameNumbers, rememberNoticeState, rememberRecentUpdates, setIntakeLanguage });
 Object.assign(window,{previewAnnouncementPicture,clearAnnouncementPicture,publishAnnouncement,removeAnnouncement});
 Object.assign(window, { toggleEmployeeDates, applyEmployeePeriod, createEmployee });
@@ -2769,13 +2805,35 @@ async function loadPricing() {
     if(request===pricingRequest && me?.id===owner && view==='pricing') render();
   }
 }
+function versionPicker(person) {
+  const beginner=person.intakeVersion==='beginner';
+  return `<form class="version-picker" onsubmit="saveIntakeVersion(event)">
+    <label>Upload version<select name="intakeVersion"><option value="pro" ${beginner?'':'selected'}>Pro</option><option value="beginner" ${beginner?'selected':''}>Beginner</option></select></label>
+    <button class="primary" type="submit">Save version</button><span role="status"></span>
+    <small>Pro supports automatic sorting. Beginner shows individual uploads only.</small></form>`;
+}
+async function saveIntakeVersion(event){
+  event.preventDefault();
+  const form=event.currentTarget, salesUserId=pricingSalesId;
+  const version=form.elements.intakeVersion, button=form.querySelector('button');
+  const person=pricingData.salespeople.find(p=>p.id===salesUserId);
+  version.disabled=button.disabled=true;
+  try{
+    const result=await api('/api/admin/pricing',{method:'POST',body:{salesUserId,intakeVersion:version.value}});
+    person.intakeVersion=result.intakeVersion;
+    form.querySelector('[role=status]').textContent='Version saved.';
+    applyIntakeLanguage();
+  }catch(error){form.querySelector('[role=status]').textContent=error.message;}
+  finally{version.disabled=button.disabled=false;}
+}
+window.saveIntakeVersion=saveIntakeVersion;
 function renderPricing() {
   if (me.role !== 'admin') return empty('Admin access required.');
   const head = pageHead(navLabels.pricing,'View and update service prices for salespeople and independent customers.');
   if (pricingError) return `${head}<section class="analytics-panel"><p role="alert">Could not load pricing: ${h(pricingError)}</p><button class="primary" onclick="loadPricing()">Retry</button></section>`;
   if (!pricingData) return head + empty('Loading pricing...');
   const selected = pricingData.salespeople.find(person => person.id === pricingSalesId);
-  return `${head}<section class="analytics-panel pricing-panel"><label class="pricing-salesperson">Salesperson or customer group<select id="pricingSalesperson" onchange="selectPricingSalesperson(this.value)"><option value="">Choose a salesperson or customer group...</option>${pricingData.salespeople.map(person=>`<option value="${h(person.id)}" ${person.id===pricingSalesId?'selected':''}>${h(person.name)}${person.username?' ('+h(person.username)+')':''}${person.active?'':' - Inactive'}</option>`).join('')}</select></label></section>${selected?`<section class="pricing-grid" aria-label="Service prices for ${h(selected.name)}">${pricingData.prices.filter(price=>!['Passport','PF Working (Provident Fund)','Ration Card'].includes(price.service_name)).filter((price,index,prices)=>!['Food License','Caste Validity Certificate','Gazette'].includes(price.service_name) || prices.findIndex(other=>other.service_name===price.service_name)===index).map(price=>renderPricingCard(price)).join('')}</section>`:empty(pricingData.salespeople.length?'Choose a salesperson or customer group to edit their service prices.':'Create a sales employee in Employees to set their prices.')}`;
+  return `${head}<section class="analytics-panel pricing-panel"><label class="pricing-salesperson">Salesperson or customer group<select id="pricingSalesperson" onchange="selectPricingSalesperson(this.value)"><option value="">Choose a salesperson or customer group...</option>${pricingData.salespeople.map(person=>`<option value="${h(person.id)}" ${person.id===pricingSalesId?'selected':''}>${h(person.name)}${person.username?' ('+h(person.username)+')':''}${person.active?'':' - Inactive'}</option>`).join('')}</select></label>${selected?versionPicker(selected):''}</section>${selected?`<section class="pricing-grid" aria-label="Service prices for ${h(selected.name)}">${pricingData.prices.filter(price=>!['Passport','PF Working (Provident Fund)','Ration Card'].includes(price.service_name)).filter((price,index,prices)=>!['Food License','Caste Validity Certificate','Gazette'].includes(price.service_name) || prices.findIndex(other=>other.service_name===price.service_name)===index).map(price=>renderPricingCard(price)).join('')}</section>`:empty(pricingData.salespeople.length?'Choose a salesperson or customer group to edit their service prices.':'Create a sales employee in Employees to set their prices.')}`;
 }
 const pricingVariants = new Map();
 function renderPricingCard(initial) {

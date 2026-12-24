@@ -748,10 +748,10 @@ async function routeApi(req, res, url) {
     })();
   }
   if (req.method === 'GET' && url.pathname === '/api/services') {
-    const [serviceRows,variants,customPrices]=await Promise.all([all('SELECT * FROM services WHERE active=1'),all('SELECT * FROM variants WHERE active=1'),all('SELECT variant_id,price FROM salesperson_prices WHERE sales_user_id=$id',{$id:customerPricingOwner(user)})]);
+    const [version,serviceRows,variants,customPrices]=await Promise.all([one('SELECT value FROM integration_settings WHERE name=$name',{$name:'INTAKE_VERSION_'+customerPricingOwner(user)}),all('SELECT * FROM services WHERE active=1'),all('SELECT * FROM variants WHERE active=1'),all('SELECT variant_id,price FROM salesperson_prices WHERE sales_user_id=$id',{$id:customerPricingOwner(user)})]);
     const customPriceMap=new Map(customPrices.map(p=>[p.variant_id,p.price]));
     const overrides=await checklistOverrides({all});
-    return send(res,200,{demoPayments:false,directUPI:true,testPricingMode:paymentConfig().testPricingMode,cloudUploads:storageEnabled(),services:serviceRows.map(service=>({...service,name:serviceCatalog.find(current=>current.slug===service.slug)?.name || service.name,variants:variants.filter(v=>v.service_id===service.id).map(v=>({...v,fields:json(v,'fields_json',[]),documents:json(withChecklist(v,overrides),'documents_json',[]),checklistRevision:overrides.get(v.id)?.revision || 0,amounts:quotedServices.includes(service.slug) ? quoteAmounts(null) : amounts(v,service.slug,customPriceMap.get(v.id))}))}))});
+    return send(res,200,{intakeVersion:version?.value==='beginner'?'beginner':'pro',demoPayments:false,directUPI:true,testPricingMode:paymentConfig().testPricingMode,cloudUploads:storageEnabled(),services:serviceRows.map(service=>({...service,name:serviceCatalog.find(current=>current.slug===service.slug)?.name || service.name,variants:variants.filter(v=>v.service_id===service.id).map(v=>({...v,fields:json(v,'fields_json',[]),documents:json(withChecklist(v,overrides),'documents_json',[]),checklistRevision:overrides.get(v.id)?.revision || 0,amounts:quotedServices.includes(service.slug) ? quoteAmounts(null) : amounts(v,service.slug,customPriceMap.get(v.id))}))}))});
   }
   if(req.method==='POST' && url.pathname==='/api/payments-sync') {
     if(user.role!=='admin') return send(res,403,{error:'Admin access required'});
@@ -1401,7 +1401,7 @@ export async function initialize({setup = false} = {}) {
   if(db.cloud) await ensureGazettePricingOptions(db);
   await ensureIndependentPricing(db);
   activeServiceForms = currentServiceForms(await db.all('SELECT v.id,v.name,s.slug FROM variants v JOIN services s ON s.id=v.service_id'));
-  for (const setting of await all('SELECT name,value FROM integration_settings')) if(!setting.name.startsWith('SERVICE_CHECKLIST_')) process.env[setting.name] = setting.value;
+  for (const setting of await all('SELECT name,value FROM integration_settings')) if(!setting.name.startsWith('SERVICE_CHECKLIST_') && !setting.name.startsWith('INTAKE_VERSION_')) process.env[setting.name] = setting.value;
   servicePrices=new Map((await all('SELECT variant_id,price,original_config FROM service_prices')).map(p=>[p.variant_id,{price:p.price,original:JSON.parse(p.original_config)}]));
 }
 
@@ -1442,7 +1442,7 @@ export async function handler(req, res) {
           db.cloud ? all('SELECT name,value FROM integration_settings') : [],
           all('SELECT variant_id,price,original_config FROM service_prices')
         ]);
-        for (const setting of settings) if(!setting.name.startsWith('SERVICE_CHECKLIST_')) process.env[setting.name] = setting.value;
+        for (const setting of settings) if(!setting.name.startsWith('SERVICE_CHECKLIST_') && !setting.name.startsWith('INTAKE_VERSION_')) process.env[setting.name] = setting.value;
         servicePrices=new Map(prices.map(p=>[p.variant_id,{price:p.price,original:JSON.parse(p.original_config)}]));
       }
       if (db.cloud && url.pathname!=='/api/payments/cash-pending' && (url.pathname==='/api/sms-observer/events' || /^\/api\/payments\//.test(url.pathname) || /\/(payment-order|discount|additional-payment)$/.test(url.pathname) || req.method==='DELETE' && /^\/api\/cases\/[^/]+$/.test(url.pathname))) await one('SELECT pg_advisory_xact_lock(73194204)');

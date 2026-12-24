@@ -158,19 +158,30 @@ export function createPayments({db, recomputeCase, scheduleCaseSync, send, body}
     if (url.pathname === '/api/admin/pricing') {
       if (user.role !== 'admin') fail(403,'Admin access required');
       if (req.method === 'GET') {
-        const [salespeople,prices,overrides] = await Promise.all([
+        const [salespeople,prices,overrides,versions] = await Promise.all([
+
           all("SELECT id,name,username,active FROM users WHERE role='sales' AND NOT EXISTS (SELECT 1 FROM audit_logs a WHERE a.entity_id=users.id AND a.action='employee.delete') ORDER BY name,username"),
           all('SELECT p.variant_id,p.price,v.name variant_name,s.name service_name,s.slug service_slug FROM service_prices p JOIN variants v ON v.id=p.variant_id JOIN services s ON s.id=v.service_id WHERE v.active=1 AND s.active=1 ORDER BY s.name,v.name'),
-          all('SELECT sales_user_id,variant_id,price FROM salesperson_prices')
+          all('SELECT sales_user_id,variant_id,price FROM salesperson_prices'),
+          all("SELECT name,value FROM integration_settings WHERE name LIKE 'INTAKE_VERSION_%'")
         ]);
         salespeople.unshift({id:independentId,name:'Independent Customers',active:1});
+        const modes=new Map(versions.map(row=>[row.name,row.value]));
+        for(const person of salespeople) person.intakeVersion=modes.get('INTAKE_VERSION_'+person.id)==='beginner'?'beginner':'pro';
         for(const price of prices) if(price.service_slug==='income-certificate') Object.assign(price,{fixed:true,price:20000});
         send(res,200,{salespeople,prices,overrides:overrides.filter(o=>!prices.some(p=>p.fixed && p.variant_id===o.variant_id)),testPricingMode:paymentConfig().testPricingMode});return true;
       }
       if (req.method !== 'POST') fail(405,'Method not allowed');
       const b = await body(req);
-      if (typeof b.salesUserId !== 'string' || !b.salesUserId || typeof b.variantId !== 'string' || !b.variantId) fail(400,'Choose a salesperson and service');
+      if (typeof b.salesUserId !== 'string' || !b.salesUserId) fail(400,'Choose a salesperson or group');
       if (b.salesUserId!==independentId && !await one("SELECT id FROM users WHERE id=$id AND role='sales'",{$id:b.salesUserId})) fail(400,'Choose a valid salesperson');
+      if(b.intakeVersion!==undefined){
+        if(!['beginner','pro'].includes(b.intakeVersion) || b.variantId!==undefined || b.price!==undefined) fail(400,'Choose Pro or Beginner');
+        await run('INSERT INTO integration_settings(name,value) VALUES ($name,$value) ON CONFLICT(name) DO UPDATE SET value=$value',{$name:'INTAKE_VERSION_'+b.salesUserId,$value:b.intakeVersion});
+        await audit(user,'intake-version',b.salesUserId,b.intakeVersion);
+        send(res,200,{ok:true,intakeVersion:b.intakeVersion});return true;
+      }
+      if(typeof b.variantId!=='string'||!b.variantId) fail(400,'Choose a service');
       const selected=await one('SELECT s.slug FROM variants v JOIN services s ON s.id=v.service_id WHERE v.id=$id AND v.active=1 AND s.active=1',{$id:b.variantId});
       if(!selected) fail(404,'Service not found');
       if(selected.slug==='income-certificate') fail(400,'Income Certificate has a fixed fee of ₹200');

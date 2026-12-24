@@ -84,6 +84,17 @@ test('direct UPI security, attempts, expiry, manual verification, prices, refund
     const third=await login('pricingthird');
     const pricing=(await request('/api/admin/pricing',{cookie:admin})).data;
     const salesId=username=>pricing.salespeople.find(p=>p.username===username).id;
+    const version=(intakeVersion,cookie=admin)=>request('/api/admin/pricing',{cookie,body:{salesUserId:salesId('sales01'),intakeVersion}});
+    const currentVersion=async cookie=>(await request('/api/services',{cookie})).data.intakeVersion;
+    assert.equal(await currentVersion(sales),'pro');
+    assert.equal((await version('beginner',sales)).status,403);
+    assert.equal((await version('invalid')).status,400);
+    assert.equal((await version('beginner')).status,200);
+    assert.equal(await currentVersion(sales),'beginner');
+    assert.equal(await currentVersion(third),'pro');
+    assert.equal((await request('/api/admin/pricing',{cookie:admin})).data.salespeople.find(p=>p.username==='sales01').intakeVersion,'beginner');
+    assert.equal((await version('pro')).status,200);
+    assert.equal(await currentVersion(sales),'pro');
     const savePrice=(username,price,cookie=admin,variantId=variant.id)=>request('/api/admin/pricing',{cookie,body:{salesUserId:salesId(username),variantId,price}});
     assert.equal((await savePrice('sales01',20000,sales)).status,403);
     for(const price of [0,-1,1.5,100000001,'20000']) assert.equal((await savePrice('sales01',price)).status,400);
