@@ -247,7 +247,7 @@ test('real API: access, document gates, uploads, bundle and completion', async (
     assert.deepEqual(annualFields.map(field=>field.label),['2021-2022 income required (₹)','2022-2023 income required (₹)','2023-2024 income required (₹)']);
     // The server validates the conditional questions and computes the actual checkout amount.
     assert.equal((await request('/api/cases',{cookie:sales,body:{...payload,details:{...payload.details,'Is Talathi Report available?':''}}})).status,400);
-    for (const [available,bring,expected] of [['Yes',undefined,20000],['No','Yes',20000],['No','No',40000]]) {
+    for (const [available,bring,expected] of [['Yes',undefined,20000],['No','Yes',20000],['No','No',20000]]) {
       const details={...payload.details,'Is Talathi Report available?':available,'Will you bring a signed Talathi Report?':bring};
       const result=await request('/api/cases',{cookie:sales,body:{...payload,details}});
       assert.equal(result.status,201);

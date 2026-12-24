@@ -15,14 +15,8 @@ globalThis.IntakeRules = (() => {
     if ((value === undefined || String(value).trim() === '') && when.defaultValue !== undefined) value = when.defaultValue;
     return value === undefined || String(value).trim() === '' ? includeUnknown : String(value) === String(when.equals);
   }
-  function surcharge(details = {}) {
-    const talathi = details['Ration card area'] === 'City' && details[available] === 'No' && details[willing] === 'No' ? 20000 : 0;
-    return talathi;
-  }
-  function withSurcharge(amounts, details) {
-    const extra = surcharge(details);
-    return { ...amounts, serviceCharge: amounts.serviceCharge + extra, total: amounts.total + extra, surcharge: extra };
-  }
+  function surcharge() { return 0; }
+  function withSurcharge(amounts) { return {...amounts,surcharge:0}; }
   function applyComputed(fields, details) {
     for (const field of fields) {
       if (!field.computedSum) continue;

@@ -1,4 +1,5 @@
 import {CHECKLIST_KEY,caseChecklist,checklistOverrides,withChecklist,createChecklistAdmin} from './service-checklists.js';
+import {ensureIndependentPricing,isPublicCustomer,customerSession,publicCustomerRoute,customerContact,createCustomerDownloads,customerPricingOwner} from './public-customers.js';
 import {DISCOUNT_KEY,ADDITIONAL_PAYMENT_KEY,validateAdditionalPayment,validateDiscount,discountedAmounts} from './case-discounts.js';
 import {ACCEPTANCE_KEY,validAcceptanceToken,isAcceptanceCase} from './acceptance-tests.js';
 import {createStaffAccounts} from './staff-accounts.js';
@@ -52,6 +53,7 @@ const deferredCaseMirrors = new AsyncLocalStorage();
 const sheetsContext = new AsyncLocalStorage();
 const staffAccounts=createStaffAccounts({db,hashPassword});
 const paymentSystem = createPayments({db, recomputeCase, scheduleCaseSync, send, body});
+const customerDownloads=createCustomerDownloads({db,secret:SESSION_SECRET,caseRow,send,body,serveDocument:serveCustomerDocument});
 const announcementSystem = createAnnouncements({db, send, body});
 let servicePrices = new Map();
 
@@ -115,7 +117,7 @@ function verifyPassword(password, stored) {
 }
 const checklistAdmin=createChecklistAdmin({db:{one,all,run,cloud:db.cloud},send,body});
 function json(row, key, fallback) { try { return JSON.parse(row?.[key] || ''); } catch { return fallback; } }
-function publicUser(u) { return u && { id: u.id, username: u.username, name: u.name, role: u.role,cashPaymentsAllowed:cashAccount(u),discountsAllowed:cashAccount(u) }; }
+function publicUser(u) { return u && { id: u.id, username: isPublicCustomer(u)?'Customer':u.username, name: isPublicCustomer(u)?'Customer':u.name, role: isPublicCustomer(u)?'sales':u.role,publicCustomer:isPublicCustomer(u),cashPaymentsAllowed:cashAccount(u),discountsAllowed:cashAccount(u) }; }
 
 async function seed() {
   if ((await one('SELECT id FROM users LIMIT 1'))) return;
@@ -205,7 +207,7 @@ async function sessionFrom(req) {
   if(!row || (parts.length===4 ? parts[2]!==row.session_version : row.session_version!=='0')) return null;
   const expected=createHmac('sha256',SESSION_SECRET).update(parts.slice(0,-1).join('|')).digest('hex');
   if(signature.length!==expected.length || !timingSafeEqual(Buffer.from(signature),Buffer.from(expected))) return null;
-  return row || null;
+  return customerSession(row) || null;
 }
 function send(res, status, data, headers = {}) {
   res.writeHead(status, { 'content-type': 'application/json; charset=utf-8', ...headers });
@@ -423,7 +425,7 @@ async function caseRows(rows) {
     related('users','id',rows.flatMap(c=>[c.sales_user_id,c.backoffice_user_id]),'id,username,name,role'),
     related('documents','case_id',rows.map(c=>c.id),'id,case_id,doc_type,file_name,mime_type,created_at'," AND state='uploaded' ORDER BY created_at DESC"),
     related('payments','case_id',rows.map(c=>c.id),'*'," AND gateway!='demo' ORDER BY created_at DESC"),
-    related('salesperson_prices','sales_user_id',rows.map(c=>c.sales_user_id)),
+    related('salesperson_prices','sales_user_id',rows.map(c=>customerPricingOwner({id:c.sales_user_id}))),
     related('cash_accounts','case_id',rows.map(c=>c.id)),
     related('payments','case_id',rows.map(c=>c.id),'case_id,status,verified_at')
   ]);
@@ -442,10 +444,10 @@ async function caseRows(rows) {
     const cashPlan=cashAccounts.find(a=>a.case_id===c.id);
     const cashPayment=cashSummary(cashPlan,payments.filter(p=>p.case_id===c.id));
     const pendingUploads=(rawDetails[INTAKE_UPLOADS]?.finalized===false ? rawDetails[INTAKE_UPLOADS].files.filter(file=>!file.documentId || !documents.some(doc=>doc.id===file.documentId)) : []).map(({key,docType,fileName})=>({key,docType,fileName}));
-    return {...c,governmentTrackingCapability:governmentService(serviceMap.get(c.service_id)?.slug),governmentTracking:publicTracking(rawDetails[GOVERNMENT_TRACKING_KEY]),additionalPayment:rawDetails[ADDITIONAL_PAYMENT_KEY]?.amount || 0,adminPaymentApproval:rawDetails[ADMIN_APPROVAL_KEY] || null,discount:JSON.parse(c.details_json || '{}')[DISCOUNT_KEY]?.amount || 0,syntheticTest:isAcceptanceCase(c,SESSION_SECRET),pendingUploads,quote:quotedServices.includes(serviceMap.get(c.service_id)?.slug) ? caseQuote(c) : null,deletionAllowed:c.status!=='Deleted' && !paymentBlocksDeletion(c,paymentHistory.filter(p=>p.case_id===c.id)),uploads,cashPayment,cashReceipts:cashPayment?payments.filter(p=>p.case_id===c.id && (['cash','balance_upi'].includes(p.gateway) || p.gateway==='direct_upi' && ['PAID','verified','offline_approved','REFUNDED'].includes(p.status))).map(p=>({id:p.id,amount:p.amount,method:p.gateway==='cash'?'Cash':'UPI',status:p.status,created_at:p.created_at,verified_at:p.verified_at,utr:p.transaction_id})):[],details_json:JSON.stringify(details),payment_state:cashPayment ? cashPayment.releaseAllowed?'paid':cashPayment.processingAllowed?'partially_paid':'unpaid' : payment ? ['PAID','verified','offline_approved'].includes(payment.status) ? 'paid' : payment.status : 'unpaid',document_state:missing?'missing':'complete',customer:customerMap.get(c.customer_id),service:serviceMap.get(c.service_id),variant:{...variant,fields:json(variant,'fields_json',[]),documents:requirements},details,payment,received_document:['Closed','Delivered'].includes(c.status) && received && (!cashPayment || cashPayment.releaseAllowed) ? publicDocument(received) : null,amounts:cashPlan?{serviceCharge:cashPlan.service_charge,officialFee:cashPlan.official_fee,tax:cashPlan.tax,total:cashPlan.total}:payment ? {serviceCharge:payment.service_charge,officialFee:payment.official_fee,tax:payment.tax,total:payment.amount} : discountedAmounts(caseQuote(c) ? quoteAmounts(caseQuote(c)) : amounts(variant,details,customPriceMap.get(c.sales_user_id + ':' + c.variant_id)),JSON.parse(c.details_json || '{}')),sales:publicUser(userMap.get(c.sales_user_id)),backoffice:publicUser(userMap.get(c.backoffice_user_id))};
+    return {...c,publicCustomerContact:rawDetails._intakePublicCustomer || null,governmentTrackingCapability:governmentService(serviceMap.get(c.service_id)?.slug),governmentTracking:publicTracking(rawDetails[GOVERNMENT_TRACKING_KEY]),additionalPayment:rawDetails[ADDITIONAL_PAYMENT_KEY]?.amount || 0,adminPaymentApproval:rawDetails[ADMIN_APPROVAL_KEY] || null,discount:JSON.parse(c.details_json || '{}')[DISCOUNT_KEY]?.amount || 0,syntheticTest:isAcceptanceCase(c,SESSION_SECRET),pendingUploads,quote:quotedServices.includes(serviceMap.get(c.service_id)?.slug) ? caseQuote(c) : null,deletionAllowed:c.status!=='Deleted' && !paymentBlocksDeletion(c,paymentHistory.filter(p=>p.case_id===c.id)),uploads,cashPayment,cashReceipts:cashPayment?payments.filter(p=>p.case_id===c.id && (['cash','balance_upi'].includes(p.gateway) || p.gateway==='direct_upi' && ['PAID','verified','offline_approved','REFUNDED'].includes(p.status))).map(p=>({id:p.id,amount:p.amount,method:p.gateway==='cash'?'Cash':'UPI',status:p.status,created_at:p.created_at,verified_at:p.verified_at,utr:p.transaction_id})):[],details_json:JSON.stringify(details),payment_state:cashPayment ? cashPayment.releaseAllowed?'paid':cashPayment.processingAllowed?'partially_paid':'unpaid' : payment ? ['PAID','verified','offline_approved'].includes(payment.status) ? 'paid' : payment.status : 'unpaid',document_state:missing?'missing':'complete',customer:customerMap.get(c.customer_id),service:serviceMap.get(c.service_id),variant:{...variant,fields:json(variant,'fields_json',[]),documents:requirements},details,payment,received_document:['Closed','Delivered'].includes(c.status) && received && (!cashPayment || cashPayment.releaseAllowed) ? publicDocument(received) : null,amounts:cashPlan?{serviceCharge:cashPlan.service_charge,officialFee:cashPlan.official_fee,tax:cashPlan.tax,total:cashPlan.total}:payment ? {serviceCharge:payment.service_charge,officialFee:payment.official_fee,tax:payment.tax,total:payment.amount} : discountedAmounts(caseQuote(c) ? quoteAmounts(caseQuote(c)) : amounts(variant,serviceMap.get(c.service_id)?.slug,customPriceMap.get(customerPricingOwner({id:c.sales_user_id}) + ':' + c.variant_id)),JSON.parse(c.details_json || '{}')),sales:publicUser(userMap.get(c.sales_user_id)),backoffice:publicUser(userMap.get(c.backoffice_user_id))};
   });
 }
-function amounts(v, details = {}, override) { const p=servicePrices.get(v.id);const base=priceAmounts(v,p?.price,p?.original,override);return json(v,'fields_json',[]).some(f=>[IntakeRules.available,IntakeRules.addressProof].includes(f.label)) ? IntakeRules.withSurcharge(base,details) : base; }
+function amounts(v, serviceSlug, override) { const p=servicePrices.get(v.id);return priceAmounts(v,p?.price,p?.original,override,serviceSlug); }
 async function caseDetailData(c, user) {
   const [item, documents, notes] = await Promise.all([
     caseRow(c),
@@ -572,7 +574,14 @@ async function processingGate(c,res) {
   if(paid) return true;
   send(res,409,{error:'Payment must be received and verified before back-office processing'});return false;
 }
+async function serveCustomerDocument(res,document) {
+  if(document.storage_path?.startsWith('supabase://')) return redirect(res,await signedDownload(document.storage_path.slice(11),document.file_name));
+  const content=await readDocument(document);
+  res.writeHead(200,{'content-type':document.mime_type || 'application/octet-stream','content-length':content.length,'content-disposition':`attachment; filename="document${extname(document.file_name)}"; filename*=UTF-8''${encodeURIComponent(document.file_name)}`});
+  res.end(content);
+}
 async function routeApi(req, res, url) {
+  if(await customerDownloads.handle(req,res,url)) return;
   if(url.pathname==='/api/sms-observer/pair') {
     if(req.method!=='POST')return send(res,405,{error:'Method not allowed'});
     return send(res,200,await enrollSmsDevice(req,db));
@@ -587,9 +596,25 @@ async function routeApi(req, res, url) {
     return send(res,200,result);
   }
   if (req.method === 'GET' && url.pathname === '/api/health') return send(res, 200, { ok: true });
+  if (req.method === 'POST' && url.pathname === '/api/public/session') {
+    const current = await sessionFrom(req);
+    if (current) return isPublicCustomer(current) ? send(res,200,{user:publicUser(current)}) : send(res,409,{error:'Sign out of your staff account before starting a customer session.'});
+    // Database-backed limits work across serverless instances. Do not trust a client-supplied IP locally.
+    const ip = process.env.VERCEL ? req.headers['x-vercel-forwarded-for'] || req.socket?.remoteAddress : req.socket?.remoteAddress;
+    const key = 'PUBLIC_SESSION_LIMIT_'+createHmac('sha256',SESSION_SECRET).update(String(ip)+'|'+Math.floor(Date.now()/3600000)).digest('hex');
+    if(db.cloud) await one('SELECT pg_advisory_xact_lock(hashtext($key))',{$key:key});
+    const count = await one('SELECT value FROM integration_settings WHERE name=$name',{$name:key});
+    if (Number(count?.value || 0)>=10) return send(res,429,{error:'Too many new customer sessions. Please try again later.'});
+    await run("INSERT INTO integration_settings(name,value) VALUES ($name,'1') ON CONFLICT(name) DO UPDATE SET value=$value",{$name:key,$value:String(Number(count?.value || 0)+1)});
+    const guest={id:id('guest'),username:'customer_'+randomUUID(),name:'Customer',role:'customer'};
+    await run('INSERT INTO users VALUES ($id,$username,$name,$role,$hash,1,$at)',{...prefix(guest),$hash:hashPassword(randomBytes(32).toString('hex')),$at:now()});
+    const payload=`${guest.id}|${Date.now()+30*24*60*60*1000}|0`;
+    const token=Buffer.from(`${payload}|${createHmac('sha256',SESSION_SECRET).update(payload).digest('hex')}`).toString('base64url');
+    return send(res,201,{user:publicUser(guest)},{'set-cookie':`so_session=${token}; HttpOnly; SameSite=Lax; Max-Age=2592000; Path=/${APP_ORIGIN.startsWith('https:')?'; Secure':''}`});
+  }
   if (req.method === 'POST' && url.pathname === '/api/login') return body(req).then(async b => {
     const u = (await one("SELECT u.*,COALESCE(s.value,'0') session_version FROM users u LEFT JOIN integration_settings s ON s.name='STAFF_SESSION_' || u.id WHERE u.username=$u AND u.active=1", { $u: b.username }));
-    if (!u || !verifyPassword(b.password || '', u.password_hash)) return send(res, 401, { error: 'Invalid credentials' });
+    if (!u || isPublicCustomer(u) || !verifyPassword(b.password || '', u.password_hash)) return send(res, 401, { error: 'Invalid credentials' });
     const payload = `${u.id}|${Date.now() + 8 * 60 * 60 * 1000}|${u.session_version}`;
     const token = Buffer.from(`${payload}|${createHmac('sha256', SESSION_SECRET).update(payload).digest('hex')}`).toString('base64url');
     send(res, 200, { user: publicUser(u) }, { 'set-cookie': `so_session=${token}; HttpOnly; SameSite=Lax; Max-Age=28800; Path=/${APP_ORIGIN.startsWith('https:') ? '; Secure' : ''}` });
@@ -597,6 +622,7 @@ async function routeApi(req, res, url) {
   if (req.method === 'POST' && url.pathname === '/api/logout') return send(res, 200, { ok: true }, { 'set-cookie': 'so_session=; Max-Age=0; Path=/' });
   const user = (await requireUser(req, res));
   if (!user) return;
+  if (isPublicCustomer(user) && !publicCustomerRoute(req.method,url.pathname)) return send(res,403,{error:'This action is available only to staff.'});
   if (await checklistAdmin.handle(req,res,url,user)) return;
   if (await announcementSystem.handle(req,res,url,user)) return;
   if (req.method === 'GET' && url.pathname === '/api/notifications') {
@@ -722,10 +748,10 @@ async function routeApi(req, res, url) {
     })();
   }
   if (req.method === 'GET' && url.pathname === '/api/services') {
-    const [serviceRows,variants,customPrices]=await Promise.all([all('SELECT * FROM services WHERE active=1'),all('SELECT * FROM variants WHERE active=1'),all('SELECT variant_id,price FROM salesperson_prices WHERE sales_user_id=$id',{$id:user.id})]);
+    const [serviceRows,variants,customPrices]=await Promise.all([all('SELECT * FROM services WHERE active=1'),all('SELECT * FROM variants WHERE active=1'),all('SELECT variant_id,price FROM salesperson_prices WHERE sales_user_id=$id',{$id:customerPricingOwner(user)})]);
     const customPriceMap=new Map(customPrices.map(p=>[p.variant_id,p.price]));
     const overrides=await checklistOverrides({all});
-    return send(res,200,{demoPayments:false,directUPI:true,testPricingMode:paymentConfig().testPricingMode,cloudUploads:storageEnabled(),services:serviceRows.map(service=>({...service,name:serviceCatalog.find(current=>current.slug===service.slug)?.name || service.name,variants:variants.filter(v=>v.service_id===service.id).map(v=>({...v,fields:json(v,'fields_json',[]),documents:json(withChecklist(v,overrides),'documents_json',[]),checklistRevision:overrides.get(v.id)?.revision || 0,amounts:quotedServices.includes(service.slug) ? quoteAmounts(null) : amounts(v,{},customPriceMap.get(v.id))}))}))});
+    return send(res,200,{demoPayments:false,directUPI:true,testPricingMode:paymentConfig().testPricingMode,cloudUploads:storageEnabled(),services:serviceRows.map(service=>({...service,name:serviceCatalog.find(current=>current.slug===service.slug)?.name || service.name,variants:variants.filter(v=>v.service_id===service.id).map(v=>({...v,fields:json(v,'fields_json',[]),documents:json(withChecklist(v,overrides),'documents_json',[]),checklistRevision:overrides.get(v.id)?.revision || 0,amounts:quotedServices.includes(service.slug) ? quoteAmounts(null) : amounts(v,service.slug,customPriceMap.get(v.id))}))}))});
   }
   if(req.method==='POST' && url.pathname==='/api/payments-sync') {
     if(user.role!=='admin') return send(res,403,{error:'Admin access required'});
@@ -788,6 +814,7 @@ async function routeApi(req, res, url) {
     const batch = createUploadBatch(b.uploadManifest, json(variant,'documents_json',[]),b.details,matchesIntake);
     const allowedFields = new Set(fields.filter(field => matchesIntake(field.when, b.details) || (field.defaultWhen && b.details?.[field.defaultWhen.field] === field.defaultWhen.equals)).map(field => field.label).filter(label => !/password/i.test(label)));
     const details = Object.fromEntries(Object.entries(b.details || {}).filter(([key, value]) => allowedFields.has(key) && (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean')).map(([key, value]) => [key, String(value).slice(0, 500)]));
+    if (isPublicCustomer(user)) details._intakePublicCustomer=customerContact(b.customer);
     details[CHECKLIST_KEY]={documents:json(variant,'documents_json',[]),revision:variant.checklist_revision};
     if (batch) details[INTAKE_UPLOADS] = batch;
     if(b.acceptanceTestToken) details[ACCEPTANCE_KEY]=b.acceptanceTestToken;
@@ -799,7 +826,7 @@ async function routeApi(req, res, url) {
     if(b.discount !== undefined) {
       if(requiresQuote) return send(res,400,{error:'Apply a discount after back office has set the price.'});
       const custom=await one('SELECT price FROM salesperson_prices WHERE sales_user_id=$sales AND variant_id=$variant',{$sales:user.id,$variant:variant.id});
-      details[DISCOUNT_KEY]={amount:validateDiscount(user,b.discount,amounts(variant,details,custom?.price)),by:user.id,at:now()};
+      details[DISCOUNT_KEY]={amount:validateDiscount(user,b.discount,amounts(variant,service.slug,custom?.price)),by:user.id,at:now()};
     }
     if(service?.slug==='gazette' && variant.name !== (details['Do you have any evidence of the new name?']==='No' ? 'With affidavit charges' : 'Without affidavit charges')) return send(res,400,{error:'Choose the Gazette price matching the new name evidence answer.'});
     const passwordField = fields.find(field => field.sensitive && field.type === 'password');
@@ -1336,7 +1363,7 @@ async function routeApi(req, res, url) {
       return send(res, 200, { period, employees });
     }
   }
-  if (req.method === 'GET' && url.pathname === '/api/users') return send(res, 200, { users: (await all('SELECT id,username,name,role,active FROM users ORDER BY role,username')) });
+  if (req.method === 'GET' && url.pathname === '/api/users') return send(res, 200, { users: (await all("SELECT id,username,name,role,active FROM users WHERE role NOT IN ('customer','pricing') ORDER BY role,username")) });
   send(res, 404, { error: 'Not found' });
 }
 
@@ -1372,6 +1399,7 @@ export async function initialize({setup = false} = {}) {
     });
   }
   if(db.cloud) await ensureGazettePricingOptions(db);
+  await ensureIndependentPricing(db);
   activeServiceForms = currentServiceForms(await db.all('SELECT v.id,v.name,s.slug FROM variants v JOIN services s ON s.id=v.service_id'));
   for (const setting of await all('SELECT name,value FROM integration_settings')) if(!setting.name.startsWith('SERVICE_CHECKLIST_')) process.env[setting.name] = setting.value;
   servicePrices=new Map((await all('SELECT variant_id,price,original_config FROM service_prices')).map(p=>[p.variant_id,{price:p.price,original:JSON.parse(p.original_config)}]));

@@ -1,5 +1,6 @@
 import {discountedAmounts} from './case-discounts.js';
 import {caseQuote,quoteAmounts} from './case-quotes.js';
+import {independentId,customerPricingOwner} from './public-customers.js';
 import './public/intake-rules.js';
 import { randomUUID } from 'node:crypto';
 import QRCode from 'qrcode';
@@ -19,7 +20,8 @@ export function receiverActivation(confirmation, activation) {
   if(matches(confirmation) && confirmation.verifiedBy && confirmation.verifiedAt && /^\d{12}$/.test(confirmation.utr || '')) return {ready:true,basis:'test_transfer'};
   return {ready:false,basis:null};
 }
-export function priceAmounts(v, override, original, salespersonPrice) {
+export function priceAmounts(v, override, original, salespersonPrice, serviceSlug) {
+  if (serviceSlug==='income-certificate') return {serviceCharge:20000,officialFee:0,tax:0,total:20000};
   if (salespersonPrice == null && paymentConfig().testPricingMode && !original?.testPricingExempt) return { serviceCharge:100, officialFee:0, tax:0, total:100 };
   const serviceCharge = salespersonPrice ?? override ?? v.service_charge ?? 0, officialFee = original?.officialFee ?? v.official_fee ?? 0;
   const tax = Math.round(serviceCharge * (original?.taxRate ?? v.tax_rate ?? 0) / 100);
@@ -109,9 +111,9 @@ export function createPayments({db, recomputeCase, scheduleCaseSync, send, body}
     await run("UPDATE payments SET status='EXPIRED' WHERE case_id=$case AND gateway='direct_upi' AND status IN ('PENDING','INITIATED') AND id IN (SELECT payment_id FROM upi_orders WHERE expires_at < $at)",{$case:c.id,$at:at()});
     const existing = await one("SELECT * FROM payments WHERE case_id=$case AND gateway='direct_upi' AND status IN ('PENDING','INITIATED','AWAITING_VERIFICATION','PAID') ORDER BY CASE WHEN status='PAID' THEN 0 WHEN status='AWAITING_VERIFICATION' THEN 1 ELSE 2 END,created_at DESC LIMIT 1",{$case:c.id});
     if (existing) return existing;
-    const variant = await one('SELECT v.*,s.price configured_price,s.original_config FROM variants v LEFT JOIN service_prices s ON s.variant_id=v.id WHERE v.id=$id',{$id:c.variant_id});
-    const custom = await one('SELECT price FROM salesperson_prices WHERE sales_user_id=$sales AND variant_id=$variant',{$sales:c.sales_user_id,$variant:c.variant_id});
-    const base = priceAmounts(variant,variant.configured_price,variant.original_config ? JSON.parse(variant.original_config) : undefined,custom?.price);
+    const variant = await one('SELECT v.*,svc.slug service_slug,s.price configured_price,s.original_config FROM variants v JOIN services svc ON svc.id=v.service_id LEFT JOIN service_prices s ON s.variant_id=v.id WHERE v.id=$id',{$id:c.variant_id});
+    const custom = await one('SELECT price FROM salesperson_prices WHERE sales_user_id=$sales AND variant_id=$variant',{$sales:customerPricingOwner({id:c.sales_user_id}),$variant:c.variant_id});
+    const base = priceAmounts(variant,variant.configured_price,variant.original_config ? JSON.parse(variant.original_config) : undefined,custom?.price,variant.service_slug);
     const undiscounted = quote ? quoteAmounts(quote) : JSON.parse(variant.fields_json || '[]').some(f=>[IntakeRules.available,IntakeRules.addressProof].includes(f.label)) ? IntakeRules.withSurcharge(base, JSON.parse(c.details_json || '{}')) : base;
     const a=discountedAmounts(undiscounted,JSON.parse(c.details_json || '{}'));
     if (!Number.isSafeInteger(a.total) || a.total <= 0) fail(409,'Configure a positive service price first');
@@ -158,16 +160,20 @@ export function createPayments({db, recomputeCase, scheduleCaseSync, send, body}
       if (req.method === 'GET') {
         const [salespeople,prices,overrides] = await Promise.all([
           all("SELECT id,name,username,active FROM users WHERE role='sales' AND NOT EXISTS (SELECT 1 FROM audit_logs a WHERE a.entity_id=users.id AND a.action='employee.delete') ORDER BY name,username"),
-          all('SELECT p.variant_id,p.price,v.name variant_name,s.name service_name FROM service_prices p JOIN variants v ON v.id=p.variant_id JOIN services s ON s.id=v.service_id WHERE v.active=1 AND s.active=1 ORDER BY s.name,v.name'),
+          all('SELECT p.variant_id,p.price,v.name variant_name,s.name service_name,s.slug service_slug FROM service_prices p JOIN variants v ON v.id=p.variant_id JOIN services s ON s.id=v.service_id WHERE v.active=1 AND s.active=1 ORDER BY s.name,v.name'),
           all('SELECT sales_user_id,variant_id,price FROM salesperson_prices')
         ]);
-        send(res,200,{salespeople,prices,overrides,testPricingMode:paymentConfig().testPricingMode});return true;
+        salespeople.unshift({id:independentId,name:'Independent Customers',active:1});
+        for(const price of prices) if(price.service_slug==='income-certificate') Object.assign(price,{fixed:true,price:20000});
+        send(res,200,{salespeople,prices,overrides:overrides.filter(o=>!prices.some(p=>p.fixed && p.variant_id===o.variant_id)),testPricingMode:paymentConfig().testPricingMode});return true;
       }
       if (req.method !== 'POST') fail(405,'Method not allowed');
       const b = await body(req);
       if (typeof b.salesUserId !== 'string' || !b.salesUserId || typeof b.variantId !== 'string' || !b.variantId) fail(400,'Choose a salesperson and service');
-      if (!await one("SELECT id FROM users WHERE id=$id AND role='sales'",{$id:b.salesUserId})) fail(400,'Choose a valid salesperson');
-      if (!await one('SELECT v.id FROM variants v JOIN services s ON s.id=v.service_id WHERE v.id=$id AND v.active=1 AND s.active=1',{$id:b.variantId})) fail(404,'Service not found');
+      if (b.salesUserId!==independentId && !await one("SELECT id FROM users WHERE id=$id AND role='sales'",{$id:b.salesUserId})) fail(400,'Choose a valid salesperson');
+      const selected=await one('SELECT s.slug FROM variants v JOIN services s ON s.id=v.service_id WHERE v.id=$id AND v.active=1 AND s.active=1',{$id:b.variantId});
+      if(!selected) fail(404,'Service not found');
+      if(selected.slug==='income-certificate') fail(400,'Income Certificate has a fixed fee of ₹200');
       if (b.price === null) {
         await run('DELETE FROM salesperson_prices WHERE sales_user_id=$sales AND variant_id=$variant',{$sales:b.salesUserId,$variant:b.variantId});
       } else {
@@ -178,7 +184,7 @@ export function createPayments({db, recomputeCase, scheduleCaseSync, send, body}
       send(res,200,{ok:true});return true;
     }
     if (url.pathname === '/api/payment-settings') {
-      if (req.method === 'GET') { const receiver=await receiverStatus();send(res,200,{...paymentConfig(),receiverReady:receiver.ready,receiverActivationBasis:receiver.basis,prices:user.role==='admin' ? await all('SELECT p.*,v.name,s.name service_name FROM service_prices p JOIN variants v ON v.id=p.variant_id JOIN services s ON s.id=v.service_id') : []}); return true; }
+      if (req.method === 'GET') { const receiver=await receiverStatus();send(res,200,{...paymentConfig(),receiverReady:receiver.ready,receiverActivationBasis:receiver.basis,prices:user.role==='admin' ? await all('SELECT p.*,v.name,s.name service_name,s.slug service_slug FROM service_prices p JOIN variants v ON v.id=p.variant_id JOIN services s ON s.id=v.service_id') : []}); return true; }
       if (user.role !== 'admin') fail(403,'Admin access required');
       const b = await body(req);
       if (req.method !== 'POST') fail(405,'Method not allowed');

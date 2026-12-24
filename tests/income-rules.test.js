@@ -20,7 +20,7 @@ test('income proof is required strictly above one lakh, for any active year',()=
 });
 
 test('Talathi questions, documents and surcharge cover every city and village path',()=>{
-  for (const [area,has,bring,report,extra] of [['City','Yes',undefined,true,0],['City','No','Yes',true,0],['City','No','No',false,20000],['Village',undefined,undefined,true,0]]) {
+  for (const [area,has,bring,report,extra] of [['City','Yes',undefined,true,0],['City','No','Yes',true,0],['City','No','No',false,0],['Village',undefined,undefined,true,0]]) {
     const details = {...base,'Ration card area':area,[available]:has,[willing]:bring};
     assert.equal(documents(details).includes('Talathi Report'),report);
     const amount = withSurcharge({serviceCharge:20000,officialFee:0,tax:0,total:20000},details);

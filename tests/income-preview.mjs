@@ -45,7 +45,7 @@ try {
     await page.screenshot({path:`deliverables/income-preview/download-${width}.png`,fullPage:true});
     await field('Will you bring a signed Talathi Report?').selectOption('No');
     assert.equal(await page.locator('.income-download').count(),0);
-    assert.match(await page.locator('.income-fee-notice').innerText(),/400/);
+    assert.equal(await page.locator('.income-fee-notice').count(),0);
     await page.screenshot({path:`deliverables/income-preview/surcharge-${width}.png`,fullPage:true});
     await field('Is Talathi Report available?').selectOption('Yes');
     assert.equal(await field('Will you bring a signed Talathi Report?').count(),0);

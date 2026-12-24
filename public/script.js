@@ -57,51 +57,51 @@ const intakeWords = {
 Object.assign(intakeWords, {
   'Back-office quote':'बॅक ऑफिसने निश्चित केलेले शुल्क',
   'Sending...':'पाठवत आहे...', 'Message sent.':'संदेश पाठवला.',
-  'Payment alert received':'देयकाचा संदेश मिळाला', 'Payment alert needs review':'देयकाचा संदेश तपासणे आवश्यक आहे',
-  'Payment successful':'देयक यशस्वी झाले', 'Confirming your payment':'देयकाची पुष्टी करत आहे',
+  'Payment alert received':'पेमेंटचा संदेश मिळाला', 'Payment alert needs review':'पेमेंटचा संदेश तपासणे आवश्यक आहे',
+  'Payment successful':'पेमेंट यशस्वी झाले', 'Confirming your payment':'पेमेंटची खात्री करत आहे',
   'Continue to case':'अर्जाकडे जा',
   'Waiting for the merchant phone to confirm this transaction. This screen updates automatically.':'व्यापाऱ्याच्या फोनवरून व्यवहाराच्या पुष्टीची प्रतीक्षा आहे. हा पडदा आपोआप अद्ययावत होईल.',
-  'Enter the reference from your UPI app. Matching merchant SMS will confirm this payment automatically.':'तुमच्या यूपीआय ॲपमधील संदर्भ क्रमांक भरा. जुळणाऱ्या संदेशावरून देयकाची पुष्टी आपोआप होईल.',
-  'Waiting for payment alert':'देयकाच्या संदेशाची प्रतीक्षा', 'Check payment alert':'देयकाचा संदेश तपासा',
-  'A matching Worldline SMS was received. Admin verification is still required.':'जुळणारा वर्ल्डलाइन संदेश मिळाला. प्रशासकाची पडताळणी अद्याप आवश्यक आहे.',
-  'The SMS reference needs manual review. It does not confirm this payment.':'संदेशातील संदर्भाची तपासणी आवश्यक आहे. यामुळे देयकाची पुष्टी होत नाही.',
+  'Enter the reference from your UPI app. Matching merchant SMS will confirm this payment automatically.':'तुमच्या यूपीआय ॲपमधील संदर्भ क्रमांक भरा. जुळणाऱ्या संदेशावरून पेमेंटची खात्री आपोआप होईल.',
+  'Waiting for payment alert':'पेमेंटच्या संदेशाची प्रतीक्षा', 'Check payment alert':'पेमेंटचा संदेश तपासा',
+  'A matching Worldline SMS was received. Admin verification is still required.':'जुळणारा वर्ल्डलाइन संदेश मिळाला. अॅडमिनची पडताळणी अद्याप आवश्यक आहे.',
+  'The SMS reference needs manual review. It does not confirm this payment.':'संदेशातील संदर्भाची तपासणी आवश्यक आहे. यामुळे पेमेंटची खात्री होत नाही.',
   'Once the merchant phone forwards the SMS, check here for a matching reference.':'व्यापाऱ्याच्या फोनवरून संदेश आल्यावर जुळणारा संदर्भ येथे तपासा.',
   "Overview": "आढावा",
   "Dashboard": "डॅशबोर्ड",
   "Cases": "अर्ज",
   "New case": "नवीन अर्ज",
   "All cases": "सर्व अर्ज",
-  "Pending Cases": "प्रलंबित अर्ज",
+  "Pending Cases": "बाकी असलेले अर्ज",
   "Completed Cases": "पूर्ण झालेले अर्ज",
-  "Active Cases": "सक्रिय अर्ज",
+  "Active Cases": "चालू अर्ज",
   "Operations": "कामकाज",
-  "Business analytics": "व्यवसाय विश्लेषण",
+  "Business analytics": "व्यवसायाचा आढावा",
   "Case Pricing": "अर्जाचे शुल्क",
-  "Sales Performance": "विक्री कामगिरी",
-  "Back Office Performance": "बॅक ऑफिस कामगिरी",
+  "Sales Performance": "विक्रीचा आढावा",
+  "Back Office Performance": "ऑफिसच्या कामाचा आढावा",
   "Pricing": "सेवांचे दर",
-  "Payments": "देयके",
+  "Payments": "पेमेंट",
   "Employees": "कर्मचारी",
-  "Admin workspace": "प्रशासक कार्यक्षेत्र",
+  "Admin workspace": "अॅडमिन विभाग",
   "Back office": "बॅक ऑफिस",
   "Sales": "विक्री",
-  "Administrator": "प्रशासक",
+  "Administrator": "अॅडमिन",
   "Application details": "अर्जाचा तपशील",
   "Information collected for this service request.": "या सेवा अर्जासाठी गोळा केलेली माहिती.",
   "Status": "स्थिती",
-  "Payment": "देयक",
+  "Payment": "पेमेंट",
   "Total": "एकूण",
   "Price": "दर",
   "Owner": "जबाबदार कर्मचारी",
-  "Unassigned": "नियुक्त केलेले नाही",
-  "PENDING": "प्रलंबित",
-  "Pending": "प्रलंबित",
+  "Unassigned": "अजून काम सोपवलेले नाही",
+  "PENDING": "बाकी",
+  "Pending": "बाकी",
   "Awaiting Quoted Payment": "निश्चित शुल्क भरणे बाकी",
   "Awaiting Back Office Review": "बॅक ऑफिस तपासणी बाकी",
   "Document Review": "कागदपत्रांची तपासणी",
-  "Ready for Assignment": "नियुक्तीसाठी तयार",
-  "Assigned": "नियुक्त केले",
-  "Correction Required": "दुरुस्ती आवश्यक",
+  "Ready for Assignment": "काम सोपवण्यासाठी तयार",
+  "Assigned": "काम सोपवले",
+  "Correction Required": "बदल करणे गरजेचे आहे",
   "Approved": "मंजूर",
   "Rejected": "नामंजूर",
   "Cancelled": "रद्द",
@@ -111,7 +111,7 @@ Object.assign(intakeWords, {
   "Recorded status changes and internal notes.": "स्थितीतील बदल आणि अंतर्गत नोंदी.",
   "No updates yet.": "अद्याप कोणतेही बदल नाहीत.",
   "Case chat": "अर्जावरील संवाद",
-  "Messages between sales, back office and admin.": "विक्री, बॅक ऑफिस आणि प्रशासक यांच्यातील संदेश.",
+  "Messages between sales, back office and admin.": "विक्री, बॅक ऑफिस आणि अॅडमिन यांच्यातील संदेश.",
   "Pricing remarks": "शुल्काबाबत टिप्पणी",
   "No messages yet.": "अद्याप कोणतेही संदेश नाहीत.",
   "Message": "संदेश",
@@ -120,20 +120,32 @@ Object.assign(intakeWords, {
   "Back-office review & pricing": "बॅक ऑफिस तपासणी व शुल्क",
   "Final total payable (₹)": "अंतिम देय रक्कम (₹)",
   "Pricing remarks ? why this amount is chargeable": "शुल्काबाबत टिप्पणी — या रकमेचे कारण",
-  "Send quote & payment request": "शुल्क आणि देयकाची विनंती पाठवा",
+  "Send quote & payment request": "शुल्क आणि पेमेंटची विनंती पाठवा",
   "Submit to back office": "बॅक ऑफिसला पाठवा",
   "Documents submitted. Back office will confirm the final price after review.": "कागदपत्रे सादर केली आहेत. तपासणीनंतर बॅक ऑफिस अंतिम शुल्क निश्चित करेल.",
   "Upload all documents, then submit the case to back office. Payment follows review.": "सर्व कागदपत्रे अपलोड करून अर्ज बॅक ऑफिसला पाठवा. तपासणीनंतर शुल्क भरायचे आहे.",
-  "Open payment link": "देयकाची लिंक उघडा",
+  "Open payment link": "पेमेंटची लिंक उघडा",
   "Download all files": "सर्व फाइल डाउनलोड करा",
   "Upload every required document before moving the case forward.": "अर्ज पुढे पाठवण्यापूर्वी सर्व आवश्यक कागदपत्रे अपलोड करा.",
   "Request reupload": "पुन्हा अपलोड करण्याची विनंती",
   "Current price (Rs.)": "सध्याचा दर (रु.)",
-  "Update price": "दर अद्ययावत करा",
+  "Update price": "दर बदला",
   "Duration": "कालावधी",
   "Purpose": "उद्देश",
+  "Independent Customers": "स्वतंत्र ग्राहक",
+  "Salesperson or customer group": "विक्री कर्मचारी किंवा ग्राहक गट",
+  "Choose a salesperson or customer group...": "कर्मचारी किंवा ग्राहक गट निवडा...",
+  "Choose a salesperson or customer group to edit their service prices.": "सेवेचे दर बदलण्यासाठी कर्मचारी किंवा ग्राहक गट निवडा.",
+  "View and update service prices for salespeople and independent customers.": "विक्री कर्मचारी आणि स्वतंत्र ग्राहक यांचे सेवा दर पाहा व बदला.",
+  "Fixed fee ₹200": "ठरलेली फी ₹२००",
+  "Current price (Rs.)": "सध्याचा दर (रु.)",
+  "Update price": "दर बदला",
+  "Storage": "फाइल ठेवण्याची जागा",
+  "Pending Drafts": "अर्धवट भरलेले अर्ज",
+  "Drafts": "सेव्ह केलेले अर्ज",
+  "Top Services": "सर्वाधिक वापरल्या जाणाऱ्या सेवा",
   "Salesperson": "विक्री कर्मचारी",
-  "Choose a salesperson...": "विक्री कर्मचारी निवडा...",
+  "Choose a salesperson or customer group...": "विक्री कर्मचारी निवडा...",
   "Price updated.": "दर अद्ययावत केला.",
   "Saving...": "जतन करत आहे...",
   "Staff login": "कर्मचारी लॉगिन",
@@ -160,36 +172,36 @@ Object.assign(intakeWords, {
 
 Object.assign(intakeWords, {
   'My overview':'माझा आढावा', 'Operations overview':'कामकाजाचा आढावा', 'Business overview':'व्यवसायाचा आढावा',
-  'Active cases':'सक्रिय अर्ज', 'Missing documents':'अपूर्ण कागदपत्रे', 'Cases pending':'प्रलंबित अर्ज',
-  'Ready to assign':'नियुक्तीसाठी तयार', 'Completed cases':'पूर्ण झालेले अर्ज',
+  'Active cases':'चालू अर्ज', 'Missing documents':'अपूर्ण कागदपत्रे', 'Cases pending':'बाकी असलेले अर्ज',
+  'Ready to assign':'काम सोपवण्यासाठी तयार', 'Completed cases':'पूर्ण झालेले अर्ज',
   'Priorities, customer requests, and work requiring action.':'प्राधान्यक्रम, ग्राहकांचे अर्ज आणि आवश्यक कामे.',
-  'Payment and documents complete':'देयक व कागदपत्रे पूर्ण', 'Customer follow-up needed':'ग्राहकाशी संपर्क आवश्यक',
-  'Payment or documents pending':'देयक किंवा कागदपत्रे बाकी', 'Available to operations':'कामकाजासाठी उपलब्ध',
+  'Payment and documents complete':'पेमेंट व कागदपत्रे पूर्ण', 'Customer follow-up needed':'ग्राहकाशी संपर्क आवश्यक',
+  'Payment or documents pending':'पेमेंट किंवा कागदपत्रे बाकी', 'Available to operations':'कामकाजासाठी उपलब्ध',
   'View completed applications →':'पूर्ण झालेले अर्ज पाहा →', 'Recent Updates':'अलीकडील बदल',
   'Latest updates to your customer requests.':'आपल्या कामातील अलीकडे अद्ययावत झालेले अर्ज.',
   'No recent requests yet.':'अद्याप कोणतेही नवीन बदल नाहीत.', 'View All Requests':'सर्व अर्ज पाहा',
-  'Team noticeboard':'कर्मचारी सूचना फलक', 'Announcements':'सूचना', 'News, pictures and updates from your admin.':'प्रशासकाकडून बातम्या, छायाचित्रे आणि सूचना.',
+  'Team noticeboard':'कर्मचारी सूचना फलक', 'Announcements':'सूचना', 'News, pictures and updates from your admin.':'अॅडमिनकडून बातम्या, छायाचित्रे आणि सूचना.',
   'No announcements yet':'अद्याप कोणत्याही सूचना नाहीत', 'New team updates will appear here.':'कर्मचाऱ्यांसाठी नवीन सूचना येथे दिसतील.',
-  'Operations queue':'कामांची यादी', 'Accept, review, submit and follow up on customer requests.':'ग्राहकांचे अर्ज स्वीकारा, तपासा, सादर करा आणि पाठपुरावा करा.',
+  'Operations queue':'करायच्या कामांची यादी', 'Accept, review, submit and follow up on customer requests.':'ग्राहकांचे अर्ज स्वीकारा, तपासा, सादर करा आणि पाठपुरावा करा.',
   'Unassigned work':'नियुक्त न केलेले काम', 'Current workload':'सध्याची कामे',
   'Search and manage customer applications still in progress.':'प्रक्रियेत असलेले ग्राहकांचे अर्ज शोधा व व्यवस्थापित करा.',
   'Closed customer applications and their received documents.':'पूर्ण झालेले ग्राहकांचे अर्ज आणि प्राप्त कागदपत्रे.',
   'Financial performance, team output, and operational health.':'आर्थिक कामगिरी, कर्मचाऱ्यांचे काम आणि कामकाजाची स्थिती.',
   'Collections':'जमा रक्कम', 'Business revenue':'व्यवसाय उत्पन्न', 'Service charges and tax':'सेवा शुल्क व कर',
-  'New cases':'नवीन अर्ज', 'Payment confirmed':'देयकाची पुष्टी झाली',
-  'View and update service prices for each salesperson.':'प्रत्येक विक्री कर्मचाऱ्यासाठी सेवांचे दर पाहा व अद्ययावत करा.',
-  'Track document review and open the payment request after back office confirms the request price.':'कागदपत्रांच्या तपासणीचा मागोवा घ्या आणि बॅक ऑफिसने शुल्क निश्चित केल्यानंतर देयकाची विनंती उघडा.',
+  'New cases':'नवीन अर्ज', 'Payment confirmed':'पेमेंटची खात्री झाली',
+  'View and update service prices for salespeople and independent customers.':'प्रत्येक विक्री कर्मचाऱ्यासाठी सेवांचे दर पाहा व बदला.',
+  'Track document review and open the payment request after back office confirms the request price.':'कागदपत्रांच्या तपासणीचा मागोवा घ्या आणि बॅक ऑफिसने शुल्क निश्चित केल्यानंतर पेमेंटची विनंती उघडा.',
   'Review Passport, PF Working and Ration Card documents, then send the final price to sales.':'पासपोर्ट, पीएफ आणि रेशन कार्डची कागदपत्रे तपासून अंतिम शुल्क विक्री कर्मचाऱ्यांना पाठवा.',
-  'No requests awaiting review or quoted payment.':'तपासणी किंवा निश्चित शुल्कासाठी कोणतेही अर्ज प्रलंबित नाहीत.',
+  'No requests awaiting review or quoted payment.':'तपासणी किंवा निश्चित शुल्कासाठी कोणतेही अर्ज बाकी नाहीत.',
   'Reference':'अर्ज क्रमांक', 'Customer':'ग्राहक', 'Updated':'अद्ययावत', 'Created':'तयार केले', 'Details':'तपशील',
   'Next action':'पुढील कृती', 'Open':'उघडा', 'Filter':'फिल्टर', 'All statuses':'सर्व स्थिती', 'All services':'सर्व सेवा'
 });
 
 Object.assign(intakeWords, {
   "Services": "सेवा",
-  "Under Review": "तपासणी सुरू आहे",
-  "Under review": "तपासणी सुरू आहे",
-  "Ready to Assign": "नियुक्तीसाठी तयार",
+  "Under Review": "अर्ज तपासत आहोत",
+  "Under review": "अर्ज तपासत आहोत",
+  "Ready to Assign": "काम सोपवण्यासाठी तयार",
   "Requests being checked or processed": "तपासणी किंवा प्रक्रियेत असलेले अर्ज",
   "Ready for back office staff": "बॅक ऑफिस कर्मचाऱ्यांसाठी तयार",
   "Do you have any evidence of the new name?": "नवीन नावाचा काही पुरावा आहे का?",
@@ -207,56 +219,56 @@ Object.assign(intakeWords, {
   "Apply discount": "सवलत लागू करा",
   "Discount applied. Payment amount updated.": "सवलत लागू झाली. देय रक्कम अद्ययावत झाली.",
   "Selected services": "निवडलेल्या सेवा",
-  "Payment method": "देयकाची पद्धत",
-  "Choose payment method": "देयकाची पद्धत निवडा",
+  "Payment method": "पेमेंटची पद्धत",
+  "Choose payment method": "पेमेंटची पद्धत निवडा",
   "Pay online": "ऑनलाइन पैसे भरा",
   "Pay in cash": "रोख पैसे भरा",
   "Cash amount paid (₹)": "भरलेली रोख रक्कम (₹)",
   "Amount paid in cash": "रोख भरलेली रक्कम",
   "Pending amount": "बाकी रक्कम",
   "Enter cash received": "मिळालेली रोख रक्कम भरा",
-  "Success Online Main Branch can pay online or record cash payments.": "सक्सेस ऑनलाइन मुख्य शाखा ऑनलाइन पैसे भरू शकते किंवा रोख देयकाची नोंद करू शकते.",
-  "A positive cash payment allows processing after documents finish uploading. Admin must confirm the full payment before the completed document can be received.": "रोख रक्कम भरल्यानंतर आणि कागदपत्रे अपलोड झाल्यानंतर अर्जाची प्रक्रिया सुरू होऊ शकते. पूर्ण झालेले कागदपत्र मिळवण्यापूर्वी प्रशासकाने संपूर्ण देयकाची पुष्टी करणे आवश्यक आहे.",
-  "Admin Approved Payment Pending": "प्रशासकाने मंजूर केले — देयक प्रलंबित",
-  "Processing approved by admin. Payment is still pending.": "प्रशासकाने प्रक्रियेला मंजुरी दिली आहे. देयक अद्याप प्रलंबित आहे.",
-  "Approve case with payment pending": "देयक प्रलंबित असताना अर्ज मंजूर करा",
-  "Allow processing while payment remains pending.": "देयक प्रलंबित असतानाही प्रक्रिया सुरू करण्यास परवानगी द्या.",
+  "Success Online Main Branch can pay online or record cash payments.": "सक्सेस ऑनलाइन मुख्य शाखा ऑनलाइन पैसे भरू शकते किंवा रोख पेमेंटची नोंद करू शकते.",
+  "A positive cash payment allows processing after documents finish uploading. Admin must confirm the full payment before the completed document can be received.": "रोख रक्कम भरल्यानंतर आणि कागदपत्रे अपलोड झाल्यानंतर अर्जाची प्रक्रिया सुरू होऊ शकते. पूर्ण झालेले कागदपत्र मिळवण्यापूर्वी अॅडमिनने संपूर्ण पेमेंटची खात्री करणे आवश्यक आहे.",
+  "Admin Approved Payment Pending": "अॅडमिनने मंजूर केले — पैसे भरणे बाकी",
+  "Processing approved by admin. Payment is still pending.": "अॅडमिनने प्रक्रियेला मंजुरी दिली आहे. अजून पैसे भरलेले नाहीत.",
+  "Approve case with payment pending": "पैसे बाकी असताना अर्ज मंजूर करा",
+  "Allow processing while payment remains pending.": "पैसे बाकी असतानाही प्रक्रिया सुरू करण्यास परवानगी द्या.",
   "Approval reason": "मंजुरीचे कारण",
   "Approve case": "अर्ज मंजूर करा",
-  "Case approved. Payment remains pending.": "अर्ज मंजूर झाला. देयक अद्याप प्रलंबित आहे.",
-  "Your customer requests, document uploads and payment follow-ups.": "आपल्या ग्राहकांचे अर्ज, कागदपत्रांचे अपलोड आणि देयकांचा पाठपुरावा.",
+  "Case approved. Payment remains pending.": "अर्ज मंजूर झाला. अजून पैसे भरलेले नाहीत.",
+  "Your customer requests, document uploads and payment follow-ups.": "आपल्या ग्राहकांचे अर्ज, कागदपत्रांचे अपलोड आणि पेमेंटचा पाठपुरावा.",
   "Assigned requests, document reviews and completed work.": "नियुक्त अर्ज, कागदपत्रांची तपासणी आणि पूर्ण झालेली कामे.",
   "Document follow-up needed": "कागदपत्रांसाठी पाठपुरावा आवश्यक",
   "Customers in your request history": "आपल्या अर्जांच्या इतिहासातील ग्राहक",
-  "Requests awaiting full payment": "संपूर्ण देयकासाठी प्रलंबित अर्ज",
+  "Requests awaiting full payment": "संपूर्ण पेमेंटसाठी बाकी असलेले अर्ज",
   "Check details or upload corrections": "तपशील तपासा किंवा दुरुस्त कागदपत्रे अपलोड करा",
   "View completed requests →": "पूर्ण झालेले अर्ज पाहा →",
   "View completed requests": "पूर्ण झालेले अर्ज पाहा",
   "Recent Requests": "अलीकडील अर्ज",
-  "Unpaid Payment": "देयक भरलेले नाही",
-  "No pending requests. All caught up.": "कोणतेही अर्ज प्रलंबित नाहीत.",
-  "Requests awaiting payment confirmation or document uploads. Complete both to send the request to back office.": "देयकाच्या पुष्टीसाठी किंवा कागदपत्रांसाठी प्रलंबित अर्ज. बॅक ऑफिसकडे पाठवण्यासाठी दोन्ही पूर्ण करा.",
+  "Unpaid Payment": "पेमेंट भरलेले नाही",
+  "No pending requests. All caught up.": "कोणतेही अर्ज बाकी नाहीत.",
+  "Requests awaiting payment confirmation or document uploads. Complete both to send the request to back office.": "पेमेंटच्या पुष्टीसाठी किंवा कागदपत्रांसाठी बाकी असलेले अर्ज. बॅक ऑफिसकडे पाठवण्यासाठी दोन्ही पूर्ण करा.",
   "Upload a photo clicked at the moment.": "आत्ताच काढलेला फोटो अपलोड करा.",
   "Any One Date of Birth Proof": "जन्मतारखेचा कोणताही एक पुरावा",
   "Upload every required document before moving the case forward.": "अर्ज पुढे पाठवण्यापूर्वी सर्व आवश्यक कागदपत्रे अपलोड करा.",
   "Workflow action": "प्रक्रियेतील कृती",
   "Move case forward": "अर्ज पुढे पाठवा",
   "Progress note or correction instructions": "प्रगतीची नोंद किंवा दुरुस्तीच्या सूचना",
-  "Update status": "स्थिती अद्ययावत करा",
+  "Update status": "स्थिती बदला",
   "Required documents are missing. Upload them to unlock progress.": "आवश्यक कागदपत्रे अपूर्ण आहेत. प्रक्रिया पुढे नेण्यासाठी ती अपलोड करा."
 });
 
-Object.assign(intakeWords,{'Pending Documents':'प्रलंबित कागदपत्रे','Pending Payment':'प्रलंबित देयक','Working Person':'काम करणारी व्यक्ती','Scan document':'कागदपत्र स्कॅन करा','Approve Case':'अर्ज मंजूर करा','Approval':'मंजुरी','Set case price first':'आधी अर्जाचे शुल्क निश्चित करा','Review pending sales cases and approve processing while payment is pending.':'विक्री विभागातील प्रलंबित अर्ज तपासा आणि देयक प्रलंबित असताना प्रक्रियेस मंजुरी द्या.'});
+Object.assign(intakeWords,{'Pending Documents':'द्यायची बाकी असलेली कागदपत्रे','Pending Payment':'पैसे भरणे बाकी','Working Person':'काम करणारी व्यक्ती','Scan document':'कागदपत्र स्कॅन करा','Approve Case':'अर्ज मंजूर करा','Approval':'मंजुरी','Set case price first':'आधी अर्जाचे शुल्क निश्चित करा','Review pending sales cases and approve processing while payment is pending.':'विक्री विभागातील बाकी असलेले अर्ज तपासा आणि पैसे बाकी असताना प्रक्रियेस मंजुरी द्या.'});
 
-Object.assign(intakeWords,{'Case Accepted':'अर्ज स्वीकारला','Documents Under Review':'कागदपत्रांची तपासणी सुरू','Documents OK':'कागदपत्रे योग्य आहेत','Documents Pending':'कागदपत्रे प्रलंबित','Application Submitted':'अर्ज सादर केला','Application Rejected':'अर्ज नाकारला','Application Resubmitted':'अर्ज पुन्हा सादर केला','Application Complete':'अर्ज पूर्ण झाला','Completion Document Pending':'पूर्ण झालेल्या अर्जाचे कागदपत्र बाकी'});
+Object.assign(intakeWords,{'Case Accepted':'अर्ज स्वीकारला','Documents Under Review':'कागदपत्रांची तपासणी सुरू','Documents OK':'कागदपत्रे योग्य आहेत','Documents Pending':'कागदपत्रे बाकी','Application Submitted':'अर्ज सादर केला','Application Rejected':'अर्ज नाकारला','Application Resubmitted':'अर्ज पुन्हा सादर केला','Application Complete':'अर्ज पूर्ण झाला','Completion Document Pending':'पूर्ण झालेल्या अर्जाचे कागदपत्र बाकी'});
 Object.assign(intakeWords,{
-  'Additional payment':'अतिरिक्त देयक',
-  'Additional payment (Rs.)':'अतिरिक्त देयक (रु.)',
-  'Apply additional payment':'अतिरिक्त देयक लागू करा',
+  'Additional payment':'अतिरिक्त पेमेंट',
+  'Additional payment (Rs.)':'अतिरिक्त पेमेंट (रु.)',
+  'Apply additional payment':'अतिरिक्त पेमेंट लागू करा',
   'Enter extra amount to collect (optional)':'वसूल करायची अतिरिक्त रक्कम लिहा (ऐच्छिक)',
-  'Enter the total extra amount to collect. Earlier payments remain unchanged.':'वसूल करायची एकूण अतिरिक्त रक्कम लिहा. आधीची देयके बदलणार नाहीत.',
-  'Additional payment applied. Total and balance updated.':'अतिरिक्त देयक लागू केले आहे. एकूण आणि शिल्लक रक्कम अद्ययावत केली आहे.',
-  'Updating additional payment...':'अतिरिक्त देयक अद्ययावत करत आहे...',
+  'Enter the total extra amount to collect. Earlier payments remain unchanged.':'वसूल करायची एकूण अतिरिक्त रक्कम लिहा. आधीची पेमेंट बदलणार नाहीत.',
+  'Additional payment applied. Total and balance updated.':'अतिरिक्त पेमेंट लागू केले आहे. एकूण आणि शिल्लक रक्कम अद्ययावत केली आहे.',
+  'Updating additional payment...':'अतिरिक्त पेमेंट अद्ययावत करत आहे...',
   'Crop document':'कागदपत्र क्रॉप करा',
   'Document to crop':'क्रॉप करण्यासाठी कागदपत्र',
   'Drag across the image to select the area to keep, or adjust the edges below.':'ठेवायचा भाग निवडण्यासाठी चित्रावर बोट किंवा माऊस ओढा, किंवा खालील कडा समायोजित करा.',
@@ -267,10 +279,10 @@ Object.assign(intakeWords,{
   'Select an area of the document to keep.':'कागदपत्राचा ठेवायचा भाग निवडा.',
   'Could not crop this image. Try again.':'हे चित्र क्रॉप करता आले नाही. पुन्हा प्रयत्न करा.',
   'Could not open this image. Choose another JPG or PNG.':'हे चित्र उघडता आले नाही. दुसरे JPG किंवा PNG निवडा.',
-  'Requests awaiting documents or corrections requested by back office.':'कागदपत्रे किंवा बॅक ऑफिसने सांगितलेल्या दुरुस्त्यांसाठी प्रलंबित अर्ज.',
-  'Requests awaiting full payment or payment confirmation.':'पूर्ण देयक किंवा देयकाच्या पुष्टीसाठी प्रलंबित अर्ज.',
+  'Requests awaiting documents or corrections requested by back office.':'कागदपत्रे किंवा बॅक ऑफिसने सांगितलेल्या दुरुस्त्यांसाठी बाकी असलेले अर्ज.',
+  'Requests awaiting full payment or payment confirmation.':'पूर्ण पेमेंट किंवा पेमेंटच्या पुष्टीसाठी बाकी असलेले अर्ज.',
   'Corrected documents forward automatically':'दुरुस्त केलेली कागदपत्रे आपोआप पुढे पाठवली जातात',
-  'Reupload all requested documents. They return to back office automatically using the existing case and payment; no additional payment is required.':'मागितलेली सर्व कागदपत्रे पुन्हा अपलोड करा. ती सध्याच्या अर्जासह आणि देयकासह आपोआप बॅक ऑफिसकडे पाठवली जातील; अतिरिक्त देयक आवश्यक नाही.',
+  'Reupload all requested documents. They return to back office automatically using the existing case and payment; no additional payment is required.':'मागितलेली सर्व कागदपत्रे पुन्हा अपलोड करा. ती सध्याच्या अर्जासह आणि पेमेंटसह आपोआप बॅक ऑफिसकडे पाठवली जातील; अतिरिक्त पेमेंट आवश्यक नाही.',
   'Replacement files stay highlighted while sales prepares and submits the corrections.':'विक्री विभाग दुरुस्त्या करत असताना बदललेली कागदपत्रे ठळकपणे दिसतील.',
   'Retry forwarding':'पुढे पाठवण्यासाठी पुन्हा प्रयत्न करा',
   'Awaiting corrected documents':'दुरुस्त केलेल्या कागदपत्रांची प्रतीक्षा',
@@ -281,12 +293,12 @@ Object.assign(intakeWords,{
   'Upload the completed document received for this request.':'या अर्जासाठी मिळालेले पूर्ण झालेले कागदपत्र अपलोड करा.',
   'Upload the received PDF, JPG, or PNG.':'मिळालेले PDF, JPG किंवा PNG अपलोड करा.',
   'No received document uploaded':'पूर्ण झालेले कागदपत्र अपलोड केलेले नाही',
-  'Corrected documents forwarded to back office. No additional payment required.':'दुरुस्त केलेली कागदपत्रे बॅक ऑफिसकडे पाठवली आहेत. अतिरिक्त देयक आवश्यक नाही.',
+  'Corrected documents forwarded to back office. No additional payment required.':'दुरुस्त केलेली कागदपत्रे बॅक ऑफिसकडे पाठवली आहेत. अतिरिक्त पेमेंट आवश्यक नाही.',
   'Application Complete - upload document':'अर्ज पूर्ण झाला - कागदपत्र अपलोड करा',
   'Complete application':'अर्ज पूर्ण करा',
   'Reason required for returning to sales or application rejection':'विक्री विभागाकडे परत पाठवताना किंवा अर्ज नाकारताना कारण आवश्यक आहे',
-  'Enter a reason for pending documents or application rejection.':'कागदपत्रे प्रलंबित असण्याचे किंवा अर्ज नाकारण्याचे कारण लिहा.',
-  'Documents Pending - returned to sales for correction':'कागदपत्रे प्रलंबित - दुरुस्तीसाठी विक्री विभागाकडे परत पाठवले',
+  'Enter a reason for pending documents or application rejection.':'कागदपत्रे बाकी असण्याचे किंवा अर्ज नाकारण्याचे कारण लिहा.',
+  'Documents Pending - returned to sales for correction':'कागदपत्रे बाकी - दुरुस्तीसाठी विक्री विभागाकडे परत पाठवले',
   'Review the rejection reason in the case timeline.':'अर्जाच्या कालक्रमात नकाराचे कारण तपासा.',
   'Case accepted. Your name is now visible to sales.':'अर्ज स्वीकारला आहे. तुमचे नाव आता विक्री विभागाला दिसते.',
   'Application complete. The document is available to sales.':'अर्ज पूर्ण झाला आहे. कागदपत्र विक्री विभागाला उपलब्ध आहे.'
@@ -383,7 +395,7 @@ function intakeTranslate(value, maps) {
   let translated = maps[intakeLanguage].get(selected) || selected;
   if(translated===selected && /:$/.test(selected)) translated=(maps[intakeLanguage].get(selected.slice(0,-1)) || selected.slice(0,-1))+':';
   if (intakeLanguage === 'mr') {
-    translated = translated.replace(/^(\d+) pending requests$/, '$1 प्रलंबित अर्ज')
+    translated = translated.replace(/^(\d+) pending requests$/, '$1 बाकी असलेले अर्ज')
       .replace(/^(\d+) corrected file\(s\) ready$/, '$1 दुरुस्त केलेल्या फाइल तयार')
       .replace(/^Completed (.+) application document$/, '$1 अर्जाचे पूर्ण झालेले कागदपत्र')
       .replace(/^Documents saved\. Automatic forwarding failed: (.+)\. Use Retry forwarding\.$/, 'कागदपत्रे जतन केली आहेत. आपोआप पुढे पाठवता आले नाही: $1. पुढे पाठवण्यासाठी पुन्हा प्रयत्न करा.');
@@ -462,21 +474,22 @@ function languageToggle() {
 function removeNameNumbers(input) { input.value = input.value.replace(/\p{N}/gu, ''); }
 
 Object.assign(intakeWords,{
-  'Live Dashboard':'\u0932\u093e\u0908\u0935\u094d\u0939 \u0921\u0945\u0936\u092c\u094b\u0930\u094d\u0921',
+  'Live Dashboard':'लाईव्ह डॅशबोर्ड',
   'Active Requests':intakeWords['Active Cases'],'Pending Requests':intakeWords['Pending Cases'],'Completed Requests':intakeWords['Completed Cases'],
   'New Case':intakeWords['New case'],'New Customer Request':intakeWords['New Customer Request'],'Request Intake':intakeWords['Request Intake'],
-  'Staff':'\u0915\u0930\u094d\u092e\u091a\u093e\u0930\u0940','Service Pricing':'\u0938\u0947\u0935\u093e \u0936\u0941\u0932\u094d\u0915',
-  'Business Reports':'\u0935\u094d\u092f\u0935\u0938\u093e\u092f \u0905\u0939\u0935\u093e\u0932',
-  'Work Queue':'\u0915\u093e\u092e\u093e\u091a\u0940 \u092f\u093e\u0926\u0940',
-  'Pending Uploads':'\u092a\u094d\u0930\u0932\u0902\u092c\u093f\u0924 \u0915\u093e\u0917\u0926\u092a\u0924\u094d\u0930\u0947',
-  'Total Customers':'\u090f\u0915\u0942\u0923 \u0917\u094d\u0930\u093e\u0939\u0915',
-  'Pending Payments':'\u092a\u094d\u0930\u0932\u0902\u092c\u093f\u0924 \u0926\u0947\u092f\u0915\u0947',
-  'Needs Correction':'\u0926\u0941\u0930\u0941\u0938\u094d\u0924\u0940 \u0906\u0935\u0936\u094d\u092f\u0915'
+  'Staff':'ऑफिस कर्मचारी','Service Pricing':'सेवेचे दर',
+  'Business Reports':'व्यवसायाचा रिपोर्ट',
+  'Work Queue':'करायच्या कामांची यादी',
+  'Pending Uploads':'द्यायची बाकी असलेली कागदपत्रे',
+  'Total Customers':'एकूण ग्राहक',
+  'Pending Payments':'बाकी पेमेंट',
+  'Needs Correction':'बदल करणे गरजेचे आहे'
 });
 
 const app = document.querySelector('#app');
 
 let me = null;
+let publicCaseId = null;
 let cases = [];
 let services = [];
 let startingCase = false;
@@ -582,12 +595,15 @@ async function openLinkedPayment() {
   const caseId=new URLSearchParams(location.search).get('pay');
   if(!caseId) return;
   history.replaceState({},'',location.pathname);
+  if(me?.publicCustomer) publicCaseId=caseId;
   await pay(caseId);
 }
 
 async function boot() {
+  initMobileViewport();
   try {
     me = (await api('/api/me')).user;
+    if(me.publicCustomer) {view='cases';try {publicCaseId=sessionStorage.getItem('customer-case-'+me.id);} catch {}}
     await load();
     startCaseUpdatePolling();
     await openLinkedPayment();
@@ -602,7 +618,7 @@ async function boot() {
 }
 
 async function load() {
-  const requests = [api('/api/services'), api('/api/cases'), api('/api/notifications'), api('/api/announcements').catch(()=>({unavailable:true}))];
+  const requests = [api('/api/services'), api('/api/cases'), api('/api/notifications'), me.publicCustomer ? Promise.resolve({announcements:[]}) : api('/api/announcements').catch(()=>({unavailable:true}))];
   const [serviceData, caseData, noticeData, announcementData] = await Promise.all(requests);
   announcements = announcementData.announcements || [];
   announcementsUnavailable = Boolean(announcementData.unavailable);
@@ -646,7 +662,7 @@ function renderLogin() {
           <label for="loginPassword">Password</label><div class="auth-input"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><input id="loginPassword" name="password" type="password" required autocomplete="current-password" placeholder="Enter your password"><button class="auth-password-toggle" type="button" aria-label="Show password" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
           <p class="auth-error" role="alert" hidden></p>
           <button class="primary full" type="submit">Sign in</button>
-          <p class="auth-help">Need access? Contact your administrator.</p>
+          <div class="auth-public-entry"><button type="button" class="quiet full" onclick="startPublicCase(this)">Create a Case</button><button type="button" class="quiet full public-download-button" onclick="openPublicDownloads()">Download Document</button><p>No staff login needed. Upload documents and pay online.</p></div><p class="auth-help">Staff access? Contact your administrator.</p>
         </form>
         <p class="auth-access-foot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 3 4 6v6c0 5 8 9 8 9s8-4 8-9V6zM8 12l3 3 5-6"/></svg>Secure access for your team</p>
       </div>
@@ -674,9 +690,59 @@ function renderLogin() {
   };
 }
 
+async function startPublicCase(button) {
+  if(button?.disabled) return;
+  if(button) button.disabled=true;
+  try {
+    me=(await api('/api/public/session',{method:'POST',body:{}})).user;
+    publicCaseId=null;view='cases';await load();startCaseUpdatePolling();await startCase();
+  } catch(error) {toast(error.message);if(button) button.disabled=false;}
+}
+Object.assign(window,{startPublicCase});
+
+function renderPublicReceipt() {
+  const item=cases.find(c=>c.id===publicCaseId);
+  if(!item) return renderLogin();
+  app.innerHTML=publicReceiptHTML(item);
+  renderBackgroundUploads();
+}
+function publicReceiptHTML(item) {
+  const paid=isPaymentSettled(item),waitingQuote=item.quote && !item.quote.amount,awaitingVerification=(item.payment?.status || item.payment_state)==='AWAITING_VERIFICATION';
+  return `<section class="public-receipt"><div class="public-receipt-card"><div class="side-brand">${brandMark()}<div><strong>Success Online</strong><span>Case submitted</span></div></div><h1>${h(item.ref)}</h1><p>${h(item.customer.name)} · ${h(item.service.name)}</p><p>${paid && isCompletedCase(item)?'Your completed document is ready. Use Download Document below.':paid?'Payment confirmed. Your application is with our team.':awaitingVerification?'Payment details received. Our team is verifying your payment.':waitingQuote?'Our team is reviewing your documents. The Pay button will appear here once the final amount is confirmed.':'Pay directly to submit your case for processing. Our team will verify your payment.'}</p>${!waitingQuote && !paid && !awaitingVerification?`<button class="primary full" onclick="pay('${item.id}')">Pay ${money(item.amounts.total)}</button>`:''}<button class="quiet full" onclick="saveCustomerReceipt()">Save receipt</button><button class="quiet full" onclick="openPublicDownloads('${h(item.customer.mobile)}')">Download Document</button>${item.reupload?.pending || ['Correction Required','Customer Action Required'].includes(item.status)?`<p>${h(item.reupload?.reason || 'Our team has requested corrected documents.')}</p><button class="quiet full" onclick="openCase('${item.id}')">Upload requested documents</button>`:''}<button class="text-button" onclick="backToPublicLogin()">Back to login</button></div></section>`;
+}
+function saveCustomerReceipt() {
+  const item=cases.find(c=>c.id===publicCaseId);if(!item) return;
+  const text=`SUCCESS ONLINE\nCase: ${item.ref}\nName: ${item.customer.name}\nService: ${item.service.name}\nMobile: ${item.customer.mobile}\n\nUse Download Document on the login page. Enter the mobile number you gave in customer details to find your completed document. Documents are available after payment verification and completion.\n`;
+  downloadPaymentAsset(URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'})),`${item.ref}-receipt.txt`,true);
+}
+function openPublicDownloads(mobile='') {
+  document.querySelector('#publicDownloads')?.remove();
+  const dialog=document.createElement('dialog');dialog.id='publicDownloads';dialog.className='whatsapp-dialog';
+  dialog.innerHTML=`<h2>Download Document</h2><p>Enter the mobile number you gave in customer details.</p><form id="publicDownloadForm"><label>Mobile number<input name="mobile" type="tel" inputmode="numeric" pattern="[6-9][0-9]{9}" maxlength="10" required value="${h(mobile)}" placeholder="10-digit mobile number" autocomplete="tel-national"></label><button class="primary full" type="submit">Find Document</button></form><div id="publicDownloadResults" role="status" aria-live="polite"></div><button type="button" class="quiet" id="closePublicDownloads">Close</button>`;
+  document.body.append(dialog);
+  dialog.querySelector('#closePublicDownloads').onclick=()=>dialog.close();
+  dialog.addEventListener('close',()=>dialog.remove(),{once:true});
+  dialog.querySelector('form').onsubmit=findPublicDocuments;
+  dialog.showModal();dialog.querySelector('input').focus();
+}
+async function findPublicDocuments(event) {
+  event.preventDefault();const form=event.target,button=form.querySelector('button'),results=document.querySelector('#publicDownloadResults');
+  button.disabled=true;results.textContent='Checking your documents…';
+  try {
+    const data=await api('/api/public/documents',{method:'POST',body:Object.fromEntries(new FormData(form))});
+    results.innerHTML=`<p>${h(data.message)}</p>${(data.documents || []).map(d=>`<article><strong>${h(d.ref)} · ${h(d.service)}</strong><p>${h(d.fileName)}</p><a href="${h(d.downloadUrl)}" class="primary" download>Download Document</a></article>`).join('')}`;
+  } catch(error) {results.textContent=error.message;}
+  finally {button.disabled=false;}
+}
+function backToPublicLogin() {publicCaseId=null;try {sessionStorage.removeItem('customer-case-'+me?.id);} catch {}renderLogin();}
+function finishCustomerCheckout() {closeDrawer();render();}
+Object.assign(window,{openPublicDownloads,saveCustomerReceipt,backToPublicLogin,finishCustomerCheckout});
+
 const navLabels = { services:'Services',documents:'Documents',storage:'Storage',notifications:'Notifications', dashboard: 'Live Dashboard', cases: 'Active Requests', pending: 'Pending Requests', pendingDocuments:'Pending Documents', pendingPayment:'Pending Payment', completed: 'Completed Requests', payments: 'Payments', queue: 'Work Queue', admin: 'Business Reports', employees: 'Staff', pricing: 'Service Pricing',quotes: 'Case Pricing',salesPerformance:'Sales Performance',backofficePerformance:'Back Office Performance' };
 
 function shell(content) {
+
+
   const links = ['dashboard','cases','pending','pendingDocuments','pendingPayment','completed','quotes','payments','queue','admin','salesPerformance','backofficePerformance','employees','pricing','services','documents','storage','notifications']
     .filter(item => !['queue','storage'].includes(item) || me.role !== 'sales')
     .filter(item => item!=='pending' || me.role==='admin')
@@ -706,6 +772,7 @@ function shell(content) {
 }
 
 function render() {
+  if(me?.publicCustomer) return renderPublicReceipt();
   if (!me) return renderLogin();
   caseListNeedsRender = false;
   const content = view==='services' ? renderServiceCatalog() : view==='documents' ? renderDocumentLibrary() : view==='storage' ? renderDocumentLibrary(true) : view==='notifications' ? renderNotificationCenter() : view === 'quotes' ? renderQuotes() : view === 'salesPerformance' ? renderPerformance('sales') : view === 'backofficePerformance' ? renderPerformance('backoffice') : ['pending','pendingDocuments','pendingPayment'].includes(view) ? renderPendingCases() : view === 'cases' ? renderCases() : view === 'completed' ? renderCompletedCases() : view === 'payments' ? renderPayments() : view === 'queue' ? renderQueue() : view === 'admin' ? renderAdmin() : view === 'employees' ? renderEmployees() : view === 'pricing' ? renderPricing() : renderDashboard();
@@ -779,7 +846,7 @@ async function refreshCaseUpdates() {
   const userId = me.id;
   updatesInFlight = true;
   try {
-    const [caseData,noticeData,announcementData] = await Promise.all([api('/api/cases'),api('/api/notifications'),api('/api/announcements').catch(()=>({unavailable:true}))]);
+    const [caseData,noticeData,announcementData] = await Promise.all([api('/api/cases'),api('/api/notifications'),me.publicCustomer ? Promise.resolve({announcements:[]}) : api('/api/announcements').catch(()=>({unavailable:true}))]);
     if (me?.id !== userId) return;
     const casesChanged = JSON.stringify(cases) !== JSON.stringify(caseData.cases);
     const announcementsChanged = JSON.stringify(announcements) !== JSON.stringify(announcementData.announcements || announcements) || announcementsUnavailable !== Boolean(announcementData.unavailable);
@@ -790,6 +857,7 @@ async function refreshCaseUpdates() {
     refreshGovernmentTrackingDisplay();
     caseNotifications = noticeData.notifications || [];
     lastWorkspaceRefresh=new Date();
+    if(me.publicCustomer) {if(!document.querySelector('#drawer') && !document.activeElement?.matches?.('input,select,textarea')) render();return;}
     updateCaseIndicators();
     if(view==='notifications') render();
     const editing = document.activeElement?.matches?.('input,select,textarea');
@@ -933,12 +1001,12 @@ function caseToolbar(rows, completed) {
 }
 
 function caseTable(rows, completed = false) {
-  return `<table class="table case-table ${me?.role==='sales'?'sales-case-table':''}"><thead><tr><th>Request ID</th><th>Customer</th><th>Service</th><th>Status</th><th>Payment</th><th>Working Person</th>${me?.role==='sales'?'':'<th>Salesperson username</th>'}<th>Updated</th>${completed ? '<th>Download file</th>' : ''}${me?.role==='admin' && !completed?'<th>Approval</th>':''}${['sales','admin'].includes(me?.role)?'<th>Delete Request</th>':''}</tr></thead><tbody>${rows.map(item => `<tr onclick="openCase('${item.id}')">
+  return `<table class="table case-table ${me?.role==='sales'?'sales-case-table':''}"><thead><tr><th>Request ID</th><th>Customer</th><th>Service</th><th>Status</th><th>Payment</th><th>Working Person</th>${me?.role==='sales'?'':'<th>Submitted by</th>'}<th>Updated</th>${completed ? '<th>Download file</th>' : ''}${me?.role==='admin' && !completed?'<th>Approval</th>':''}${['sales','admin'].includes(me?.role)?'<th>Delete Request</th>':''}</tr></thead><tbody>${rows.map(item => `<tr onclick="openCase('${item.id}')">
     <td><strong><button class="case-link" onclick="event.stopPropagation();openCase('${item.id}')" aria-label="Open request ${h(item.ref)}"><i class="case-update-dot" data-case-update="${item.id}" ${caseNotifications.some(notice => notice.caseId === item.id) ? '' : 'hidden'} title="Unread case update" aria-hidden="true"></i>${h(item.ref)}</button></strong><small>${item.syntheticTest ? 'SYNTHETIC TEST ? No payment required' : h(item.priority)}</small></td>
-    <td><strong>${h(item.customer.name)}</strong><small>${h(item.customer.mobile.replace(/\d(?=\d{4})/g, 'x'))}</small></td>
+    <td><strong>${h(item.customer.name)}</strong><small>${h(item.customer.mobile)}</small></td>
     <td>${h(item.service.name)}<small>${h(item.variant.name)}</small></td>
     <td>${statusBadge(item.status)}${item.governmentTracking?.status?`<small class="government-status-summary" data-language-preserve>Government: ${h(item.governmentTracking.status)}</small>`:''}${hasPendingApproval(item) && item.status!=='Admin Approved Payment Pending' ? statusBadge('Admin Approved Payment Pending') : ''}${item.quote && !item.quote.submittedAt && item.uploads ? `<small>${item.uploads.completed} / ${item.uploads.total} files saved${item.pendingUploads?.length ? ' ? Uploads need attention' : ''}</small>` : ''}</td><td>${statusBadge(item.payment?.status || item.payment_state)}<small>${item.quote && !item.quote.amount ? 'Price after review' : money(item.amounts.total)}</small>${item.quote?.amount && !isPaymentConfirmed(item) && ['sales','admin'].includes(me.role) ? `<a href="/?pay=${encodeURIComponent(item.id)}" onclick="event.stopPropagation();event.preventDefault();pay('${item.id}')">Pay ${money(item.amounts.total)}</a>` : ''}<small>${h(item.payment?.gateway_order_id || '')}</small></td>
-    <td>${h(item.backoffice?.name || 'Unassigned')}</td>${me?.role==='sales'?'':`<td data-language-preserve>${h(item.sales?.username || 'Unassigned')}</td>`}<td>${dateTime(item.updated_at)}</td>
+    <td>${h(item.backoffice?.name || 'Unassigned')}</td>${me?.role==='sales'?'':`<td data-language-preserve>${h(item.sales?.publicCustomer?'Customer':item.sales?.username || 'Unassigned')}</td>`}<td>${dateTime(item.updated_at)}</td>
     ${completed ? `<td class="completed-download-cell">${item.received_document ? `<a class="completed-download" href="${h(item.received_document.download_url)}" download onclick="event.stopPropagation()" aria-label="Download completed document for ${h(item.ref)}">${icon('download')}<span>Download</span></a>` : item.cashPayment && !item.cashPayment.releaseAllowed ? `<button class="quiet" onclick="event.stopPropagation();openCase('${item.id}')">Pay pending amount</button>` : '<span class="muted">Not available</span>'}</td>` : ''}
     ${me?.role==='admin' && !completed ? `<td onclick="event.stopPropagation()">${canApprovePendingCase(item) ? `<button class="primary" onclick="openCaseApproval('${item.id}')">Approve Case</button>` : hasPendingApproval(item) ? statusBadge('Admin Approved Payment Pending') : item.quote && !item.quote.amount && !isPaymentSettled(item) ? '<small>Set case price first</small>' : '<span class="muted">?</span>'}</td>` : ''}
     ${['sales','admin'].includes(me?.role)?`<td class="case-delete-cell" onclick="event.stopPropagation()"><button class="case-delete-button" onclick="deleteSalesCase('${item.id}',this)" ${item.deletionAllowed===true && item.sales?.id===me.id?'':'disabled title="Cases with recorded payments cannot be deleted"'} aria-label="Delete request ${h(item.ref)}">Delete</button></td>`:''}
@@ -1215,6 +1283,13 @@ function drawWizard() {
   const variant = service?.variants.find(item => item.id === draft.variantId);
   document.body.insertAdjacentHTML('beforeend', `<div class="drawer" id="drawer" data-intake><div class="panel"><div class="drawer-head"><div><p class="eyebrow">Request Intake</p><h2>New Customer Request</h2></div><div class="intake-header-actions"><div class="intake-language-toggle" role="group" aria-label="Form language"><button type="button" lang="en" data-intake-language="en" aria-pressed="${intakeLanguage === 'en'}" onclick="setIntakeLanguage('en')">English</button><button type="button" lang="mr" data-intake-language="mr" aria-pressed="${intakeLanguage === 'mr'}" onclick="setIntakeLanguage('mr')">मराठी</button></div><button class="quiet" onclick="closeDrawer()">Close</button></div></div><div class="steps">${['Customer','Services','Documents','Review'].map((label,index) => `<div class="step ${draft.step === index + 1 ? 'on' : ''}"><span>${index + 1}</span>${label}</div>`).join('')}</div><div id="wizard">${wizardBody(service, variant)}</div></div></div>`);
   bindWizard();
+  const wizard = document.querySelector('#wizard');
+  const content = document.createElement('div');
+  content.className = 'wizard-content';
+  while (wizard.firstElementChild && !wizard.firstElementChild.classList.contains('form-actions')) {
+    content.append(wizard.firstElementChild);
+  }
+  wizard.prepend(content);
   applyIntakeLanguage();
 }
 
@@ -1247,7 +1322,7 @@ function updateReviewCash(value,total) {
   const totalLabel=document.querySelector('#reviewCashTotal');if(totalLabel) totalLabel.textContent=money(total);
 }
 function wizardBody(service, variant) {
-  if (draft.step === 1) return `<div class="formgrid"><label>Full name<input id="name" oninput="removeNameNumbers(this)" autocomplete="name" value="${h(draft.customer.name || '')}"></label><label>Mobile number<input id="mobile" type="tel" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,10)" autocomplete="tel-national" placeholder="10-digit mobile number" value="${h(draft.customer.mobile || '')}"></label><label>Address<input id="address" autocomplete="street-address" value="${h(draft.customer.address || '')}"></label></div><div class="form-actions"><button class="primary" onclick="saveStep1()">Continue</button></div>`;
+  if (draft.step === 1) return `<div class="formgrid"><label>Full name<input id="name" oninput="removeNameNumbers(this)" autocomplete="name" value="${h(draft.customer.name || '')}"></label><label>${me?.publicCustomer?'Mobile number (WhatsApp by default)':'Mobile number'}<input id="mobile" type="tel" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,10)" autocomplete="tel-national" placeholder="10-digit mobile number" value="${h(draft.customer.mobile || '')}"></label><label>Address<input id="address" autocomplete="street-address" value="${h(draft.customer.address || '')}"></label>${me?.publicCustomer?`<label>WhatsApp number (if different)<input id="whatsapp" type="tel" inputmode="numeric" maxlength="10" pattern="[6-9][0-9]{9}" placeholder="Leave blank to use mobile number" value="${h(draft.customer.whatsapp || '')}"></label><label class="check"><input id="whatsappConsent" type="checkbox" ${draft.customer.whatsappConsent?'checked':''}><span>I agree to receive my completed documents on this WhatsApp number.</span></label>`:''}</div><div class="form-actions"><button class="primary" onclick="saveStep1()">Continue</button></div>`;
   if (draft.step === 2) return `<div class="formgrid"><label>Services<select id="service"><option value="" disabled hidden ${!draft.serviceId ? 'selected' : ''}>Choose...</option>${services.map(item => `<option value="${item.id}" ${item.id === draft.serviceId ? 'selected' : ''}>${h(item.name)}</option>`)}</select></label></div><div id="serviceTimeline">${serviceTimeline(service)}</div><div id="serviceFields" class="formgrid"></div><div id="svcInfo" class="summary-box"></div><div class="form-actions"><button class="quiet" onclick="wizardBack(1)">Back</button><button class="primary" onclick="saveStep2()">Continue</button></div>`;
   if (draft.step === 3) {
     const docs = applicableDocuments(variant?.documents || [], draft.details);
@@ -1261,7 +1336,7 @@ function wizardBody(service, variant) {
   const additionalPayment=me?.discountsAllowed && !needsQuote ? Math.round(Number(draft.additionalPayment || 0)*100) : 0;
   const amount={...mainAmount,serviceCharge:mainAmount.serviceCharge-discount+additionalPayment,total:mainAmount.total-discount+additionalPayment};
   const pages = Object.values(draft.docs).reduce((count,doc) => count + (doc.pages?.length || 1), 0);
-  return `<section class="intake-review"><header class="intake-review-heading"><span class="intake-review-icon">${icon('completed')}</span><div><p class="eyebrow">Ready to submit</p><h3>Review your application</h3><p>Check the details below before saving your request.</p></div></header>${serviceTimeline(service)}<div class="intake-review-card"><div class="intake-review-service"><span>Selected services</span><h3>${h(service.name)}</h3><span class="intake-document-count">${pages} ${pages === 1 ? 'file' : 'files'} ready</span></div><dl class="intake-review-details"><div><dt>Full name</dt><dd>${h(draft.customer.name)}</dd></div><div><dt>Mobile number</dt><dd>${h(draft.customer.mobile)}</dd></div>${Object.entries(draft.details).filter(([,value]) => value).map(([label,value]) => `<div><dt>${h(label)}</dt><dd>${h(variant?.fields?.find(field => field.label === label)?.sensitive ? '\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022' : value)}</dd></div>`).join('')}</dl><div class="intake-review-price"><div><span>Service charge${amount.surcharge ? ` (includes \u20B9200 ${service.slug === 'domicile-certificate' ? 'affidavit fee' : 'Talathi surcharge'})` : ''}</span><strong id="reviewServiceCharge">${amount.total ? money(amount.serviceCharge) : 'To be confirmed'}</strong></div>${me?.discountsAllowed && !needsQuote ? `<label>Discount (Rs.)<input id="reviewDiscount" data-service-charge="${mainAmount.serviceCharge}" data-total="${mainAmount.total}" type="number" min="0" max="${(Math.min(mainAmount.serviceCharge,mainAmount.total-1)/100).toFixed(2)}" step="0.01" value="${h(draft.discount || '')}" oninput="updateReviewDiscount(this)"></label><label>Additional payment (Rs.)<input id="reviewAdditionalPayment" data-service-charge="${mainAmount.serviceCharge}" data-total="${mainAmount.total}" type="number" min="0" max="1000000" step="0.01" value="${h(draft.additionalPayment || '')}" oninput="updateReviewDiscount(this)" placeholder="Enter extra amount to collect (optional)"></label><div id="reviewDiscountBreakdown" ${discount || additionalPayment?'':'hidden'}>${discount || additionalPayment?`<div><span>Main amount</span><strong>${money(mainAmount.total)}</strong></div><div><span>Discount</span><strong>-${money(discount)}</strong></div><div><span>Additional payment</span><strong>+${money(additionalPayment)}</strong></div>`:''}</div>` : ''}<div class="intake-review-total"><span>Total payable</span><strong id="reviewTotalPayable">${amount.total ? money(amount.total) : 'To be confirmed'}</strong></div></div></div>${needsQuote ? '<p>Back office will review your documents and send a payment request with the final case price.</p>' : cashReviewOptions(amount)}<label class="check intake-review-consent"><input type="checkbox" id="consent"><span>Customer consent accepted for this private assistance service</span></label></section><div class="form-actions intake-review-actions"><button class="quiet" onclick="wizardBack(3)">Back</button>${needsQuote ? `<button class="primary" onclick="submitCase('review')">Submit to back office</button>` : `<button onclick="submitCase('another')">Save & create another</button><button onclick="submitCase('later')">Save & pay later</button><button class="primary" onclick="submitCase()">Create & pay</button>`}</div>`;
+  return `<section class="intake-review"><header class="intake-review-heading"><span class="intake-review-icon">${icon('completed')}</span><div><p class="eyebrow">Ready to submit</p><h3>Review your application</h3><p>Check the details below before saving your request.</p></div></header>${serviceTimeline(service)}<div class="intake-review-card"><div class="intake-review-service"><span>Selected services</span><h3>${h(service.name)}</h3><span class="intake-document-count">${pages} ${pages === 1 ? 'file' : 'files'} ready</span></div><dl class="intake-review-details"><div><dt>Full name</dt><dd>${h(draft.customer.name)}</dd></div><div><dt>Mobile number</dt><dd>${h(draft.customer.mobile)}</dd></div>${Object.entries(draft.details).filter(([,value]) => value).map(([label,value]) => `<div><dt>${h(label)}</dt><dd>${h(variant?.fields?.find(field => field.label === label)?.sensitive ? '\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022' : value)}</dd></div>`).join('')}</dl><div class="intake-review-price"><div><span>Service charge</span><strong id="reviewServiceCharge">${amount.total ? money(amount.serviceCharge) : 'To be confirmed'}</strong></div>${me?.discountsAllowed && !needsQuote ? `<label>Discount (Rs.)<input id="reviewDiscount" data-service-charge="${mainAmount.serviceCharge}" data-total="${mainAmount.total}" type="number" min="0" max="${(Math.min(mainAmount.serviceCharge,mainAmount.total-1)/100).toFixed(2)}" step="0.01" value="${h(draft.discount || '')}" oninput="updateReviewDiscount(this)"></label><label>Additional payment (Rs.)<input id="reviewAdditionalPayment" data-service-charge="${mainAmount.serviceCharge}" data-total="${mainAmount.total}" type="number" min="0" max="1000000" step="0.01" value="${h(draft.additionalPayment || '')}" oninput="updateReviewDiscount(this)" placeholder="Enter extra amount to collect (optional)"></label><div id="reviewDiscountBreakdown" ${discount || additionalPayment?'':'hidden'}>${discount || additionalPayment?`<div><span>Main amount</span><strong>${money(mainAmount.total)}</strong></div><div><span>Discount</span><strong>-${money(discount)}</strong></div><div><span>Additional payment</span><strong>+${money(additionalPayment)}</strong></div>`:''}</div>` : ''}<div class="intake-review-total"><span>Total payable</span><strong id="reviewTotalPayable">${amount.total ? money(amount.total) : 'To be confirmed'}</strong></div></div></div>${needsQuote ? '<p>Back office will review your documents and send a payment request with the final case price.</p>' : cashReviewOptions(amount)}<label class="check intake-review-consent"><input type="checkbox" id="consent"><span>Customer consent accepted for this private assistance service</span></label></section><div class="form-actions intake-review-actions"><button class="quiet" onclick="wizardBack(3)">Back</button>${me?.publicCustomer ? `<button class="primary" onclick="submitCase()">${needsQuote?'Submit':'Pay'}</button>` : needsQuote ? `<button class="primary" onclick="submitCase('review')">Submit to back office</button>` : `<button onclick="submitCase('another')">Save & create another</button><button onclick="submitCase('later')">Save & pay later</button><button class="primary" onclick="submitCase()">Create & pay</button>`}</div>`;
 }
 
 function documentTemplateLink(item) {
@@ -1271,7 +1346,7 @@ function documentTemplateLink(item) {
 
 function highlightedDocumentNotes(item) {
   if (!item.highlightedNotes?.length) return '';
-  return `<aside class="document-highlighted-notes" aria-label="Important notes"><strong>Important notes / \u092e\u0939\u0924\u094d\u0924\u094d\u0935\u093e\u091a\u094d\u092f\u093e \u0938\u0942\u091a\u0928\u093e</strong><ol start="${item.highlightedNotes[0].number}">${item.highlightedNotes.map(note => `<li value="${note.number}"><span lang="mr">${h(note.marathi)}</span><span lang="en">${h(note.english)}</span></li>`).join('')}</ol></aside>`;
+  return `<aside class="document-highlighted-notes" aria-label="Important notes"><strong>Important notes / महत्त्वाच्या सूचना</strong><ol start="${item.highlightedNotes[0].number}">${item.highlightedNotes.map(note => `<li value="${note.number}"><span lang="mr">${h(note.marathi)}</span><span lang="en">${h(note.english)}</span></li>`).join('')}</ol></aside>`;
 }
 
 function wizardDocumentUploads(service, docs) {
@@ -1403,11 +1478,16 @@ function serviceGuidanceBody(service, variant, details) {
 function incomeGuidance(variant, details) {
   const docs = applicableDocuments(variant.documents, details);
   const bringReport = details['Ration card area'] === 'City' && details[IntakeRules.available] === 'No' && details[IntakeRules.willing] === 'Yes';
-  const extra = IntakeRules.surcharge(details);
-  return `<section class="income-guidance"><header><h3>आवश्यक कागदपत्रे</h3><p>Required documents based on your selections / निवडलेल्या माहितीनुसार कागदपत्रांची यादी</p></header><ul class="income-checklist">${docs.map(doc => `<li><span aria-hidden="true">✓</span><div>${h(doc.marathiLabel || doc.displayLabel || doc.label)}${documentTemplateLink(doc)}</div></li>`).join('')}</ul><aside class="income-notes" aria-label="Important notes"><h4>महत्त्वाच्या सूचना / Important notes</h4><ul><li>पांढऱ्या रेशन कार्डधारकांसाठी फॉर्म १६ किंवा आयकर विवरणपत्र (ITR) आवश्यक आहे.<small>For white ration card holders, Form 16 or ITR is required.</small></li><li>कोणत्याही निवडलेल्या वर्षाचे उत्पन्न ₹१ लाखापेक्षा जास्त असल्यास वेतन पावती, आयकर विवरणपत्र (ITR) किंवा फॉर्म १६ यापैकी कोणताही एक पुरावा अपलोड करणे आवश्यक आहे.<small>If income exceeds ₹1 lakh in any selected year, upload any ONE: Salary/Pay Slip, ITR (Income Tax Return), or Form 16.</small></li><li>ग्रामीण रेशन कार्डधारकांसाठी तलाठी अहवाल आवश्यक आहे.<small>A Talathi report is required for rural ration card holders.</small></li></ul></aside>${bringReport ? `<section class="income-download"><h4>तलाठी अहवाल मिळवा / Obtain your Talathi report</h4><a class="primary" href="/downloads/income-certificate-form.pdf" download>अर्ज डाउनलोड करा / Download application form (PDF)</a><a href="/downloads/talathi-report-form.pdf" download>तलाठी अहवाल नमुना / Download report template (PDF)</a><ol><li>अर्ज डाउनलोड करून प्रिंट काढा व संपूर्ण माहिती भरा.<small>Download, print and complete the application form.</small></li><li>भरलेला अर्ज तलाठ्यांकडे घेऊन जा आणि अहवालावर त्यांची सही व शिक्का घ्या.<small>Take the completed form to the Talathi and obtain their signature and stamp on the report.</small></li><li>सही व शिक्का असलेला संपूर्ण अहवाल कागदपत्रे विभागात अपलोड करा.<small>Upload every page of the signed and stamped report in the Documents section.</small></li></ol></section>` : ''}${extra ? `<div class="income-fee-notice" role="status"><strong>अतिरिक्त शुल्क: ₹२०० / Additional fee: ₹200</strong><p>तलाठी अहवाल उपलब्ध नसल्यामुळे आणि तो आणण्यास नकार दिल्यामुळे मूळ सेवा शुल्कात ₹२०० जोडले जातील.</p><small>₹200 is added to the base service fee because you selected No for both report availability and willingness to bring it.</small><p><strong>Total service fee: ${money((variant.amounts?.serviceCharge || 0) + extra)}</strong></p></div>` : ''}</section>`;
+  return `<section class="income-guidance"><header><h3>आवश्यक कागदपत्रे</h3><p>Required documents based on your selections / निवडलेल्या माहितीनुसार कागदपत्रांची यादी</p></header><ul class="income-checklist">${docs.map(doc => `<li><span aria-hidden="true">✓</span><div>${h(doc.marathiLabel || doc.displayLabel || doc.label)}${documentTemplateLink(doc)}</div></li>`).join('')}</ul><aside class="income-notes" aria-label="Important notes"><h4>महत्त्वाच्या सूचना / Important notes</h4><ul><li>पांढऱ्या रेशन कार्डधारकांसाठी फॉर्म १६ किंवा आयकर विवरणपत्र (ITR) आवश्यक आहे.<small>For white ration card holders, Form 16 or ITR is required.</small></li><li>कोणत्याही निवडलेल्या वर्षाचे उत्पन्न ₹१ लाखापेक्षा जास्त असल्यास वेतन पावती, आयकर विवरणपत्र (ITR) किंवा फॉर्म १६ यापैकी कोणताही एक पुरावा अपलोड करणे आवश्यक आहे.<small>If income exceeds ₹1 lakh in any selected year, upload any ONE: Salary/Pay Slip, ITR (Income Tax Return), or Form 16.</small></li><li>ग्रामीण रेशन कार्डधारकांसाठी तलाठी अहवाल आवश्यक आहे.<small>A Talathi report is required for rural ration card holders.</small></li></ul></aside>${bringReport ? `<section class="income-download"><h4>तलाठी अहवाल मिळवा / Obtain your Talathi report</h4><a class="primary" href="/downloads/income-certificate-form.pdf" download>अर्ज डाउनलोड करा / Download application form (PDF)</a><a href="/downloads/talathi-report-form.pdf" download>तलाठी अहवाल नमुना / Download report template (PDF)</a><ol><li>अर्ज डाउनलोड करून प्रिंट काढा व संपूर्ण माहिती भरा.<small>Download, print and complete the application form.</small></li><li>भरलेला अर्ज तलाठ्यांकडे घेऊन जा आणि अहवालावर त्यांची सही व शिक्का घ्या.<small>Take the completed form to the Talathi and obtain their signature and stamp on the report.</small></li><li>सही व शिक्का असलेला संपूर्ण अहवाल कागदपत्रे विभागात अपलोड करा.<small>Upload every page of the signed and stamped report in the Documents section.</small></li></ol></section>` : ''}</section>`;
 }
 
-function rerenderWizard({keepScroll=false}={}) {const scroll=keepScroll?(document.querySelector('#drawer .panel')?.scrollTop||0):0;closeDrawer();drawWizard();if(keepScroll) document.querySelector('#drawer .panel').scrollTop=scroll;}
+function rerenderWizard({keepScroll=false}={}) {
+  const scroller = () => document.querySelector(window.matchMedia('(max-width:900px)').matches ? '#wizard .wizard-content' : '#drawer .panel');
+  const scroll = keepScroll ? (scroller()?.scrollTop || 0) : 0;
+  closeDrawer();
+  drawWizard();
+  if (keepScroll && scroller()) scroller().scrollTop = scroll;
+}
 function fieldWarning(input) {
   const label = input.dataset.field ? decodeURIComponent(input.dataset.field) : ({ name: 'Full name', mobile: 'Mobile number', service: 'a service' }[input.id] || input.name || 'this field');
   const value = input.value.trim();
@@ -1459,6 +1539,13 @@ for (const eventName of ['input', 'change']) document.addEventListener(eventName
 function saveStep1() {
   draft.customer = { mobile: document.querySelector('#mobile').value, name: document.querySelector('#name').value, address: document.querySelector('#address').value };
   if (!validateWizardFields([document.querySelector('#name'), document.querySelector('#mobile')])) return;
+  if(me?.publicCustomer) {
+    const whatsapp=document.querySelector('#whatsapp');
+    if(whatsapp.value && !/^[6-9]\d{9}$/.test(whatsapp.value)) return toast('Enter a valid 10-digit WhatsApp number.');
+    if(!document.querySelector('#whatsappConsent').checked) return toast('Agree to receive your documents on WhatsApp to continue.');
+    draft.customer.whatsapp=whatsapp.value;
+    draft.customer.whatsappConsent=true;
+  }
   draft.step = 2; rerenderWizard();
 }
 function saveStep2() {
@@ -1800,6 +1887,13 @@ async function submitCase(nextAction='pay') {
     toast(`Created ${created.ref}. Documents are uploading in the background.`);
     void runUploadJob(job.id);
     void refreshCaseUpdates();
+    if(me.publicCustomer) {
+      publicCaseId=created.id;
+      try {sessionStorage.setItem('customer-case-'+me.id,created.id);} catch {}
+      cases=[created,...cases.filter(c=>c.id!==created.id)];render();
+      if(!needsQuote) await pay(created.id);
+      return;
+    }
     if(nextAction==='review') await setView('quotes');
     else if (nextAction==='another') startCase();
     else if (nextAction==='later') await setView('payments');
@@ -2024,6 +2118,40 @@ function closeDocumentPreview() {
   documentPreviewTrigger = null;
 }
 
+function whatsAppChatUrl(item) {
+  const number=String(item.publicCustomerContact?.number || '');
+  if(!/^91[6-9]\d{9}$/.test(number)) throw new Error('This case has no valid WhatsApp delivery number.');
+  return `https://wa.me/${number}?text=${encodeURIComponent(`Hello ${item.customer.name}, your ${item.service.name} document for case ${item.ref} is ready. Please find the completed document attached.`)}`;
+}
+async function prepareWhatsAppDocument(caseId, button) {
+  const item=selectedCase?.case;
+  if(item?.id!==caseId || !['admin','backoffice'].includes(me?.role) || !item.received_document || !isCompletedCase(item)) return;
+  button.disabled=true;
+  try {
+    const chatUrl=whatsAppChatUrl(item), doc=item.received_document;
+    let file;
+    try {
+      const response=await fetch(doc.download_url);
+      if(response.ok) {const blob=await response.blob();file=new File([blob],doc.file_name,{type:blob.type || doc.mime_type || 'application/octet-stream'});}
+    } catch { /* Authenticated download remains available when storage disallows fetch. */ }
+    document.querySelector('#whatsappDelivery')?.remove();
+    const dialog=document.createElement('dialog');
+    dialog.id='whatsappDelivery';dialog.className='whatsapp-dialog';
+    const canShare=!!file && !!navigator.canShare?.({files:[file]});
+    dialog.innerHTML=`<h2>Send completed document</h2><p>Customer: <strong>${h(item.customer.name)}</strong><br>WhatsApp: <strong>+${h(item.publicCustomerContact.number)}</strong><br>Case: ${h(item.ref)}</p><p>Use WhatsApp already logged in on this device. Check the recipient before you send.</p><ol><li><a class="primary" href="${h(doc.download_url)}" target="_blank" rel="noopener" download>Download Document</a></li><li><a class="primary" href="${h(chatUrl)}" target="_blank" rel="noopener noreferrer">Open customer's WhatsApp chat</a><p>Attach the downloaded document and press Send in WhatsApp. Opening the chat does not attach the file.</p></li></ol>${canShare?'<button type="button" class="primary" id="shareWhatsAppFile">Share document from this device</button><p>Choose WhatsApp, select the customer shown above and confirm sending.</p>':''}<p class="muted">The portal cannot confirm delivery from your personal WhatsApp.</p><button type="button" class="quiet" id="closeWhatsAppDelivery">Close</button>`;
+    document.body.append(dialog);
+    dialog.querySelector('#closeWhatsAppDelivery').onclick=()=>dialog.close();
+    dialog.addEventListener('close',()=>{dialog.remove();button.focus();},{once:true});
+    if(canShare) dialog.querySelector('#shareWhatsAppFile').onclick=async()=>{
+      try {await navigator.share({files:[file],title:`Success Online ${item.ref}`,text:`Completed document for ${item.ref}`});}
+      catch(error) {if(error.name!=='AbortError') toast('Use Download Document and open the customer chat to attach the file.');}
+    };
+    dialog.showModal();
+  } catch(error) {toast(error.message);}
+  finally {button.disabled=false;}
+}
+Object.assign(window,{prepareWhatsAppDocument});
+
 function receivedDocumentPanel(item, documents) {
   const document = documents.filter(entry => entry.state !== 'replaced' && entry.doc_type === 'Received Document').at(-1);
   const isOperations = ['backoffice','admin'].includes(me.role);
@@ -2033,7 +2161,7 @@ function receivedDocumentPanel(item, documents) {
   if (!document && !canUpload) return '';
   return `<section class="detail-section received-document"><div class="panel-title"><div><h3>Completed ${h(item.service.name)} application document</h3><p>Upload the completed document received for this request.</p></div></div>
     <div class="doc"><span><strong>${h(document?.file_name || 'No received document uploaded')}</strong><small>${document ? `Uploaded version ${document.version}` : 'Upload the received PDF, JPG, or PNG.'}</small>${document ? statusBadge(submitted ? 'Submitted' : 'Uploaded') + documentActions(item, document) : statusBadge('Pending')}</span>
-    ${canUpload ? `<span class="file-action">${document ? 'Replace received document' : 'Upload received document'}${uploadControls(encodeURIComponent('Received Document'), item.id)}${document ? `<button class="primary complete-case" onclick="submitReceivedDocument('${item.id}',this)">Complete application</button>` : ''}</span>` : ''}</div></section>`;
+    ${submitted && isOperations && item.publicCustomerContact && item.received_document ? `<span class="file-action"><button class="primary" onclick="prepareWhatsAppDocument('${item.id}',this)">Send via WhatsApp</button><small>To +${h(item.publicCustomerContact.number)}. Confirm sending in WhatsApp.</small></span>` : ''}${canUpload ? `<span class="file-action">${document ? 'Replace received document' : 'Upload received document'}${uploadControls(encodeURIComponent('Received Document'), item.id)}${document ? `<button class="primary complete-case" onclick="submitReceivedDocument('${item.id}',this)">Complete application</button>` : ''}</span>` : ''}</div></section>`;
 }
 
 function cashCasePanel(item) {
@@ -2365,7 +2493,7 @@ function caseDetail(item, documents, notes) {
   const intakeDetails = Object.entries(item.details || {}).filter(([, value]) => value).map(([label, value]) => `<div><span>${h(label)}</span><strong${label === 'Password' ? ' class="pf-password-value"' : ''}>${h(value)}</strong>${label === 'Password' && (me.role === 'admin' || (me.role === 'backoffice' && item.backoffice?.id === me.id)) ? `<button type="button" class="quiet" onclick="togglePFPassword('${item.id}',this)">Show password</button>` : ''}</div>`).join('');
   const priced = item.amounts.total > 0;
   return `<div class="drawer-head"><div><p class="eyebrow">${h(item.ref)}</p><h2 data-language-preserve>${h(item.customer.name)}</h2><p>${h(item.service.name)} · ${h(item.variant.name)}</p></div><div class="intake-header-actions">${languageToggle()}<button class="quiet" onclick="closeDrawer()">Close</button></div></div>
-    ${item.syntheticTest ? '<aside class="correction-notice"><strong>Synthetic acceptance test</strong><p>No real money has been received. Do not pay or submit this test case to a government portal.</p></aside>' : ''}
+    ${item.publicCustomerContact ? '<p class="badge neutral">Customer</p>' : ''}${item.syntheticTest ? '<aside class="correction-notice"><strong>Synthetic acceptance test</strong><p>No real money has been received. Do not pay or submit this test case to a government portal.</p></aside>' : ''}
     <div class="case-summary"><div><span>Status</span>${statusBadge(item.status)}</div><div><span>Payment</span>${statusBadge(item.payment_state)}</div><div><span>${priced ? 'Total' : 'Price'}</span><strong>${priced ? money(item.amounts.total) : 'To be confirmed'}</strong></div><div><span>Working Person</span><strong data-language-preserve>${h(item.backoffice?.name || 'Unassigned')}</strong></div></div>
     ${serviceTimeline(item.service)}
     ${governmentTrackingPanel(item)}
@@ -2521,7 +2649,7 @@ async function uploadCaseDocument(caseId, encodedType, input) {
 }
 
 async function claim(caseId) { try { await api(`/api/cases/${caseId}/claim`, { method:'POST' }); closeDrawer(); await load(); openCase(caseId); toast('Case accepted. Your name is now visible to sales.'); } catch (error) { toast(error.message); } }
-async function submitReceivedDocument(caseId, button) { try { button.disabled = true; button.textContent = 'Submitting...'; await api(`/api/cases/${caseId}/submit-received-document`, { method:'POST' }); closeDrawer(); await load(); setView('completed'); toast('Application complete. The document is available to sales.'); } catch (error) { button.disabled = false; button.textContent = 'Submit'; toast(error.message); } }
+async function submitReceivedDocument(caseId, button) { try { button.disabled = true; button.textContent = 'Submitting...'; await api(`/api/cases/${caseId}/submit-received-document`, { method:'POST' }); closeDrawer(); await load(); setView('completed'); toast('Application complete. The document is ready.'); const item=cases.find(c=>c.id===caseId);if(item?.publicCustomerContact) await openCase(caseId); } catch (error) { button.disabled = false; button.textContent = 'Submit'; toast(error.message); } }
 function renderSavedCase(result) {
   if (!result.case.reupload && selectedCase?.case.id===result.case.id && !selectedCase.case.reupload?.pending && selectedCase.case.reupload) result.case={...result.case,reupload:selectedCase.case.reupload};
   cases=cases.map(item=>item.id===result.case.id?result.case:item);
@@ -2570,6 +2698,7 @@ async function setAnalyticsPeriod(period) { analyticsPeriod = period; adminAnaly
 async function logout() { if (drawerBusy) return;closeDrawer(); await api('/api/logout', { method:'POST' });clearTimeout(updatesTimer);caseNotifications=[];recentUpdatesOpen=false;announcements=[];serviceCatalogData=null;serviceCatalogError='';serviceCatalogSearch='';serviceCatalogCategory='';checklistEditor=null;documentLibrary=null;documentLibraryError='';documentLibraryQuery='';documentLibraryKind='';documentLibraryPage=1;workspaceRequest++;announcementsUnavailable=false;announcementPosting=false;if(announcementPreviewUrl) URL.revokeObjectURL(announcementPreviewUrl);announcementPreviewUrl=''; me = null;for(const key of Object.keys(performanceState)) {performanceState[key].request++;delete performanceState[key];}restoredUploadOwner=null;renderBackgroundUploads();view='dashboard';googleStatus=sheetsStatus=adminAnalytics=employeeData=null;selectedPaymentCases.clear();paymentData=paymentSettings=checkout=null;paymentFilters='';paymentTab='activity';cashPendingData=null;cashPendingError='';cashPendingSearch='';pricingData=null;pricingSalesId='';pricingError='';pricingRequest++;renderLogin(); }
 async function setView(next) {
   if(drawerBusy) return;
+  if(me?.publicCustomer) return;
   if(next==='storage' && me?.role==='sales') {toast('Storage is available to administration staff.');return;}
   closeDrawer();view=next;render();
   if(workspaceViews.includes(next)) {await loadWorkspaceView();return;}
@@ -2611,11 +2740,11 @@ async function loadPricing() {
 }
 function renderPricing() {
   if (me.role !== 'admin') return empty('Admin access required.');
-  const head = pageHead(navLabels.pricing,'View and update service prices for each salesperson.');
+  const head = pageHead(navLabels.pricing,'View and update service prices for salespeople and independent customers.');
   if (pricingError) return `${head}<section class="analytics-panel"><p role="alert">Could not load pricing: ${h(pricingError)}</p><button class="primary" onclick="loadPricing()">Retry</button></section>`;
   if (!pricingData) return head + empty('Loading pricing...');
   const selected = pricingData.salespeople.find(person => person.id === pricingSalesId);
-  return `${head}<section class="analytics-panel pricing-panel"><label class="pricing-salesperson">Salesperson<select id="pricingSalesperson" onchange="selectPricingSalesperson(this.value)"><option value="">Choose a salesperson...</option>${pricingData.salespeople.map(person=>`<option value="${h(person.id)}" ${person.id===pricingSalesId?'selected':''}>${h(person.name)} (${h(person.username)})${person.active?'':' - Inactive'}</option>`).join('')}</select></label></section>${selected?`<section class="pricing-grid" aria-label="Service prices for ${h(selected.name)}">${pricingData.prices.filter(price=>!['Passport','PF Working (Provident Fund)','Ration Card'].includes(price.service_name)).filter((price,index,prices)=>!['Food License','Caste Validity Certificate','Gazette'].includes(price.service_name) || prices.findIndex(other=>other.service_name===price.service_name)===index).map(price=>renderPricingCard(price)).join('')}</section>`:empty(pricingData.salespeople.length?'Choose a salesperson to edit their service prices.':'Create a sales employee in Employees to set their prices.')}`;
+  return `${head}<section class="analytics-panel pricing-panel"><label class="pricing-salesperson">Salesperson or customer group<select id="pricingSalesperson" onchange="selectPricingSalesperson(this.value)"><option value="">Choose a salesperson or customer group...</option>${pricingData.salespeople.map(person=>`<option value="${h(person.id)}" ${person.id===pricingSalesId?'selected':''}>${h(person.name)}${person.username?' ('+h(person.username)+')':''}${person.active?'':' - Inactive'}</option>`).join('')}</select></label></section>${selected?`<section class="pricing-grid" aria-label="Service prices for ${h(selected.name)}">${pricingData.prices.filter(price=>!['Passport','PF Working (Provident Fund)','Ration Card'].includes(price.service_name)).filter((price,index,prices)=>!['Food License','Caste Validity Certificate','Gazette'].includes(price.service_name) || prices.findIndex(other=>other.service_name===price.service_name)===index).map(price=>renderPricingCard(price)).join('')}</section>`:empty(pricingData.salespeople.length?'Choose a salesperson or customer group to edit their service prices.':'Create a sales employee in Employees to set their prices.')}`;
 }
 const pricingVariants = new Map();
 function renderPricingCard(initial) {
@@ -2623,7 +2752,7 @@ function renderPricingCard(initial) {
   const options=pricingData.prices.filter(price=>price.service_name===initial.service_name);
   const price=grouped ? options.find(price=>price.variant_id===pricingVariants.get(initial.service_name)) || initial : initial;
   const custom=pricingData.overrides.find(item=>item.sales_user_id===pricingSalesId && item.variant_id===price.variant_id);
-  return `<form class="analytics-panel pricing-card" onsubmit="saveSalespersonPrice(event,'${h(price.variant_id)}')"><h2>${h(price.service_name)}</h2>${grouped?`<label>${price.service_name==='Food License'?'Duration':price.service_name==='Gazette'?'Affidavit charges':'Purpose'}<select name="variant" onchange="selectPricingVariant(this)">${options.map(option=>`<option value="${h(option.variant_id)}" ${option.variant_id===price.variant_id?'selected':''}>${h(option.variant_name)}</option>`).join('')}</select></label>`:`<small>${h(price.variant_name)}</small>`}<label>Current price (Rs.)<input name="price" aria-label="${h(price.service_name)}${grouped?' '+h(price.variant_name):''} price" type="number" min="0.01" max="1000000" step="0.01" value="${((custom?.price ?? price.price)/100).toFixed(2)}" required></label><div class="pricing-actions"><button class="primary" type="submit">Update price</button></div><small class="pricing-result" role="status"></small></form>`;
+  return `<form class="analytics-panel pricing-card" onsubmit="saveSalespersonPrice(event,'${h(price.variant_id)}')"><h2>${h(price.service_name)}</h2>${grouped?`<label>${price.service_name==='Food License'?'Duration':price.service_name==='Gazette'?'Affidavit charges':'Purpose'}<select name="variant" onchange="selectPricingVariant(this)">${options.map(option=>`<option value="${h(option.variant_id)}" ${option.variant_id===price.variant_id?'selected':''}>${h(option.variant_name)}</option>`).join('')}</select></label>`:`<small>${h(price.variant_name)}</small>`}${price.fixed?'<strong>Fixed fee ₹200</strong>':`<label>Current price (Rs.)<input name="price" aria-label="${h(price.service_name)}${grouped?' '+h(price.variant_name):''} price" type="number" min="0.01" max="1000000" step="0.01" value="${((custom?.price ?? price.price)/100).toFixed(2)}" required></label><div class="pricing-actions"><button class="primary" type="submit">Update price</button></div>`}<small class="pricing-result" role="status"></small></form>`;
 }
 function selectPricingVariant(select) {
   const price=pricingData.prices.find(price=>price.variant_id===select.value);
@@ -2886,7 +3015,7 @@ function checkoutHTML(p) {
       ${active && editable ? `<details class="checkout-help"><summary>Need another way to pay?</summary><p>If an app link fails, pay directly to the UPI ID inside your app.</p><button class="checkout-secondary" onclick="startManualUPI()">Pay directly in my UPI app</button><section id="manualUPI" hidden><ol><li>Copy <strong class="selectable">${h(p.upi_id)}</strong>, then open your UPI app and choose to pay a UPI ID. <button class="checkout-text-button" onclick="copyPayment('id')">Copy UPI ID</button></li><li>Review the recipient and pay exactly <strong>${money(payableAmount)}</strong>. <button class="checkout-text-button" onclick="copyPayment('amount')">Copy amount</button></li><li>Return here to see the payment status update.</li></ol><button class="checkout-text-button" onclick="revealPaymentUTR()">Enter UTR</button></section></details>` : ''}
       ${p.smsObserverEnabled && p.status==='AWAITING_VERIFICATION' ? `<section class="checkout-result checkout-review" id="smsPaymentAlert" role="status">${smsPaymentAlert(p)}<button type="button" class="checkout-text-button" onclick="refreshSMSPaymentAlert(this)">Check payment alert</button></section>` : ''}
       ${p.attempts.length ? `<details class="checkout-history"><summary>Payment activity <span>${p.attempts.length}</span></summary><div>${p.attempts.map(e=>`<p><strong>${h(e.action)}</strong><small>${dateTime(e.created_at)}${e.method ? ` · ${h(e.method)}` : ''}</small>${e.utr ? `<small>UTR ${h(e.utr)}</small>` : ''}${e.notes ? `<small>${h(e.notes)}</small>` : ''}</p>`).join('')}</div></details>` : ''}
-    </main></div><footer class="checkout-footer"><p>${glyph('lock')}Authorize payment only in your UPI app.</p><div>${primary && active ? `<button class="checkout-text-button checkout-cancel" onclick="paymentAction('cancel',{})">Cancel</button><button class="checkout-primary" data-claim-trigger onclick="revealPaymentUTR()">I have paid${glyph('arrow')}</button>` : primary && inactive ? `<button class="checkout-secondary" onclick="revealPaymentUTR()">I have paid</button><button class="checkout-primary" onclick="reopenPayment()">Reopen checkout</button>` : primary && !p.transaction_id ? '<button class="checkout-secondary" onclick="revealPaymentUTR()">I have paid</button>' : ''}${verified && p.case_id ? `<button class="checkout-primary" onclick="closeDrawer();openCase('${p.case_id}')">Continue to case</button>` : ''}</div></footer>`;
+    </main></div><footer class="checkout-footer"><p>${glyph('lock')}Authorize payment only in your UPI app.</p><div>${primary && active ? `<button class="checkout-text-button checkout-cancel" onclick="paymentAction('cancel',{})">Cancel</button><button class="checkout-primary" data-claim-trigger onclick="revealPaymentUTR()">I have paid${glyph('arrow')}</button>` : primary && inactive ? `<button class="checkout-secondary" onclick="revealPaymentUTR()">I have paid</button><button class="checkout-primary" onclick="reopenPayment()">Reopen checkout</button>` : primary && !p.transaction_id ? '<button class="checkout-secondary" onclick="revealPaymentUTR()">I have paid</button>' : ''}${verified && p.case_id ? me?.publicCustomer ? '<button class="checkout-primary" onclick="finishCustomerCheckout()">Done</button>' : `<button class="checkout-primary" onclick="closeDrawer();openCase('${p.case_id}')">Continue to case</button>` : ''}</div></footer>`;
 }
 function smsPaymentAlert(p) {
   const evidence=p.smsEvidence;
@@ -3142,5 +3271,26 @@ function dashboardActivity() {
   return `<section class="dashboard-insights"><article class="insight-card"><header><span class="service-symbol">${icon('services')}</span><div><h2>Top Services</h2><p>Requests in your workspace</p></div></header><div class="service-volume">${top.map(([name,n])=>`<div><span>${h(name)}</span><strong>${number(n)}</strong><progress max="${max}" value="${n}" aria-label="${h(name)} cases"></progress></div>`).join('') || '<p>Your service activity will appear as cases are created.</p>'}</div></article><article class="insight-card"><header><span class="service-symbol">${icon('activity')}</span><div><h2>Live Activity</h2><p>Latest request updates</p></div><button class="text-button" onclick="setView('notifications')">View Notifications</button></header><div class="workspace-activity">${recent.map(c=>`<button onclick="openCase('${c.id}')"><span class="activity-dot"></span><span><strong>${h(c.customer.name)}</strong><small>${h(c.service.name)} &middot; ${h(statusLabel(c.status))}</small><time>${dateTime(c.updated_at)}</time></span>${icon('arrow')}</button>`).join('') || '<p>No request activity yet.</p>'}</div></article></section>`;
 }
 Object.assign(window,{loadWorkspaceView,filterServiceCatalog,openServiceChecklist,changeChecklistVariant,editChecklistDocument,addChecklistDocument,removeChecklistDocument,moveChecklistDocument,saveServiceChecklist,searchDocumentLibrary,clearDocumentLibrarySearch,changeDocumentLibraryPage,markAllWorkspaceNotificationsRead});
+
+// Android keyboards can resize only the visual viewport, including in app browsers.
+// Keep fixed drawers inside that visible area even when viewport units stay unchanged.
+function syncMobileViewport() {
+  const viewport = window.visualViewport;
+  const root = document.documentElement;
+  root.classList.toggle('compact-mobile-viewport', (viewport?.height || window.innerHeight) < 500 && (!viewport || viewport.scale === 1));
+  if (!viewport || viewport.scale !== 1) {
+    root.style.removeProperty('--mobile-viewport-height');
+    root.style.removeProperty('--mobile-viewport-top');
+    return;
+  }
+  root.style.setProperty('--mobile-viewport-height', `${viewport.height}px`);
+  root.style.setProperty('--mobile-viewport-top', `${viewport.offsetTop}px`);
+}
+function initMobileViewport() {
+  window.visualViewport?.addEventListener('resize', syncMobileViewport);
+  window.visualViewport?.addEventListener('scroll', syncMobileViewport);
+  window.addEventListener('resize', syncMobileViewport);
+  syncMobileViewport();
+}
 
 boot();

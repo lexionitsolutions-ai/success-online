@@ -21,6 +21,29 @@ function client() {
   return { context, run: source => vm.runInContext(source, context) };
 }
 
+test('customer receipt omits dashboard controls and WhatsApp uses the saved recipient',()=>{
+  const {run}=client();
+  run("me={id:'guest_one',role:'sales',publicCustomer:true};view='cases'");
+  const html=run("publicReceiptHTML({id:'c1',ref:'SO-2026-000001',customer:{name:'Asha',mobile:'9876543210'},service:{name:'PAN'},amounts:{total:100},downloadCode:'aabbccddeeff112233445566'})");
+  assert.match(html,/Case submitted/);assert.match(html,/Download Document/);assert.doesNotMatch(html,/Private download code|private download code|aabb-ccdd|Using another device/);
+  assert.doesNotMatch(html,/Active Requests|Pending Documents|Pending Payment|Case Pricing|Completed Requests|Notifications|Staff login|Employees|Business Reports/);
+  run("draft={step:4,details:{},customer:{name:'Test',mobile:'9876543210'},docs:{}};const publicService={name:'PAN',slug:'pan'},publicVariant={amounts:{serviceCharge:100,officialFee:0,tax:0,total:100}}");
+  const review=run('wizardBody(publicService,publicVariant)');
+  assert.match(review,/>Pay<\/button>/);assert.doesNotMatch(review,/Save & create another|Save & pay later|Create & pay/);
+  const correction=run("publicReceiptHTML({id:'c1',ref:'SO',customer:{name:'Asha',mobile:'9876543210'},service:{name:'PAN'},status:'Correction Required',payment_state:'paid',amounts:{total:100}})");
+  assert.match(correction,/Upload requested documents/);
+  const awaiting=run("publicReceiptHTML({id:'c1',ref:'SO',customer:{name:'Asha',mobile:'9876543210'},service:{name:'PAN'},payment_state:'AWAITING_VERIFICATION',amounts:{total:100}})");
+  assert.match(awaiting,/verifying your payment/);assert.doesNotMatch(awaiting,/onclick="pay\(/);
+  run("const publicItem={publicCustomerContact:{number:'919123456789'},customer:{name:'Asha & Patil'},service:{name:'PAN'},ref:'SO-2026-000001'}");
+  const url=new URL(run('whatsAppChatUrl(publicItem)'));
+  assert.equal(url.origin,'https://wa.me');assert.equal(url.pathname,'/919123456789');
+  assert.match(url.searchParams.get('text'),/Asha & Patil/);
+  assert.match(url.searchParams.get('text'),/SO-2026-000001/);
+  assert.doesNotMatch(url.href,/api\/documents|supabase/);
+  run("publicItem.publicCustomerContact.number='https://example.com'");
+  assert.throws(()=>run('whatsAppChatUrl(publicItem)'),/valid WhatsApp/);
+});
+
 test('government tracking controls are restricted to assigned staff and render official text safely',()=>{
   const {run}=client();
   run(`me={id:'office',role:'backoffice'};const tracked={id:'p1',status:'Under Government Review',service:{slug:'passport'},backoffice:{id:'office'},governmentTracking:{enabled:true,status:'<script>unsafe</script>',lastError:{code:'unavailable',message:'<img src=x>'},history:[{status:'Pending',at:'2026-11-30T00:00:00Z'}]}};`);
@@ -156,6 +179,8 @@ test('staff language control translates labels while preserving stored option va
     assert.match(run('shell("")'),/aria-label="Display language"/);
   }
   assert.equal(run("intakeTranslate('Application details',intakeTranslationMap())"),'अर्जाचा तपशील');
+  assert.equal(run("intakeTranslate('Active Requests',intakeTranslationMap())"),'चालू अर्ज');
+  assert.equal(run("intakeTranslate('Independent Customers',intakeTranslationMap())"),'स्वतंत्र ग्राहक');
   assert.equal(run("intakeTranslate('Send message',intakeTranslationMap())"),'संदेश पाठवा');
   run("intakeLanguage='en'");
   assert.equal(run("intakeTranslate('अर्जाचा तपशील',intakeTranslationMap())"),'Application details');
@@ -999,6 +1024,7 @@ test('sales deletion is the final table column, blocks paid rows and stops uploa
   const {run}=client();
   run(`me={id:'sales',role:'sales'};cases=[{id:'unpaid',ref:'SO1',customer:{name:'Test Client',mobile:'9876543210'},service:{name:'Income'},variant:{name:'Application'},sales:{id:'sales'},payment_state:'unpaid',status:'Awaiting Payment',amounts:{total:100},deletionAllowed:true}];`);
   const markup=run('caseTable(cases)');
+  assert.match(markup,/9876543210/);
   assert.match(markup,/<th>Updated<\/th><th>Delete Request<\/th>/);
   assert.match(markup,/onclick="deleteSalesCase\('unpaid',this\)"\s+aria-label/);
   run('cases[0].deletionAllowed=false');
@@ -1129,7 +1155,7 @@ test('main branch discount controls show the reduced payable total and stay hidd
   run("me={id:'branch',role:'sales',discountsAllowed:true}");
   assert.match(run("caseAdditionalPaymentForm({id:'case',status:'Closed',sales:{id:'branch'},amounts:{total:60000}})"),/name="additionalPayment"/);
   run(`me={id:'admin',role:'admin'};cases=[{id:'c',ref:'SO',customer:{name:'Test',mobile:'9876543210'},service:{name:'PAN'},variant:{name:'Application'},sales:{id:'admin',username:'admin01'},payment_state:'unpaid',status:'Draft',amounts:{total:100},deletionAllowed:true}];`);
-  assert.match(run('caseTable(cases)'),/<th>Working Person<\/th><th>Salesperson username<\/th>/);
+  assert.match(run('caseTable(cases)'),/<th>Working Person<\/th><th>Submitted by<\/th>/);
   assert.match(run('caseTable(cases)'),/data-language-preserve>admin01/);
   assert.match(run('caseTable(cases)'),/onclick="deleteSalesCase\('c',this\)"\s+aria-label/);
 });
