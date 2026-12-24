@@ -132,6 +132,9 @@ Object.assign(intakeWords, {
   "Update price": "दर बदला",
   "Duration": "कालावधी",
   "Purpose": "उद्देश",
+  "Upload Compiled PDF": "सर्व कागदपत्रांची एक PDF अपलोड करा",
+  "Choose PDF": "PDF निवडा",
+  "One document per page. Review the sorted pages before adding them. Take live photos separately.": "प्रत्येक पानावर एकच कागदपत्र ठेवा. पाने जोडण्यापूर्वी तपासा. लाइव्ह फोटो वेगळा घ्या.",
   "Independent Customers": "स्वतंत्र ग्राहक",
   "Salesperson or customer group": "विक्री कर्मचारी किंवा ग्राहक गट",
   "Choose a salesperson or customer group...": "कर्मचारी किंवा ग्राहक गट निवडा...",
@@ -1327,7 +1330,7 @@ function wizardBody(service, variant) {
   if (draft.step === 3) {
     const docs = applicableDocuments(variant?.documents || [], draft.details);
     const missing = docs.filter(item => item.required && !draft.docs[item.label]);
-    return `<p class="muted">${docs.filter(item => item.required).length - missing.length} of ${docs.filter(item => item.required).length} required documents selected. Upload every required document to continue.</p><div class="upload-list">${wizardDocumentUploads(service, docs)}</div><div class="form-actions"><button class="quiet" onclick="wizardBack(2)">Back</button><button class="primary" onclick="saveStep3()" ${missing.length ? 'disabled' : ''}>Continue</button></div>`;
+    return `<p class="muted">${docs.filter(item => item.required).length - missing.length} of ${docs.filter(item => item.required).length} required documents selected. Upload every required document to continue.</p><section class="compiled-intake"><div><h3>Upload Compiled PDF</h3><p>One document per page. Review the sorted pages before adding them. Take live photos separately.</p><small>PDF · 30 MB · 40 ${intakeLanguage==='mr'?'पाने':'pages'}</small></div><input type="file" accept=".pdf,application/pdf" id="compiledPDF" hidden onchange="addCompiledPDF(this)"><button class="primary" type="button" onclick="document.getElementById('compiledPDF').click()">Choose PDF</button></section><div class="upload-list">${wizardDocumentUploads(service, docs)}</div><div class="form-actions"><button class="quiet" onclick="wizardBack(2)">Back</button><button class="primary" onclick="saveStep3()" ${missing.length ? 'disabled' : ''}>Continue</button></div>`;
   }
   const needsQuote=['passport','pf-assistance','ration-card'].includes(service?.slug);
   const baseAmount = variant?.amounts || { serviceCharge:0, officialFee:0, tax:0, total:0 };
@@ -1695,6 +1698,34 @@ function straightenDocumentImage(image,normalizedPoints) {
   }
   context.putImageData(output,0,0);return canvas;
 }
+async function addCompiledPDF(input) {
+  const file=input.files?.[0];
+  input.value='';
+  if(!file || drawerBusy || documentSelectionBusy) return;
+  const current=draft;
+  const variant=services.find(s=>s.id===draft.serviceId)?.variants.find(v=>v.id===draft.variantId);
+  if(!variant)return;
+  const docs=applicableDocuments(variant.documents || [],draft.details);
+  setDrawerBusy(intakeLanguage==='mr'?'PDF वाचत आहे…':'Reading PDF…');
+  try {
+    const {sortPDF}=await import('/compiled-pdf.js');
+    const results=await sortPDF(file,docs,intakeLanguage==='mr');
+    if(!results || current!==draft)return;
+    const next={...draft.docs};
+    for(const {label,file} of results){
+      validateFile(file);
+      const existing=next[label];
+      const page={fileName:file.name,mimeType:file.type,size:file.size,...(cloudUploads?{file}:{content:await fileAsBase64(file)})};
+      next[label]={pages:[...(existing?.pages || (existing?[existing]:[])),page]};
+    }
+    if(current===draft) draft.docs=next;
+  } catch(error){toast(error.message);}
+  finally {
+    setDrawerBusy();
+    if(current===draft && draft.step===3)rerenderWizard({keepScroll:true});
+  }
+}
+window.addCompiledPDF=addCompiledPDF;
 async function pickDoc(encodedType, file) {
   if (!file || drawerBusy) return;
   try { validateFile(file); } catch (error) { return toast(error.message); }

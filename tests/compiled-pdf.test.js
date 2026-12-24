@@ -1,0 +1,24 @@
+﻿import test from 'node:test';
+import assert from 'node:assert/strict';
+import {suggest,eligible} from '../public/document-patterns.js';
+import {createUploadBatch} from '../intake-uploads.js';
+const docs=(...labels)=>labels.map(label=>({label,required:true}));
+test('a document needs one applicable target, without guessing whose ID it is',()=>{
+  const cards=docs('Applicant Aadhaar Card','Father Aadhaar Card','PAN Card','Old Passport');
+  assert.equal(suggest('UIDAI',cards),'');
+  assert.equal(suggest('Aadhaar card',cards.slice(1)),'Father Aadhaar Card');
+  assert.equal(suggest('Aadhaar card and PAN card',cards),'');
+  assert.equal(suggest('Permanent Account Number',cards),'PAN Card');
+  assert.equal(suggest('P<IND',cards),'Old Passport');
+  assert.equal(suggest('Passport',docs('PAN Card')),'');
+  assert(!eligible({label:'Photo',displayLabel:'Live Photo'}));
+});
+test('Marathi and English evidence is grouped for the existing case upload manifest',()=>{
+  const required=docs('Ration Card','Salary/Pay Slip / ITR / Form 16','Talathi Report');
+  const manifest=['शिधापत्रिका','Form 16','पगार पत्रक','तलाठी अहवाल'].map((text,i)=>({
+    key:String(i),docType:suggest(text,required),fileName:i+'.jpg',mimeType:'image/jpeg',size:100
+  }));
+  const batch=createUploadBatch(manifest,required,{},()=>true);
+  assert.deepEqual(batch.files.map(f=>f.docType),[required[0].label,required[1].label,required[1].label,required[2].label]);
+  assert.throws(()=>createUploadBatch(manifest.slice(0,3),required,{},()=>true));
+});

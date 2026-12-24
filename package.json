@@ -27,11 +27,14 @@
   "dependencies": {
     "@indic-transliteration/sanscript": "^1.3.3",
     "@supabase/supabase-js": "^2.117.3",
+    "@tesseract.js-data/eng": "^1.0.0",
+    "@tesseract.js-data/mar": "^1.0.0",
     "@vercel/functions": "^3.9.11",
     "cheerio": "1.2.0",
     "pdfjs-dist": "6.4.299",
     "pg": "^8.23.1",
-    "qrcode": "^1.5.4"
+    "qrcode": "^1.5.4",
+    "tesseract.js": "^6.0.1"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.5.8",
