@@ -4,10 +4,13 @@
   "regions": ["syd1"],
   "buildCommand": "npm run build",
   "outputDirectory": "public",
-  "crons": [{"path": "/api/cron/government-status", "schedule": "30 3 * * *"}],
+  "crons": [{ "path": "/api/cron/government-status", "schedule": "30 3 * * *" }],
   "functions": { "api/index.js": { "maxDuration": 60, "includeFiles": "supabase/**" } },
   "rewrites": [{ "source": "/customer", "destination": "/index.html" }, { "source": "/api/:path*", "destination": "/api/index" }],
-  "headers": [{ "source": "/(.*)", "headers": [
+  "headers": [{ "source": "/downloads/Success-Online-Kotak-SMS-v0.7.apk", "headers": [
+    { "key": "Content-Type", "value": "application/vnd.android.package-archive" },
+    { "key": "Content-Disposition", "value": "attachment; filename=\"Success-Online-Kotak-SMS-v0.7.apk\"" }
+  ] }, { "source": "/(.*)", "headers": [
     { "key": "X-Content-Type-Options", "value": "nosniff" },
     { "key": "X-Frame-Options", "value": "DENY" },
     { "key": "Referrer-Policy", "value": "same-origin" }

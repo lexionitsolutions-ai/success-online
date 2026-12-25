@@ -62,9 +62,9 @@ export function parseWorldlineSms(sender,text,terminal) {
   if(!isWorldlineSender(sender) || typeof text!=='string' || text.length>512) return null;
   const normalized=text.replace(/&(?:#x20|#32|nbsp);/gi,' ').replace(/\s+/g,' ').trim();
   const m=/^Rs\.?\s*(\d{1,7})(?:\.(\d{1,2}))? received on (\d{2})-(\d{2})-(\d{4}) (\d{2}):(\d{2}):(\d{2}) for BQR-UPI\/([a-zA-Z0-9]+)\/([a-zA-Z0-9._-]+@[a-zA-Z0-9._-]+)\. RRN#(\d{12}) - Worldline India$/.exec(normalized);
-  // Observed app/QR references vary: fixed token, ICI + 32 hex, or T + 22 digits.
+  // Observed app/QR references vary: fixed token, ICI/AXI + 32 hex, or T + 22 digits.
   // These are metadata; trust comes from the enrolled receiving phone, not the token or VPA.
-  if(!m || (m[9]!==terminal && !/^(?:ICI[a-f0-9]{32}|T[0-9]{22})$/.test(m[9]))) return null;
+  if(!m || (m[9]!==terminal && !/^(?:(?:ICI|AXI)[a-f0-9]{32}|T[0-9]{22})$/.test(m[9]))) return null;
   const amount=Number(m[1])*100+Number((m[2] || '').padEnd(2,'0'));
   if(!Number.isSafeInteger(amount) || amount<1 || amount>100000000) return null;
   const iso=`${m[5]}-${m[4]}-${m[3]}T${m[6]}:${m[7]}:${m[8]}+05:30`;
