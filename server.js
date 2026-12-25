@@ -1095,7 +1095,7 @@ async function routeApi(req, res, url) {
             const match=checklist.find(d=>d.label===suggestions?.[file.key] && matchesIntake(d.when,details) && !/live photo|लाइव्ह फोटो/i.test([d.label,d.displayLabel,d.note].join(' ')));
             const label=match?.label || 'Other Documents';
             counts.set(label,(counts.get(label)||0)+1);
-            const name=match?safeFileName(label).slice(0,145)+' '+counts.get(label):'Other '+(++other);
+            const name=match?safeFileName(label).slice(0,145)+' '+counts.get(label):'Other Documents '+(++other);
             await run('UPDATE documents SET doc_type=$label,file_name=$name WHERE id=$id AND case_id=$case',{$label:label,$name:name+({'image/jpeg':'.jpg','image/png':'.png','application/pdf':'.pdf'})[file.mimeType],$id:file.documentId,$case:c.id});
           }
         }

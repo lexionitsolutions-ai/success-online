@@ -144,7 +144,7 @@ Object.assign(intakeWords, {
   "Beginner": "बिगिनर",
   "Pro supports automatic sorting. Beginner shows individual uploads only.": "प्रोमध्ये कागदपत्रे आपोआप वेगळी होतात. बिगिनरमध्ये प्रत्येक कागदपत्र वेगळे जोडा.",
   "Select PDFs and gallery photos together. Use one document per page or photo.": "PDF आणि गॅलरीतील फोटो एकत्र निवडा. एका पानावर किंवा फोटोत एकच कागदपत्र ठेवा.",
-  "30 MB total · 40 pages or photos · Take live photos separately.": "एकूण ३० MB · ४० पाने किंवा फोटो · लाइव्ह फोटो वेगळा घ्या.",
+  "30 MB total · 40 pages or photos · Add live photos separately when available.": "एकूण ३० MB · ४० पाने किंवा फोटो · लाइव्ह फोटो वेगळा घ्या.",
   "One document per page. Review the sorted pages before adding them. Take live photos separately.": "प्रत्येक पानावर एकच कागदपत्र ठेवा. पाने जोडण्यापूर्वी तपासा. लाइव्ह फोटो वेगळा घ्या.",
   "Independent Customers": "स्वतंत्र ग्राहक",
   "Salesperson or customer group": "विक्री कर्मचारी किंवा ग्राहक गट",
@@ -1326,6 +1326,7 @@ function drawWizard() {
   const variant = service?.variants.find(item => item.id === draft.variantId);
   document.body.insertAdjacentHTML('beforeend', `<div class="drawer" id="drawer" data-intake><div class="panel"><div class="drawer-head"><div><p class="eyebrow">Request Intake</p><h2>New Customer Request</h2></div><div class="intake-header-actions"><div class="intake-language-toggle" role="group" aria-label="Form language"><button type="button" lang="en" data-intake-language="en" aria-pressed="${intakeLanguage === 'en'}" onclick="setIntakeLanguage('en')">English</button><button type="button" lang="mr" data-intake-language="mr" aria-pressed="${intakeLanguage === 'mr'}" onclick="setIntakeLanguage('mr')">मराठी</button></div><button class="quiet" onclick="closeDrawer()">Close</button></div></div><div class="steps">${['Customer','Service & Documents','Review & Payment'].map((label,index) => `<div class="step ${draft.step === index + 1 ? 'on' : ''}"><span>${index + 1}</span>${label}</div>`).join('')}</div><div id="wizard">${wizardBody(service, variant)}</div></div></div>`);
   bindWizard();
+  refreshCompiledStatus(draft);
   const wizard = document.querySelector('#wizard');
   const content = document.createElement('div');
   content.className = 'wizard-content';
@@ -1374,7 +1375,7 @@ function wizardBody(service, variant) {
   const additionalPayment=me?.discountsAllowed && !needsQuote ? Math.round(Number(draft.additionalPayment || 0)*100) : 0;
   const amount={...mainAmount,serviceCharge:mainAmount.serviceCharge-discount+additionalPayment,total:mainAmount.total-discount+additionalPayment};
   const pages = Object.values(draft.docs).reduce((count,doc) => count + (doc.pages?.length || 1), 0);
-  return `<section class="intake-review"><header class="intake-review-heading"><span class="intake-review-icon">${icon('completed')}</span><div><p class="eyebrow">Ready to submit</p><h3>Review your application</h3><p>Check the details below before saving your request.</p></div></header>${serviceTimeline(service)}<div class="intake-review-card"><div class="intake-review-service"><span>Selected services</span><h3>${h(service.name)}</h3><span class="intake-document-count">${pages} ${pages === 1 ? 'file' : 'files'} ready</span></div><dl class="intake-review-details"><div><dt>Full name</dt><dd>${h(draft.customer.name)}</dd></div><div><dt>Mobile number</dt><dd>${h(draft.customer.mobile)}</dd></div>${Object.entries(draft.details).filter(([,value]) => value).map(([label,value]) => `<div><dt>${h(label)}</dt><dd>${h(variant?.fields?.find(field => field.label === label)?.sensitive ? '\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022' : value)}</dd></div>`).join('')}</dl><div class="intake-review-price"><div><span>Service charge</span><strong id="reviewServiceCharge">${amount.total ? money(amount.serviceCharge) : 'To be confirmed'}</strong></div>${me?.discountsAllowed && !needsQuote ? `<label>Discount (Rs.)<input id="reviewDiscount" data-service-charge="${mainAmount.serviceCharge}" data-total="${mainAmount.total}" type="number" min="0" max="${(Math.min(mainAmount.serviceCharge,mainAmount.total-1)/100).toFixed(2)}" step="0.01" value="${h(draft.discount || '')}" oninput="updateReviewDiscount(this)"></label><label>Additional payment (Rs.)<input id="reviewAdditionalPayment" data-service-charge="${mainAmount.serviceCharge}" data-total="${mainAmount.total}" type="number" min="0" max="1000000" step="0.01" value="${h(draft.additionalPayment || '')}" oninput="updateReviewDiscount(this)" placeholder="Enter extra amount to collect (optional)"></label><div id="reviewDiscountBreakdown" ${discount || additionalPayment?'':'hidden'}>${discount || additionalPayment?`<div><span>Main amount</span><strong>${money(mainAmount.total)}</strong></div><div><span>Discount</span><strong>-${money(discount)}</strong></div><div><span>Additional payment</span><strong>+${money(additionalPayment)}</strong></div>`:''}</div>` : ''}<div class="intake-review-total"><span>Total payable</span><strong id="reviewTotalPayable">${amount.total ? money(amount.total) : 'To be confirmed'}</strong></div></div></div>${needsQuote ? '<p>Back office will review your documents and send a payment request with the final case price.</p>' : cashReviewOptions(amount)}<label class="check intake-review-consent"><input type="checkbox" id="consent"><span>Customer consent accepted for this private assistance service</span></label></section><div class="form-actions intake-review-actions"><button class="quiet" onclick="wizardBack(2)">Back</button>${me?.publicCustomer ? `<button class="primary" onclick="submitCase()">${needsQuote?'Submit':'Pay'}</button>` : needsQuote ? `<button class="primary" onclick="submitCase('review')">Submit to back office</button>` : `<button onclick="submitCase('another')">Save & create another</button><button onclick="submitCase('later')">Save & pay later</button><button class="primary" onclick="submitCase()">Create & pay</button>`}</div>`;
+  return `<section class="intake-review"><header class="intake-review-heading"><span class="intake-review-icon">${icon('completed')}</span><div><p class="eyebrow">Ready to submit</p><h3>Review your application</h3><p>Check the details below before saving your request.</p></div></header>${serviceTimeline(service)}<div class="intake-review-card"><div class="intake-review-service"><span>Selected services</span><h3>${h(service.name)}</h3><span class="intake-document-count">${pages} ${pages === 1 ? 'file' : 'files'} ready</span></div><dl class="intake-review-details"><div><dt>Full name</dt><dd>${h(draft.customer.name)}</dd></div><div><dt>Mobile number</dt><dd>${h(draft.customer.mobile)}</dd></div>${Object.entries(draft.details).filter(([,value]) => value).map(([label,value]) => `<div><dt>${h(label)}</dt><dd>${h(variant?.fields?.find(field => field.label === label)?.sensitive ? '\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022' : value)}</dd></div>`).join('')}</dl>${compiledPanel()}<div class="intake-review-price"><div><span>Service charge</span><strong id="reviewServiceCharge">${amount.total ? money(amount.serviceCharge) : 'To be confirmed'}</strong></div>${me?.discountsAllowed && !needsQuote ? `<label>Discount (Rs.)<input id="reviewDiscount" data-service-charge="${mainAmount.serviceCharge}" data-total="${mainAmount.total}" type="number" min="0" max="${(Math.min(mainAmount.serviceCharge,mainAmount.total-1)/100).toFixed(2)}" step="0.01" value="${h(draft.discount || '')}" oninput="updateReviewDiscount(this)"></label><label>Additional payment (Rs.)<input id="reviewAdditionalPayment" data-service-charge="${mainAmount.serviceCharge}" data-total="${mainAmount.total}" type="number" min="0" max="1000000" step="0.01" value="${h(draft.additionalPayment || '')}" oninput="updateReviewDiscount(this)" placeholder="Enter extra amount to collect (optional)"></label><div id="reviewDiscountBreakdown" ${discount || additionalPayment?'':'hidden'}>${discount || additionalPayment?`<div><span>Main amount</span><strong>${money(mainAmount.total)}</strong></div><div><span>Discount</span><strong>-${money(discount)}</strong></div><div><span>Additional payment</span><strong>+${money(additionalPayment)}</strong></div>`:''}</div>` : ''}<div class="intake-review-total"><span>Total payable</span><strong id="reviewTotalPayable">${amount.total ? money(amount.total) : 'To be confirmed'}</strong></div></div></div>${needsQuote ? '<p>Back office will review your documents and send a payment request with the final case price.</p>' : cashReviewOptions(amount)}<label class="check intake-review-consent"><input type="checkbox" id="consent"><span>Customer consent accepted for this private assistance service</span></label></section><div class="form-actions intake-review-actions"><button class="quiet" onclick="wizardBack(2)">Back</button>${me?.publicCustomer ? `<button class="primary" onclick="submitCase()">${needsQuote?'Submit':'Pay'}</button>` : needsQuote ? `<button class="primary" onclick="submitCase('review')">Submit to back office</button>` : `<button onclick="submitCase('another')">Save & create another</button><button onclick="submitCase('later')">Save & pay later</button><button class="primary" onclick="submitCase()">Create & pay</button>`}</div>`;
 }
 
 function documentTemplateLink(item) {
@@ -1393,7 +1394,7 @@ function intakeDocuments(service,variant) {
   const selected=required.filter(d=>draft.docs[d.label]).length;
   const list=`<div class="upload-list">${wizardDocumentUploads(service,docs)}</div>`;
   const compiled=draft.docs['Other Documents']?.pages || [];
-  const header=compiled.length ? `<h3>Documents</h3><p>${compiled.length} pages ready. Sorting runs in the background after submission. Back office can organize unmatched pages under Other Documents.</p>${compiled.map((_,i)=>`<button type="button" class="quiet" onclick="removeDraftPage('Other%20Documents',${i})">Remove page ${i+1}</button>`).join('')}` : `<h3>Documents</h3><p class="muted">${selected} of ${required.length} required documents selected. Upload every required document to continue.</p>`;
+  const header=compiled.length || draft.preparing ? `<h3>Documents</h3>${compiledPanel()}` : `<h3>Documents</h3><p class="muted">${selected} of ${required.length} required documents selected. Upload every required document to continue.</p>`;
   if(draft.intakeVersion==='beginner')return header+list;
   return header+`<section class="compiled-intake"><div><h3>Upload Compiled PDF</h3><p>Select PDFs and gallery photos together. Use one document per page or photo.</p><small>30 MB total · 40 pages or photos · Take live photos separately.</small></div>
     <input type="file" accept=".pdf,application/pdf,image/jpeg,image/png,image/webp" multiple id="compiledPDF" hidden onchange="addCompiledPDF(this)">
@@ -1414,7 +1415,7 @@ function refreshIntakeDocuments(service,variant) {
   document.querySelector('#wizard .form-actions .primary').disabled=draftMissing().length>0;
 }
 function wizardDocumentUploads(service, docs) {
-  const cards = items => items.map(item => `<div class="doc"><span><strong>${h(item.displayLabel || item.label)}</strong><small>${h(item.note || (item.required ? 'Required document' : 'Optional supporting document'))}</small>${documentTemplateLink(item)}${highlightedDocumentNotes(item)}<em>${h(draft.docs[item.label]?.pages ? `${draft.docs[item.label].pages.length} pages selected` : draft.docs[item.label]?.fileName || 'Not selected')}</em></span>${uploadControls(encodeURIComponent(item.label))}${draft.docs[item.label] && !draft.docs[item.label].pages ? `<ul class="selected-pages"><li><span>${h(draft.docs[item.label].fileName)}</span><button type="button" class="quiet" onclick="previewDraftDocument('${encodeURIComponent(item.label)}')">Preview</button><button type="button" class="quiet" onclick="removeDraftDocument('${encodeURIComponent(item.label)}')" aria-label="Remove ${h(item.label)}">Remove</button></li></ul>` : ''}${draft.docs[item.label]?.pages ? `<ul class="selected-pages">${draft.docs[item.label].pages.map((page,index) => `<li><span>Page ${index+1}: ${h(page.fileName)}</span><button type="button" class="quiet" onclick="previewDraftDocument('${encodeURIComponent(item.label)}',${index})">Preview</button><button type="button" class="quiet" onclick="removeDraftPage('${encodeURIComponent(item.label)}',${index})" aria-label="Remove page ${index+1}">Remove</button></li>`).join('')}</ul>` : ''}</div>`).join('');
+  const cards = items => items.map(item => `<div class="doc"><span><strong>${h(item.displayLabel || item.label)}</strong><small>${h(item.note || (item.required ? 'Required document' : 'Optional supporting document'))}</small>${documentTemplateLink(item)}${highlightedDocumentNotes(item)}<em data-upload-label="${h(item.label)}">${h(draft.docs[item.label]?.pages ? `${draft.docs[item.label].pages.length} pages selected` : draft.docs[item.label]?.fileName || 'Not selected')}</em></span>${uploadControls(encodeURIComponent(item.label))}${draft.docs[item.label] && !draft.docs[item.label].pages ? `<ul class="selected-pages"><li><span>${h(draft.docs[item.label].fileName)}</span><button type="button" class="quiet" onclick="previewDraftDocument('${encodeURIComponent(item.label)}')">Preview</button><button type="button" class="quiet" onclick="removeDraftDocument('${encodeURIComponent(item.label)}')" aria-label="Remove ${h(item.label)}">Remove</button></li></ul>` : ''}${draft.docs[item.label]?.pages ? `<ul class="selected-pages">${draft.docs[item.label].pages.map((page,index) => `<li><span>Page ${index+1}: ${h(page.fileName)}</span><button type="button" class="quiet" onclick="previewDraftDocument('${encodeURIComponent(item.label)}',${index})">Preview</button><button type="button" class="quiet" onclick="removeDraftPage('${encodeURIComponent(item.label)}',${index})" aria-label="Remove page ${index+1}">Remove</button></li>`).join('')}</ul>` : ''}</div>`).join('');
   if (docs.some(item => item.section || Number.isInteger(item.checklistOrder))) return groupedDocumentCards(docs, item => cards([item]));
   if (service?.slug !== 'caste-certificate') return cards(docs);
   const groups = [
@@ -1504,7 +1505,7 @@ function bindWizard() {
     refreshIntakeDocuments(service,variant);
     if (draft.validationStep === 2) validateWizardFields(document.querySelectorAll('#serviceFields [data-field]'), false);
   };
-  serviceSelect.onchange = () => { collectFields(); draft.details = {}; draft.docs={}; draft.variantId = ''; delete draft.validationStep; update(); };
+  serviceSelect.onchange = () => { collectFields(); draft.details = {}; delete draft.preparing; draft.docs={}; draft.variantId = ''; delete draft.validationStep; update(); };
   update();
 }
 
@@ -1636,8 +1637,9 @@ function saveStep2() {
   rerenderWizard();
 }
 function draftMissing() {
+  if(draft.preparing || draft.docs['Other Documents']?.pages?.length)return [];
   const variant = services.find(s => s.id === draft.serviceId)?.variants.find(v => v.id === draft.variantId);
-  return applicableDocuments(variant?.documents || [], draft.details).filter(d => d.required && !draft.docs[d.label] && (!draft.docs['Other Documents'] || /live photo|लाइव्ह फोटो/i.test([d.label,d.displayLabel,d.note].join(' '))));
+  return applicableDocuments(variant?.documents || [], draft.details).filter(d => d.required && !draft.docs[d.label]);
 }
 function wizardBack(step) {
   if (draft.step === 2) {
@@ -1764,31 +1766,121 @@ function straightenDocumentImage(image,normalizedPoints) {
   }
   context.putImageData(output,0,0);return canvas;
 }
+// Keep promises outside the draft so IndexedDB only receives cloneable file data.
+const pageTasks=new WeakMap();
+function compiledSummary(intake){
+  const pages=intake.docs?.['Other Documents']?.pages || [];
+  const counts=new Map();
+  const rows=pages.map(page=>{
+    const pending=page.scan && !page.suggestion;
+    const label=page.suggestion || 'Other Documents';
+    if(!pending)counts.set(label,(counts.get(label)||0)+1);
+    return {name:pending?'Scanning…':label+' '+counts.get(label),pending};
+  });
+  const done=rows.filter(row=>!row.pending).length;
+  const other=counts.get('Other Documents') || 0;
+  const busy=!!intake.preparing || done<pages.length;
+  const message=intake.preparing?'Preparing page '+intake.preparing.page+'…':busy?
+    'Scanning and sorting · '+done+' of '+pages.length:
+    pages.length+' sorted · '+(pages.length-other)+' identified · '+other+' for back office';
+  return {rows,busy,message,counts};
+}
+function compiledPanel(){
+  const {rows,busy,message}=compiledSummary(draft);
+  if(!rows.length && !busy)return '';
+  return `<section class="scan-panel" data-language-preserve>
+    <div class="scan-status" role="status"><span class="scan-wheel" aria-hidden="true" ${busy?'':'hidden'}></span><strong>${h(message)}</strong></div>
+    <p>${busy?'You can continue while we sort your documents.':'Back office can review and organize unmatched pages.'}</p>
+    <ol>${rows.map((row,i)=>`<li>
+      <span class="scan-index">${i+1}</span><span class="scan-name">${h(row.name)}</span>
+      <button type="button" class="scan-preview" aria-label="Preview page ${i+1}" onclick="previewDraftDocument('Other%20Documents',${i})">Preview</button>
+      ${draft.step===2?`<button type="button" class="scan-remove" aria-label="Remove page ${i+1}" title="Remove page ${i+1}" onclick="removeDraftPage('Other%20Documents',${i})"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/></svg></button>`:''}
+    </li>`).join('')}</ol>
+  </section>`;
+}
+function refreshCompiledStatus(intake){
+  if(intake!==draft)return;
+  const panel=document.querySelector('#wizard .scan-panel');
+  if(!panel)return;
+  const {busy,message,rows,counts}=compiledSummary(intake);
+  panel.querySelector('.scan-wheel').hidden=!busy;
+  panel.querySelector('strong').textContent=message;
+  panel.querySelector('p').textContent=busy?'You can continue while we sort your documents.':'Back office can review and organize unmatched pages.';
+  panel.querySelectorAll('.scan-name').forEach((el,i)=>{if(rows[i])el.textContent=rows[i].name;});
+  document.querySelectorAll('#wizard [data-upload-label]').forEach(el=>{
+    const label=el.dataset.uploadLabel;
+    if(counts.has(label))el.textContent=counts.get(label)+' matched in compiled upload'+(intake.docs[label]?' + separate files':'');
+  });
+}
+function sortDraftScans(intake,docs,pages,backgroundReader){
+  const scans=pages.filter(page=>page.scan && !page.suggestion);
+  if(!scans.length)return;
+  const task=(async()=>{
+    const reader=backgroundReader(docs);
+    try {
+      for(const page of scans){
+        if(!intake.docs['Other Documents']?.pages.includes(page))continue;
+        page.suggestion=await reader.identify(page.file);
+        page.scan=false;
+        refreshCompiledStatus(intake);
+      }
+    } finally {reader.close();}
+  })().catch(()=>{
+    for(const page of scans)page.scan=false;
+    refreshCompiledStatus(intake);
+  });
+  for(const page of scans)pageTasks.set(page,task);
+}
 async function addCompiledPDF(input) {
   const files=Array.from(input.files||[]);
   input.value='';
-  if(draft.intakeVersion==='beginner'||!files.length || drawerBusy || documentSelectionBusy) return;
+  if(draft.intakeVersion==='beginner'||!files.length || drawerBusy || documentSelectionBusy || draft.preparing)return;
   const current=draft;
   const variant=services.find(s=>s.id===draft.serviceId)?.variants.find(v=>v.id===draft.variantId);
   if(!variant)return;
   const docs=applicableDocuments(variant.documents || [],draft.details);
-  setDrawerBusy(intakeLanguage==='mr'?'फाइल वाचत आहे…':'Reading files…');
+  const progress={page:1};
+  current.preparing=progress;
+  const holder=document.querySelector('#requestDocuments');
+  if(holder){
+    holder.innerHTML=intakeDocuments(services.find(s=>s.id===draft.serviceId),variant);
+    document.querySelector('#wizard .form-actions .primary').disabled=false;
+  }
   try {
-    const {sortPDF}=await import('/compiled-pdf.js');
-    const results=await sortPDF(files,docs,intakeLanguage==='mr');
-    if(!results || current!==draft)return;
-    const next={...draft.docs};
-    for(const {label,file,suggestion,scan} of results){
+    const {sortPDF,backgroundReader}=await import('/compiled-pdf.js');
+    const results=await sortPDF(files,docs,intakeLanguage==='mr',page=>{
+      progress.page=page;
+      refreshCompiledStatus(current);
+    });
+    if(current!==draft || current.preparing!==progress)return;
+    const additions=[];
+    for(const {file,suggestion,scan} of results){
       validateFile(file);
-      const existing=next[label];
-      const page={fileName:'Other '+((existing?.pages.length||0)+1)+'.jpg',mimeType:file.type,size:file.size,suggestion,scan,file,...(cloudUploads?{}:{content:await fileAsBase64(file)})};
-      next[label]={pages:[...(existing?.pages || (existing?[existing]:[])),page]};
+      additions.push({fileName:'page.jpg',mimeType:file.type,size:file.size,suggestion,scan,file,...(cloudUploads?{}:{content:await fileAsBase64(file)})});
     }
-    if(current===draft){draft.docs=next;const separate=document.querySelector('.separate-uploads');if(separate)separate.open=true;}
+    if(current!==draft || current.preparing!==progress)return;
+    const pages=current.docs['Other Documents']?.pages || [];
+    for(const page of additions){
+      page.fileName='Other Documents '+(pages.length+1)+'.jpg';
+      pages.push(page);
+    }
+    current.docs['Other Documents']={pages};
+    sortDraftScans(current,docs,additions,backgroundReader);
   } catch(error){toast(error.message);}
   finally {
-    setDrawerBusy();
-    if(current===draft && draft.step===2)rerenderWizard({keepScroll:true});
+    if(current===draft && current.preparing===progress){
+      delete current.preparing;
+      if(document.querySelector('#wizard')){
+        if(current.step===3){
+          const panel=document.querySelector('#wizard .scan-panel');
+          if(panel)panel.outerHTML=compiledPanel();
+          const count=Object.values(current.docs).reduce((n,d)=>n+(d.pages?.length||1),0);
+          const badge=document.querySelector('#wizard .intake-document-count');
+          if(badge)badge.textContent=count+' files ready';
+          if(draftMissing().length)wizardBack(2);
+        } else if(current.step===2)rerenderWizard({keepScroll:true});
+      }
+    }
   }
 }
 window.addCompiledPDF=addCompiledPDF;
@@ -1879,7 +1971,7 @@ function renderBackgroundUploads() {
   document.querySelector('#backgroundUploads')?.remove();
   const jobs = [...uploadJobs.values()].filter(job=>job.ownerId===me?.id);
   if (!jobs.length) return;
-  document.body.insertAdjacentHTML('beforeend',`<details id="backgroundUploads" class="background-uploads" ${jobs.some(job=>job.state==='error')?'open':''}><summary>Document uploads · ${jobs.length} case${jobs.length===1?'':'s'}</summary><p>You can keep working. Uploads resume in this browser after a refresh.</p>${jobs.map(job=>`<div class="background-upload-job"><strong>${h(job.ref)}</strong><span role="status">${job.files.filter(file=>file.documentId).length} / ${job.files.length} files uploaded${job.sorting?' · Sorting documents':''}${job.state==='error'?' — needs retry':''}</span>${job.error?`<p>${h(job.error)}</p>`:''}${job.state==='error'?`<button type="button" class="quiet" onclick="retryUploadJob('${job.id}')">Retry uploads</button>`:''}</div>`).join('')}</details>`);
+  document.body.insertAdjacentHTML('beforeend',`<details id="backgroundUploads" class="background-uploads" ${jobs.some(job=>job.state==='error')?'open':''}><summary>${jobs.some(job=>job.sorting)?'<span class="scan-wheel" aria-hidden="true"></span> Sorting documents':'Document uploads'} · ${jobs.length} case${jobs.length===1?'':'s'}</summary><p>You can keep working. Uploads resume in this browser after a refresh.</p>${jobs.map(job=>`<div class="background-upload-job"><strong>${h(job.ref)}</strong><span role="status">${job.files.filter(file=>file.documentId).length} / ${job.files.length} files uploaded${job.sorting?' · Sorting documents':''}${job.state==='error'?' — needs retry':''}</span>${job.error?`<p>${h(job.error)}</p>`:''}${job.state==='error'?`<button type="button" class="quiet" onclick="retryUploadJob('${job.id}')">Retry uploads</button>`:''}</div>`).join('')}</details>`);
 }
 async function restoreUploadJobs() {
   if (!me?.id || restoredUploadOwner===me.id) return;
@@ -1909,8 +2001,11 @@ async function runUploadJob(id) {
       if(!scans.length)return;
       job.sorting=true;renderBackgroundUploads();
       try {
+        await Promise.all(new Set(scans.map(f=>pageTasks.get(f.document)).filter(Boolean)));
+        if(!scans.some(f=>f.document.scan))return;
         reader=(await import('/compiled-pdf.js')).backgroundReader(job.checklist);
         for(const {document:page} of scans){
+          if(!page.scan)continue;
           if(job.cancelled || failure || me?.id!==job.ownerId)break;
           page.suggestion=await reader.identify(page.file);
           page.scan=false;
@@ -1974,6 +2069,7 @@ if(typeof window.addEventListener==='function')window.addEventListener('online',
 
 async function submitCase(nextAction='pay') {
   if (drawerBusy || draft.submitting) return;
+  if(draft.preparing)return toast('Finishing page preparation. You can submit as soon as all pages are ready.');
   if (!document.querySelector('#consent').checked) return toast('Please confirm customer consent');
   if (draftMissing().length) return toast('Upload all required documents to continue');
   if(!['passport','pf-assistance','ration-card'].includes(services.find(s=>s.id===draft.serviceId)?.slug) && me.cashPaymentsAllowed && draft.paymentMethod==='cash' && (!Number.isFinite(Number(draft.cashAmount)) || Number(draft.cashAmount)<=0)) return toast('Enter the cash amount received to continue.');
@@ -2138,8 +2234,9 @@ async function previewDraftDocument(encodedType, index = null) {
   const group = draft.docs[type];
   const doc = index === null ? group : group?.pages[index];
   if (!doc) return;
+  const info=type==='Other Documents' ? compiledSummary(draft).rows[index] : null;
   const url = doc.file ? URL.createObjectURL(doc.file) : `data:${doc.mimeType};base64,${doc.content}`;
-  await previewDocument(null, { url, mimeType: doc.mimeType, fileName: doc.fileName, doc_type: type, objectURL: doc.file ? url : null });
+  await previewDocument(null, { url, mimeType: doc.mimeType, fileName: info ? info.name+'.jpg' : doc.fileName, doc_type: info?.name || type, objectURL: doc.file ? url : null });
 }
 async function previewDocument(documentId, staged = null) {
   if (drawerBusy) return;

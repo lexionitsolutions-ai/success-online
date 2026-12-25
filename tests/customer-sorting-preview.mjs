@@ -1,4 +1,4 @@
-﻿import {chromium} from 'playwright';
+import {chromium} from 'playwright';
 import {mkdtempSync,existsSync,readFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
@@ -50,7 +50,7 @@ try{
     const result=await page.evaluate(w=>window.demo(w),width);
     console.log(result);
     assert.equal(result.status,'Awaiting Payment');
-    assert.deepEqual(result.names,width===390?['Aadhaar Card 1.jpg','Other 1.jpg','Other 2.jpg','PAN Card 1.jpg']:['Other 1.jpg','Other 2.jpg']);
+    assert.deepEqual(result.names,width===390?['Aadhaar Card 1.jpg','Other Documents 1.jpg','Other Documents 2.jpg','PAN Card 1.jpg']:['Other Documents 1.jpg','Other Documents 2.jpg']);
     await page.close();
   }
 }finally{await browser?.close();child.kill()}

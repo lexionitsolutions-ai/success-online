@@ -18,7 +18,7 @@ async function bounded(work) {
 
 // Render only the selected page, so no other page or hidden PDF attachment
 // can travel with it when a staff member downloads one document.
-export async function sortPDF(files,documents,mr) {
+export async function sortPDF(files,documents,mr,onProgress=()=>{}) {
   const t=(en,marathi)=>mr?marathi:en;
   const docs=documents.filter(eligible);
   if(files.some(f=>!f.size)||files.reduce((sum,f)=>sum+f.size,0)>30000000) throw Error(t('Choose files up to 30 MB in total.','एकूण ३० MB पर्यंतच्या फाइल निवडा.'));
@@ -38,6 +38,7 @@ export async function sortPDF(files,documents,mr) {
       const count=pdf?.numPages || 1;
       if(pages.length+count>40)throw Error('limit');
       for(let i=1;i<=count;i++){
+        onProgress(pages.length+1);
         const canvas=document.createElement('canvas');
         let text='';
         if(pdf){
@@ -64,7 +65,8 @@ export async function sortPDF(files,documents,mr) {
         const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',0.94));
         canvas.width=canvas.height=0;
         if(!blob)throw Error('render');
-        pages.push({label:'Other Documents',suggestion:suggest(text,docs),scan:text.trim().length<80,
+        const suggestion=suggest(text,docs);
+        pages.push({label:'Other Documents',suggestion,scan:!suggestion && text.trim().length<80,
           file:new File([blob],'page.jpg',{type:blob.type})});
       }
       if(task){await task.destroy();task=null;}

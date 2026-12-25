@@ -14,7 +14,7 @@ export function createUploadBatch(manifest, requirements, details, matches) {
     return {key:file.key,docType:file.docType,fileName:file.fileName,mimeType:file.mimeType,size:file.size};
   });
   const deferred=allowed.filter(doc=>doc.required && !counts.has(doc.label));
-  if (deferred.some(doc=>!compiled || /live photo|लाइव्ह फोटो/i.test([doc.label,doc.displayLabel,doc.note].join(' ')))) throw Object.assign(new Error('Select every required document before creating the case.'), {status:400});
+  if (!compiled && deferred.length) throw Object.assign(new Error('Select every required document before creating the case.'), {status:400});
   return {files,finalized:false,...(compiled?{deferred:deferred.map(d=>d.label)}:{})};
 }
 export function uploadBatchState(details, documents) {

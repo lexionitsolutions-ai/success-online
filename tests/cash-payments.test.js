@@ -183,7 +183,6 @@ test('Main branch cash counts immediately and full settlement unlocks final file
     assert.equal((await request(lateDocument.download_url,{cookie:sales})).status,200);
     assert.equal((await request(lateExtraPath,{cookie:sales,body:{additionalPayment:5000}})).status,409,'Confirmed charges cannot silently be reduced');
     const uploadManifest=[1,2,3].map(i=>({key:'page'+i,docType:'Other Documents',fileName:'Other '+i+'.pdf',mimeType:'application/pdf',size:pdf.length}));
-    for(const d of variant.documents.filter(d=>/live photo|लाइव्ह फोटो/i.test([d.label,d.displayLabel,d.note].join(' '))))uploadManifest.push({...uploadManifest[0],key:randomUUID(),docType:d.label});
     const bundle=await request('/api/cases',{cookie:sales,body:{...payload,uploadManifest,cashPayment:{amount:60000}}});
     assert.equal(bundle.status,201,JSON.stringify(bundle.data));
     const base='/api/cases/'+bundle.data.case.id;
@@ -196,7 +195,7 @@ test('Main branch cash counts immediately and full settlement unlocks final file
     assert.equal(finish.data.case?.status,'Ready for Assignment',JSON.stringify(finish.data));
     const detail=(await request(base,{cookie:office})).data;
     const others=detail.documents.filter(d=>d.doc_type==='Other Documents');
-    assert.deepEqual(others.map(d=>d.file_name).sort(),['Other 1.pdf','Other 2.pdf']);
+    assert.deepEqual(others.map(d=>d.file_name).sort(),['Other Documents 1.pdf','Other Documents 2.pdf']);
     const body={documentId:others[0].id,label:target,name:'Customer proof'};
     assert.equal((await request(base+'/classify-document',{cookie:sales,body})).status,403);
     assert.equal((await request(base+'/classify-document',{cookie:office,body})).status,200);

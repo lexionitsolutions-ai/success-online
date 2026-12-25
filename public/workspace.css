@@ -106,3 +106,21 @@
 .version-picker small{flex-basis:100%;color:#536782;line-height:1.5}
 .version-picker [role=status]{color:#10574f;padding-bottom:10px}
 @media(max-width:600px){.separate-uploads .upload-list{margin:6px}.version-picker label{width:100%}}
+
+/* Compiled upload progress and page controls */
+.scan-panel{margin:12px 0 18px;border:1px solid #cddfdc;border-radius:14px;overflow:hidden;background:#fff;min-width:0;grid-column:1/-1}
+.scan-panel .scan-status{display:flex;align-items:center;gap:10px;background:#effaf6;color:#09694f;padding:15px 16px 5px;font-size:14px}
+.scan-panel .scan-status strong{color:inherit;font-size:inherit}
+.scan-panel>p{font-size:13px;line-height:1.45;color:#42605e;background:#effaf6;margin:0;padding:0 16px 14px}
+.scan-wheel:not([hidden]){display:inline-block;vertical-align:middle;width:17px;height:17px;border:2px solid #b1dcd0;border-top-color:#087f5b;border-radius:50%;animation:scan-spin .8s linear infinite;flex:none}
+@keyframes scan-spin{to{transform:rotate(360deg)}}
+.scan-panel ol{list-style:none;padding:0;margin:0;max-height:320px;overflow:auto}
+.scan-panel li{display:flex;align-items:center;gap:10px;padding:10px 14px;border-top:1px solid #e0e9e7;font-size:14px;color:#132d44}
+.scan-index{display:grid;place-items:center;flex:none;height:28px;min-width:28px;background:#edf3f8;color:#31536e;border-radius:8px;font-size:12px;font-weight:700}
+.scan-name{font-weight:600;flex:1;min-width:0;overflow-wrap:anywhere}
+#wizard .scan-panel button{display:inline-flex;align-items:center;justify-content:center;border:1px solid #c9dfd8;border-radius:9px;min-height:40px;background:white;color:#087253;font-size:13px;font-weight:600;padding:0 12px;width:auto;flex:none;box-shadow:none}
+#wizard .scan-panel button:hover{background:#edf9f4}
+#wizard .scan-panel .scan-remove{width:40px;padding:0;color:#ad3746;border-color:#f0d9dc;background:#fffafa}
+#wizard .scan-panel .scan-remove:hover{background:#ffeded}
+@media(max-width:520px){.scan-panel li{gap:6px;padding:9px 7px;font-size:13px}#wizard .scan-panel .scan-preview{padding:0 7px}.scan-index{min-width:22px;height:24px}.scan-panel .scan-status{font-size:13px}}
+@media(prefers-reduced-motion:reduce){.scan-wheel:not([hidden]){animation:none}}
