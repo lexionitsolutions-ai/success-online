@@ -22,3 +22,12 @@ test('Marathi and English evidence is grouped for the existing case upload manif
   assert.deepEqual(batch.files.map(f=>f.docType),[required[0].label,required[1].label,required[1].label,required[2].label]);
   assert.throws(()=>createUploadBatch(manifest.slice(0,3),required,{},()=>true));
 });
+
+test('PAN scans support spaced identifiers and bilingual headings without guessing the owner',()=>{
+  const targets=docs('Owner PAN Card','Salary/Pay Slip / ITR / Form 16','Aadhaar Card');
+  for(const text of ['ABCPD 1234 E','Income Tax Department GOVT. OF INDIA','स्थायी लेखा संख्या','Permanent Account No.','PAN-CARD']){
+    assert.equal(suggest(text,targets),'Owner PAN Card');
+  }
+  assert.equal(suggest('Form 16 Permanent Account Number ABCPD1234E',targets),targets[1].label);
+  assert.equal(suggest('ABCPD1234E',docs('Owner PAN Card','Firm PAN Card')),'');
+});

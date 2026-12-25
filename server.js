@@ -440,11 +440,12 @@ async function caseRows(rows) {
     const payment=payments.find(p=>p.case_id===c.id && ['PAID','verified','offline_approved'].includes(p.status)) || payments.find(p=>p.case_id===c.id);
     const requirements=caseChecklist(c,variant);
     const received=documents.find(doc=>doc.case_id===c.id && doc.doc_type===RECEIVED_DOCUMENT_TYPE);
-    const missing=(uploads && !uploads.complete) || requirements.some(d=>d.required && matchesIntake(d.when, details, true) && !have.get(c.id)?.has(d.label));
+    const deferred=deferredLabels(rawDetails,documents.filter(d=>d.case_id===c.id));
+    const missing=(uploads && !uploads.complete) || requirements.some(d=>d.required && !deferred.includes(d.label) && matchesIntake(d.when, details, true) && !have.get(c.id)?.has(d.label));
     const cashPlan=cashAccounts.find(a=>a.case_id===c.id);
     const cashPayment=cashSummary(cashPlan,payments.filter(p=>p.case_id===c.id));
     const pendingUploads=(rawDetails[INTAKE_UPLOADS]?.finalized===false ? rawDetails[INTAKE_UPLOADS].files.filter(file=>!file.documentId || !documents.some(doc=>doc.id===file.documentId)) : []).map(({key,docType,fileName})=>({key,docType,fileName}));
-    return {...c,publicCustomerContact:rawDetails._intakePublicCustomer || null,governmentTrackingCapability:governmentService(serviceMap.get(c.service_id)?.slug),governmentTracking:publicTracking(rawDetails[GOVERNMENT_TRACKING_KEY]),additionalPayment:rawDetails[ADDITIONAL_PAYMENT_KEY]?.amount || 0,adminPaymentApproval:rawDetails[ADMIN_APPROVAL_KEY] || null,discount:JSON.parse(c.details_json || '{}')[DISCOUNT_KEY]?.amount || 0,syntheticTest:isAcceptanceCase(c,SESSION_SECRET),pendingUploads,quote:quotedServices.includes(serviceMap.get(c.service_id)?.slug) ? caseQuote(c) : null,deletionAllowed:c.status!=='Deleted' && !paymentBlocksDeletion(c,paymentHistory.filter(p=>p.case_id===c.id)),uploads,cashPayment,cashReceipts:cashPayment?payments.filter(p=>p.case_id===c.id && (['cash','balance_upi'].includes(p.gateway) || p.gateway==='direct_upi' && ['PAID','verified','offline_approved','REFUNDED'].includes(p.status))).map(p=>({id:p.id,amount:p.amount,method:p.gateway==='cash'?'Cash':'UPI',status:p.status,created_at:p.created_at,verified_at:p.verified_at,utr:p.transaction_id})):[],details_json:JSON.stringify(details),payment_state:cashPayment ? cashPayment.releaseAllowed?'paid':cashPayment.processingAllowed?'partially_paid':'unpaid' : payment ? ['PAID','verified','offline_approved'].includes(payment.status) ? 'paid' : payment.status : 'unpaid',document_state:missing?'missing':'complete',customer:customerMap.get(c.customer_id),service:serviceMap.get(c.service_id),variant:{...variant,fields:json(variant,'fields_json',[]),documents:requirements},details,payment,received_document:['Closed','Delivered'].includes(c.status) && received && (!cashPayment || cashPayment.releaseAllowed) ? publicDocument(received) : null,amounts:cashPlan?{serviceCharge:cashPlan.service_charge,officialFee:cashPlan.official_fee,tax:cashPlan.tax,total:cashPlan.total}:payment ? {serviceCharge:payment.service_charge,officialFee:payment.official_fee,tax:payment.tax,total:payment.amount} : discountedAmounts(caseQuote(c) ? quoteAmounts(caseQuote(c)) : amounts(variant,serviceMap.get(c.service_id)?.slug,customPriceMap.get(customerPricingOwner({id:c.sales_user_id}) + ':' + c.variant_id)),JSON.parse(c.details_json || '{}')),sales:publicUser(userMap.get(c.sales_user_id)),backoffice:publicUser(userMap.get(c.backoffice_user_id))};
+    return {...c,compiledIds:rawDetails[INTAKE_UPLOADS]?.files.filter(f=>f.docType==='Other Documents').map(f=>f.documentId),publicCustomerContact:rawDetails._intakePublicCustomer || null,governmentTrackingCapability:governmentService(serviceMap.get(c.service_id)?.slug),governmentTracking:publicTracking(rawDetails[GOVERNMENT_TRACKING_KEY]),additionalPayment:rawDetails[ADDITIONAL_PAYMENT_KEY]?.amount || 0,adminPaymentApproval:rawDetails[ADMIN_APPROVAL_KEY] || null,discount:JSON.parse(c.details_json || '{}')[DISCOUNT_KEY]?.amount || 0,syntheticTest:isAcceptanceCase(c,SESSION_SECRET),pendingUploads,quote:quotedServices.includes(serviceMap.get(c.service_id)?.slug) ? caseQuote(c) : null,deletionAllowed:c.status!=='Deleted' && !paymentBlocksDeletion(c,paymentHistory.filter(p=>p.case_id===c.id)),uploads,cashPayment,cashReceipts:cashPayment?payments.filter(p=>p.case_id===c.id && (['cash','balance_upi'].includes(p.gateway) || p.gateway==='direct_upi' && ['PAID','verified','offline_approved','REFUNDED'].includes(p.status))).map(p=>({id:p.id,amount:p.amount,method:p.gateway==='cash'?'Cash':'UPI',status:p.status,created_at:p.created_at,verified_at:p.verified_at,utr:p.transaction_id})):[],details_json:JSON.stringify(details),payment_state:cashPayment ? cashPayment.releaseAllowed?'paid':cashPayment.processingAllowed?'partially_paid':'unpaid' : payment ? ['PAID','verified','offline_approved'].includes(payment.status) ? 'paid' : payment.status : 'unpaid',document_state:missing?'missing':'complete',customer:customerMap.get(c.customer_id),service:serviceMap.get(c.service_id),variant:{...variant,fields:json(variant,'fields_json',[]),documents:requirements},details,payment,received_document:['Closed','Delivered'].includes(c.status) && received && (!cashPayment || cashPayment.releaseAllowed) ? publicDocument(received) : null,amounts:cashPlan?{serviceCharge:cashPlan.service_charge,officialFee:cashPlan.official_fee,tax:cashPlan.tax,total:cashPlan.total}:payment ? {serviceCharge:payment.service_charge,officialFee:payment.official_fee,tax:payment.tax,total:payment.amount} : discountedAmounts(caseQuote(c) ? quoteAmounts(caseQuote(c)) : amounts(variant,serviceMap.get(c.service_id)?.slug,customPriceMap.get(customerPricingOwner({id:c.sales_user_id}) + ':' + c.variant_id)),JSON.parse(c.details_json || '{}')),sales:publicUser(userMap.get(c.sales_user_id)),backoffice:publicUser(userMap.get(c.backoffice_user_id))};
   });
 }
 function amounts(v, serviceSlug, override) { const p=servicePrices.get(v.id);return priceAmounts(v,p?.price,p?.original,override,serviceSlug); }
@@ -485,7 +486,8 @@ async function recomputeCase(id, {sync=true} = {}) {
   const details = json(c, 'details_json', {});
   const requiredDocs = docsReq.filter(d => d.required && matchesIntake(d.when, details, true));
   const uploads = uploadBatchState(details, docs);
-  const documentState = requiredDocs.every(d => have.has(d.label)) && (!uploads || uploads.complete) ? 'complete' : 'missing';
+  const deferred=deferredLabels(details,docs);
+  const documentState = requiredDocs.every(d => have.has(d.label) || deferred.includes(d.label)) && (!uploads || uploads.complete) ? 'complete' : 'missing';
   const paid=payments.find(p=>['PAID','verified','offline_approved'].includes(p.status));
   const latest=payments.find(p=>p.gateway==='direct_upi');
   const cashState=cashSummary(cashPlan,payments);
@@ -543,11 +545,18 @@ async function readDocument(document) {
   if (!existsSync(path)) throw Object.assign(new Error('Document file is missing'), { status: 404 });
   return readFileSync(path);
 }
+function deferredLabels(details,documents) {
+  const batch=details[INTAKE_UPLOADS];
+  if(!batch?.deferred || !batch.files.some(f=>f.docType==='Other Documents' && documents.some(d=>d.id===f.documentId)))return [];
+  return batch.deferred;
+}
 async function missingDocuments(c) {
   const requirements = caseChecklist(c,await one('SELECT id,documents_json FROM variants WHERE id=$id', { $id: c.variant_id }));
   const details = json(c, 'details_json', {});
-  const have = new Set((await all("SELECT doc_type FROM documents WHERE case_id=$id AND state='uploaded'", { $id: c.id })).map(d => d.doc_type));
-  return requirements.filter(d => d.required && matchesIntake(d.when, details, true) && !have.has(d.label)).map(d => d.label);
+  const active=await all("SELECT id,doc_type FROM documents WHERE case_id=$id AND state='uploaded'",{$id:c.id});
+  const have=new Set(active.map(d=>d.doc_type));
+  const deferred=deferredLabels(details,active);
+  return requirements.filter(d => d.required && !deferred.includes(d.label) && matchesIntake(d.when, details, true) && !have.has(d.label)).map(d => d.label);
 }
 async function recordIntakeUpload(c, metadata, documentId) {
   if (!metadata.uploadKey) return;
@@ -1056,6 +1065,20 @@ async function routeApi(req, res, url) {
       }
       return send(res,200,{ok:true,case:await caseRow(await one('SELECT * FROM cases WHERE id=$id',{$id:c.id}))});
     }
+    if(req.method==='POST' && caseMatch[2]==='classify-document') {
+      if(!['backoffice','admin'].includes(user.role))return send(res,403,{error:'Back office access required'});
+      const details=json(c,'details_json',{}),b=await body(req);
+      if(['Closed','Delivered','Cancelled'].includes(c.status) || !details[INTAKE_UPLOADS]?.finalized)return send(res,409,{error:'Case is unavailable for sorting'});
+      const doc=await one("SELECT * FROM documents WHERE id=$doc AND case_id=$case AND state='uploaded'",{$doc:b.documentId,$case:c.id});
+      const checklist=caseChecklist(c,await one('SELECT id,documents_json FROM variants WHERE id=$id',{$id:c.variant_id}));
+      if(!doc || !details[INTAKE_UPLOADS].files.some(f=>f.documentId===doc.id && f.docType==='Other Documents') ||
+         !checklist.some(d=>d.label===b.label && matchesIntake(d.when,details) && !/live photo|लाइव्ह फोटो/i.test([d.label,d.displayLabel,d.note].join(' '))))return send(res,400,{error:'Choose an applicable checklist document'});
+      const name=safeFileName(String(b.name||'').trim().replace(/\.(pdf|jpe?g|png)$/i,'')||b.label)+extname(doc.file_name);
+      await run('UPDATE documents SET doc_type=$label,file_name=$name WHERE id=$id',{$label:b.label,$name:name,$id:doc.id});
+      await run('INSERT INTO audit_logs VALUES ($id,$actor,$action,$type,$entity,$reason,$at)',{$id:id('aud'),$actor:user.id,$action:'document.classify',$type:'document',$entity:doc.id,$reason:doc.doc_type+' to '+b.label,$at:now()});
+      await recomputeCase(c.id);
+      return send(res,200,{ok:true});
+    }
     if (req.method === 'POST' && caseMatch[2] === 'finish-uploads') {
       const details = json(c,'details_json',{}), batch = details[INTAKE_UPLOADS];
       if (batch) {
@@ -1063,6 +1086,19 @@ async function routeApi(req, res, url) {
         if (state.completed !== state.total) return send(res,409,{error:`Documents are still uploading: ${state.completed} of ${state.total} complete.`,uploads:state});
         const missing = await missingDocuments(c);
         if (missing.length) return send(res,409,{error:'Required documents are missing.',missingDocuments:missing});
+        if(!batch.finalized && batch.deferred){
+          const {suggestions={}}=await body(req);
+          const checklist=caseChecklist(c,await one('SELECT id,documents_json FROM variants WHERE id=$id',{$id:c.variant_id}));
+          let other=0;
+          const counts=new Map();
+          for(const file of batch.files.filter(f=>f.docType==='Other Documents')){
+            const match=checklist.find(d=>d.label===suggestions?.[file.key] && matchesIntake(d.when,details) && !/live photo|लाइव्ह फोटो/i.test([d.label,d.displayLabel,d.note].join(' ')));
+            const label=match?.label || 'Other Documents';
+            counts.set(label,(counts.get(label)||0)+1);
+            const name=match?safeFileName(label).slice(0,145)+' '+counts.get(label):'Other '+(++other);
+            await run('UPDATE documents SET doc_type=$label,file_name=$name WHERE id=$id AND case_id=$case',{$label:label,$name:name+({'image/jpeg':'.jpg','image/png':'.png','application/pdf':'.pdf'})[file.mimeType],$id:file.documentId,$case:c.id});
+          }
+        }
         batch.finalized = true;
         c.details_json = JSON.stringify(details);
         await run('UPDATE cases SET details_json=$details WHERE id=$id',{$details:c.details_json,$id:c.id});
@@ -1077,7 +1113,7 @@ async function routeApi(req, res, url) {
       if (!storageEnabled()) return send(res,503,{error:'Private cloud document storage is not configured.'});
       if (['Closed','Delivered','Cancelled'].includes(c.status)) return send(res,409,{error:'This case is closed for uploads'});
       const variant = await one('SELECT id,documents_json FROM variants WHERE id=$id',{$id:c.variant_id});
-      if (b.docType === RECEIVED_DOCUMENT_TYPE ? !['backoffice','admin'].includes(user.role) || c.status !== 'Document Received' : !caseChecklist(c,variant).some(d => d.label === b.docType)) return send(res,403,{error:'Document type or role is not allowed for this case.'});
+      if (b.docType === RECEIVED_DOCUMENT_TYPE ? !['backoffice','admin'].includes(user.role) || c.status !== 'Document Received' : !(b.docType==='Other Documents' && json(c,'details_json',{})[INTAKE_UPLOADS]?.deferred) && !caseChecklist(c,variant).some(d => d.label === b.docType)) return send(res,403,{error:'Document type or role is not allowed for this case.'});
       if (typeof b.fileName !== 'string' || !b.fileName || b.fileName.length > 255 || !['image/jpeg','image/png','application/pdf'].includes(b.mimeType) || !Number.isInteger(b.size) || b.size <= 0 || b.size > 10000000) return send(res,400,{error:'Choose JPG, PNG or PDF up to 10 MB.'});
       const uploadId = id('upload'), path = `staging/${c.id}/${randomUUID()}`;
       const {data,error} = await storage().createSignedUploadUrl(path);
@@ -1113,11 +1149,11 @@ async function routeApi(req, res, url) {
       if (isReceivedDocument && (!['backoffice','admin'].includes(user.role) || c.status !== 'Document Received')) {
         return send(res, 403, { error: 'The received document can only be uploaded by back office when the status is Document Received' });
       }
-      if (!isReceivedDocument && !allowed.includes(b.docType)) return send(res, 400, { error: 'Document type is not in this checklist' });
+      if (!isReceivedDocument && !(manifestFile && b.docType==='Other Documents') && !allowed.includes(b.docType)) return send(res, 400, { error: 'Document type is not in this checklist' });
       if (typeof b.fileName !== 'string' || !b.fileName || b.fileName.length > 255) return send(res, 400, { error: 'A valid file name is required' });
       if (!['image/jpeg','image/png','application/pdf'].includes(b.mimeType) || Number(b.size) > 10_000_000) return send(res, 400, { error: 'Only JPG, PNG, or PDF up to 10 MB is allowed' });
       const customer = (await one('SELECT * FROM customers WHERE id=$id', { $id: c.customer_id }));
-      const safeName = `${b.docType}${multiple ? ' - ' + randomUUID().slice(0,8) : ''} - ${customer.name} - ${c.ref}${extname(b.fileName) || '.bin'}`.replace(/[\\/:*?"<>|]/g, '-');
+      const safeName = b.docType==='Other Documents' ? safeFileName(b.fileName) : `${b.docType}${multiple ? ' - ' + randomUUID().slice(0,8) : ''} - ${customer.name} - ${c.ref}${extname(b.fileName) || '.bin'}`.replace(/[\\/:*?"<>|]/g, '-');
       const content = intent ? await readStorage(intent.storage_path) : Buffer.from(b.content || '', 'base64');
       if (!content.length || content.length > 10_000_000) return send(res, 400, { error: 'Uploaded file content is empty or exceeds 10 MB' });
       if (manifestFile && content.length !== manifestFile.size) return send(res,400,{error:'Upload size does not match the saved document manifest.'});
@@ -1369,10 +1405,10 @@ async function routeApi(req, res, url) {
 
 function staticFile(req, res, url) {
   if (!['GET','HEAD'].includes(req.method)) return send(res, 405, { error: 'Method not allowed' });
-  const path = resolve('public', url.pathname === '/' ? 'index.html' : '.' + decodeURIComponent(url.pathname));
+  const path = resolve('public', ['/','/customer','/customer/'].includes(url.pathname) ? 'index.html' : '.' + decodeURIComponent(url.pathname));
   if (!path.startsWith(resolve('public') + '/') && !path.startsWith(resolve('public') + '\\')) { res.writeHead(403).end(); return; }
   if (!existsSync(path)) { res.writeHead(404).end('Not found'); return; }
-  const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.mjs': 'text/javascript', '.wasm': 'application/wasm', '.ttf': 'font/ttf', '.svg': 'image/svg+xml', '.pdf':'application/pdf' };
+  const types = { '.png':'image/png', '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.mjs': 'text/javascript', '.wasm': 'application/wasm', '.ttf': 'font/ttf', '.svg': 'image/svg+xml', '.pdf':'application/pdf' };
   res.writeHead(200, { 'content-type': types[extname(path)] || 'application/octet-stream' });
   res.end(readFileSync(path));
 }

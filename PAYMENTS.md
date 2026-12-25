@@ -2,15 +2,11 @@
 
 The existing Node HTTP API and plain JavaScript staff interface collect direct UPI payments, without a gateway. SQLite is supported locally; Supabase PostgreSQL remains the Vercel primary database. Existing customers, cases, uploads, employee roles and Google integrations are retained.
 
-## Mahalaxmi cash instalments
+## Success Online Main Branch cash instalments
 
-The Payments page has a Cash pending payments tab for sales and administrators. It lists each case's total, confirmed receipts, amount awaiting confirmation and remaining balance. Mahalaxmi can record additional cash or open an exact-balance UPI checkout at any time, including after a case is completed. Fully confirmed cases leave this pending list; recording a payment without confirmation keeps it visible as awaiting admin confirmation. The Receiver & service pricing section is no longer shown or fetched on the Payments page.
+Only the designated Main Branch sales account can choose cash at intake or from an unpaid individual checkout. Its cash receipts count immediately toward revenue and the case balance. The case can proceed after the selected files finish uploading. Sales can download the completed document once the full amount is paid and the case is closed or delivered.
 
-Administrators can Review and Confirm received payments directly from the Payments table. Cash verification commits the receipt, balance checks, case state and audit entry before responding; operations mirrors and Google reporting then run in the background. The interface updates the confirmed row without waiting for a full workspace reload. Backoffice staff can request corrected documents from the case Documents header as well as each document's actions.
-
-Only the existing sales user `7028405101` with ID `usr_45ca9fa8-2cd5-4b12-9509-8c8b6c3eeded` can choose cash at intake or from an existing unpaid individual checkout. Other accounts retain full online payment. The review page records a positive cash amount against a frozen total; remaining amounts can be paid in cash or through an individual balance UPI checkout.
-
-Cash entries await administrator confirmation and do not count as collected revenue until confirmed. A positive recorded cash amount permits operations after the document upload requirements are satisfied. Final received-document downloads, previews and URLs remain unavailable to sales until the full amount is administrator-confirmed. Rejected entries and refunds recalculate the balance and restore the lock where necessary. Instalment cases cannot enter combined checkout; request identifiers prevent duplicate cash entries.
+Partial payments remain in Cash pending payments. The branch can settle the balance with cash or an individual UPI checkout. UPI verification is unchanged. Older receipts awaiting review remain in the administrator queue. Refunds recalculate the balance and restore the download lock when appropriate. Request identifiers prevent duplicate cash entries.
 
 For an existing Supabase database, run `node scripts/setup-cash-payments.js` before starting the updated server. This adds only the cash account table and its private access rules. Local SQLite migration runs automatically. Restart the local Node server after updating the backend.
 

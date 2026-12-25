@@ -6,7 +6,7 @@
   "outputDirectory": "public",
   "crons": [{"path": "/api/cron/government-status", "schedule": "30 3 * * *"}],
   "functions": { "api/index.js": { "maxDuration": 60, "includeFiles": "supabase/**" } },
-  "rewrites": [{ "source": "/api/:path*", "destination": "/api/index" }],
+  "rewrites": [{ "source": "/customer", "destination": "/index.html" }, { "source": "/api/:path*", "destination": "/api/index" }],
   "headers": [{ "source": "/(.*)", "headers": [
     { "key": "X-Content-Type-Options", "value": "nosniff" },
     { "key": "X-Frame-Options", "value": "DENY" },

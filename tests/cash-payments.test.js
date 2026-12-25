@@ -11,7 +11,7 @@ import {confirmTestReceiver} from './payment-fixture.js';
 import {CASH_SALES_ID,cashAccount} from '../cash-payments.js';
 import {testPort} from './test-port.js';
 
-test('Mahalaxmi cash instalments forward partial cases but only admin-confirmed full cash or UPI unlocks final files',{timeout:60000},async()=>{
+test('Main branch cash counts immediately and full settlement unlocks final files',{timeout:60000},async()=>{
   const root=mkdtempSync(join(tmpdir(),'cash-plan-')),path=join(root,'test.sqlite'),port=await testPort(),origin=`http://localhost:${port}`;
   const child=spawn(process.execPath,['server.js'],{env:{...process.env,NODE_ENV:'test',VERCEL:'',DATABASE_URL:'',SUPABASE_URL:'',SUPABASE_SECRET_KEY:'',PORT:String(port),DATABASE_PATH:path,STORAGE_PATH:join(root,'files'),SHEETS_MODE:'demo',TEST_PRICING_MODE:'true',SESSION_SECRET:'isolated-cash-test-secret-not-production',APP_ORIGIN:origin},stdio:['ignore','pipe','pipe']});
   let errors='';child.stderr.on('data',data=>errors+=data);
@@ -78,23 +78,20 @@ test('Mahalaxmi cash instalments forward partial cases but only admin-confirmed 
       assert.equal((await request(doc.download_url,{cookie:other})).status,403);
     }
     const c=await create(),initial=c.cashReceipts[0];
-    assert.equal(initial.status,'AWAITING_VERIFICATION');
+    assert.equal(initial.status,'PAID');
     assert.equal((await request(`/api/payments/${initial.id}/verify`,{cookie:sales,body:{}})).status,403);
     assert.equal((await request(`/api/cases/${c.id}/cash-payment`,{cookie:other,body:{amount:50000,requestId:randomUUID()}})).status,403);
-    assert.equal((await request(`/api/payments/${initial.id}/verify`,{cookie:admin,body:{}})).status,200,'Cash does not require a UPI receiver or invented UTR');
     const doc=await complete(c);await locked(c,doc);
     const record={amount:50000,requestId:randomUUID()};
     const deposit=await request(`/api/cases/${c.id}/cash-payment`,{cookie:sales,body:record});assert.equal(deposit.status,201);
     const repeated=await request(`/api/cases/${c.id}/cash-payment`,{cookie:sales,body:record});assert.equal(repeated.data.receipt.id,deposit.data.receipt.id);
     assert.equal((await request(`/api/cases/${c.id}/cash-payment`,{cookie:sales,body:{amount:1,requestId:randomUUID()}})).status,400);
-    await locked(c,doc);
     const adminPayments=(await request('/api/payments',{cookie:admin})).data.payments;
     assert.ok(adminPayments.some(p=>p.id===deposit.data.receipt.id));
-    assert.equal((await request(`/api/payments/${deposit.data.receipt.id}/verify`,{cookie:admin,body:{}})).status,200);
     assert.equal((await request(doc.download_url,{cookie:sales})).status,200);
     assert.equal((await request(`/api/cases/${c.id}`,{cookie:sales})).data.case.cashPayment.releaseAllowed,true);
     const report=(await request('/api/admin/performance?role=sales&employee='+CASH_SALES_ID+'&period=all',{cookie:admin})).data.report;
-    assert.equal(report.metrics.collected,60000);
+    assert.equal(report.metrics.collected,70000);
     assert.equal((await request(`/api/payments/${deposit.data.receipt.id}/refund`,{cookie:admin,body:{refundReceived:true,notes:'Synthetic refund fixture'}})).status,200);await locked(c,doc);
     // Settle a separate case using a prefilled UPI balance payment.
     const c2=await create(),doc2=await complete(c2);await locked(c2,doc2);
@@ -105,17 +102,15 @@ test('Mahalaxmi cash instalments forward partial cases but only admin-confirmed 
     assert.equal((await request(`/api/cases/${c2.id}/cash-payment`,{cookie:sales,body:{amount:100,requestId:randomUUID()}})).status,409);
     await locked(c2,doc2);
     assert.equal((await request(`/api/payments/${balance.data.id}/verify`,{cookie:admin,body:{}})).status,200);
-    await locked(c2,doc2);
-    assert.equal((await request(`/api/payments/${c2.cashReceipts[0].id}/verify`,{cookie:admin,body:{}})).status,200);
     assert.equal((await request(doc2.download_url,{cookie:sales})).status,200);
     const c3=await create(),c4=await create();
     assert.equal((await request('/api/payments/batch',{cookie:sales,body:{caseIds:[c3.id,c4.id]}})).status,409,'Instalments cannot be charged again through combined checkout');
     const stale=(await request(`/api/cases/${c3.id}/payment-order`,{cookie:sales,body:{}})).data;
     assert.equal((await request(`/api/cases/${c3.id}/cash-payment`,{cookie:sales,body:{amount:10000,requestId:randomUUID()}})).status,201);
     assert.equal((await request(`/api/payments/${stale.id}/submit`,{cookie:sales,body:{utr:'444444444444'}})).status,409,'An old QR cannot overpay after more cash is recorded');
-    assert.equal((await request(`/api/payments/${c4.cashReceipts[0].id}/reject`,{cookie:admin,body:{notes:'Cash not received in test fixture'}})).status,200);
+    assert.equal((await request(`/api/payments/${c4.cashReceipts[0].id}/refund`,{cookie:admin,body:{refundReceived:true,notes:'Cash not received in test fixture'}})).status,200);
     assert.ok(!(await request('/api/cases',{cookie:office})).data.cases.some(row=>row.id===c4.id));
-    assert.equal((await request(`/api/cases/${c4.id}/claim`,{cookie:office,method:'POST'})).status,409,'Rejected cash no longer permits processing');
+    assert.equal((await request(`/api/cases/${c4.id}/claim`,{cookie:office,method:'POST'})).status,409,'Refunded cash no longer permits processing');
     // Ordinary accounts retain their full-price UPI flow.
     const normal=(await request('/api/cases',{cookie:other,body:payload})).data.case;
     assert.equal(normal.cashPayment,null);
@@ -133,7 +128,6 @@ test('Mahalaxmi cash instalments forward partial cases but only admin-confirmed 
     // A completed case remains payable later: INR 600 total, INR 400 confirmed,
     // and INR 200 clearly listed until the final receipt is confirmed.
     const later=await create(40000);
-    assert.equal((await request(`/api/payments/${later.cashReceipts[0].id}/verify`,{cookie:admin,body:{}})).status,200);
     const laterDoc=await complete(later);
     const pending=()=>request('/api/payments/cash-pending',{cookie:sales});
     const pendingRow=(await pending()).data.cases.find(row=>row.case_id===later.id);
@@ -143,9 +137,6 @@ test('Mahalaxmi cash instalments forward partial cases but only admin-confirmed 
     const upi200=(await request(`/api/cases/${later.id}/payment-order`,{cookie:sales,body:{individual:true}})).data;
     assert.equal(upi200.amount,20000);assert.equal(new URL(upi200.upiIntent).searchParams.get('am'),'200.00');
     const lastCash=(await request(`/api/cases/${later.id}/cash-payment`,{cookie:sales,body:{amount:20000,requestId:randomUUID()}})).data.receipt;
-    const awaitingRow=(await pending()).data.cases.find(row=>row.case_id===later.id);
-    assert.equal(awaitingRow.amount_to_pay,0);assert.equal(awaitingRow.awaiting_verification,20000);await locked(later,laterDoc);
-    assert.equal((await request(`/api/payments/${lastCash.id}/verify`,{cookie:admin,body:{}})).status,200);
     assert.ok(!(await pending()).data.cases.some(row=>row.case_id===later.id));
     assert.equal((await request(laterDoc.download_url,{cookie:sales})).status,200);
     // Extra charges belong only to the stable Main Branch sales account.
@@ -166,8 +157,6 @@ test('Mahalaxmi cash instalments forward partial cases but only admin-confirmed 
     assert.equal((await request(extraPath,{cookie:sales,body:{additionalPayment:0}})).data.case.amounts.total,50000);
     // Cash deposits retain their existing receipt; the extra charge only increases the balance.
     const extraCash=await create(10000),extraCashPath=`/api/cases/${extraCash.id}/additional-payment`;
-    assert.equal((await request(extraCashPath,{cookie:sales,body:{additionalPayment:2500}})).status,409,'Review the recorded deposit before adjusting the bill');
-    await request(`/api/payments/${extraCash.cashReceipts[0].id}/verify`,{cookie:admin,body:{}});
     const cashRaised=await request(extraCashPath,{cookie:sales,body:{additionalPayment:2500}});
     assert.equal(cashRaised.status,200,JSON.stringify(cashRaised.data));
     assert.equal(cashRaised.data.case.cashPayment.total,62500);assert.equal(cashRaised.data.case.cashPayment.confirmedPaid,10000);assert.equal(cashRaised.data.case.cashPayment.amountToPay,52500);
@@ -193,6 +182,28 @@ test('Mahalaxmi cash instalments forward partial cases but only admin-confirmed 
     assert.equal(settled.cashPayment.confirmedPaid,67500);assert.equal(settled.cashPayment.releaseAllowed,true);
     assert.equal((await request(lateDocument.download_url,{cookie:sales})).status,200);
     assert.equal((await request(lateExtraPath,{cookie:sales,body:{additionalPayment:5000}})).status,409,'Confirmed charges cannot silently be reduced');
+    const uploadManifest=[1,2,3].map(i=>({key:'page'+i,docType:'Other Documents',fileName:'Other '+i+'.pdf',mimeType:'application/pdf',size:pdf.length}));
+    for(const d of variant.documents.filter(d=>/live photo|लाइव्ह फोटो/i.test([d.label,d.displayLabel,d.note].join(' '))))uploadManifest.push({...uploadManifest[0],key:randomUUID(),docType:d.label});
+    const bundle=await request('/api/cases',{cookie:sales,body:{...payload,uploadManifest,cashPayment:{amount:60000}}});
+    assert.equal(bundle.status,201,JSON.stringify(bundle.data));
+    const base='/api/cases/'+bundle.data.case.id;
+    for(const file of uploadManifest){
+      const saved=await request(base+'/documents',{cookie:sales,body:{...file,uploadKey:file.key,content:pdf.toString('base64'),deferMirrors:true}});
+      assert.equal(saved.status,201,JSON.stringify(saved.data));
+    }
+    const target=variant.documents[0].label;
+    const finish=await request(base+'/finish-uploads',{cookie:sales,body:{suggestions:{page1:target}}});
+    assert.equal(finish.data.case?.status,'Ready for Assignment',JSON.stringify(finish.data));
+    const detail=(await request(base,{cookie:office})).data;
+    const others=detail.documents.filter(d=>d.doc_type==='Other Documents');
+    assert.deepEqual(others.map(d=>d.file_name).sort(),['Other 1.pdf','Other 2.pdf']);
+    const body={documentId:others[0].id,label:target,name:'Customer proof'};
+    assert.equal((await request(base+'/classify-document',{cookie:sales,body})).status,403);
+    assert.equal((await request(base+'/classify-document',{cookie:office,body})).status,200);
+    const moved=(await request(base,{cookie:office})).data.documents.find(d=>d.id===body.documentId);
+    assert.equal(moved.file_name,'Customer proof.pdf');
+    assert.equal(moved.doc_type,target);
+    assert.equal((await request(moved.download_url,{cookie:office})).status,200);
     // Quoted services keep the original back-office quote and add the extra separately.
     const pfVariant=(await request('/api/services',{cookie:sales})).data.services.find(s=>s.slug==='pf-assistance').variants[0];
     const quotedPayload={...payload,variantId:pfVariant.id};

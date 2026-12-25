@@ -31,37 +31,30 @@ try{
     await page.addScriptTag({path:'public/intake-rules.js'});
     await page.addScriptTag({content:readFileSync('public/app.js','utf8').replace(/boot\(\);\s*$/,'')+
       "cloudUploads=true;services=[{name:'Test',id:'service',variants:[{id:'variant',fields:[],documents:['Aadhaar Card','PAN Card','Old Passport','Live Photo'].map(label=>({label,required:true}))}]}];draft={step:2,serviceId:'service',variantId:'variant',details:{},customer:{},docs:{}};drawWizard();window.files=()=>Object.fromEntries(Object.entries(draft.docs).map(([label,g])=>[label,g.pages.map(p=>p.file.name)]))"});
-    const choose=()=>page.locator('#compiledPDF').setInputFiles(pdf);
     if(process.env.PDF_PREVIEW)await page.screenshot({path:'deliverables/compiled-upload-'+width+'.png'});
     assert.equal(await page.locator('.steps .step').count(),3);
     assert.equal(await page.locator('.separate-uploads').getAttribute('open'),null);
     await page.locator('#compiledPDF').setInputFiles([pdf,photo]);
-    const selects=page.locator('.sort-pages select');
-    await selects.nth(4).waitFor({timeout:45000});
-    if(process.env.PDF_PREVIEW)await page.screenshot({path:'deliverables/compiled-sort-'+width+'.png'});
-    const values=await selects.evaluateAll(els=>els.map(e=>e.value));
+    await page.waitForFunction(()=>draft.docs['Other Documents']?.pages.length===5);
+    const values=await page.evaluate(async()=>{
+      const {backgroundReader}=await import('/compiled-pdf.js');
+      const reader=backgroundReader(services[0].variants[0].documents);
+      const result=[];
+      for(const p of draft.docs['Other Documents'].pages)result.push(p.suggestion || (p.scan?await reader.identify(p.file):''));
+      reader.close();
+      return result;
+    });
     assert.deepEqual(values,['Aadhaar Card','PAN Card','Old Passport','','Old Passport']);
-    assert.equal(await selects.first().locator('option[value="Live Photo"]').count(),0);
-    const add=page.locator('.pdf-sort footer button');
-    assert(await add.isDisabled());
-    await selects.nth(3).selectOption('Old Passport');
-    assert(await page.locator('.pdf-sort').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
-    await add.click();
-    await page.locator('.selected-pages').first().waitFor();
-    const files=await page.evaluate(()=>window.files());
-    assert.deepEqual(files,{'Aadhaar Card':['page-01.jpg'],'PAN Card':['page-02.jpg'],'Old Passport':['page-03.jpg','page-04.jpg','page-05.jpg']});
     assert(await page.locator('[onclick="saveStep2()"]').isDisabled());
     await page.evaluate(()=>window.setIntakeLanguage('mr'));
     assert.match(await page.locator('.compiled-intake').innerText(),/फाइल निवडा/);
-    await choose();
-    await page.locator('.pdf-sort header button').click();
-    await page.locator('#drawer[aria-busy="true"]').waitFor({state:'detached'});
-    assert.deepEqual(await page.evaluate(()=>window.files()),files);
+    await page.evaluate(()=>removeDraftPage('Other%20Documents',0));
+    assert.equal((await page.evaluate(()=>window.files()))['Other Documents'].length,4);
     await page.evaluate(()=>{draft.intakeVersion='beginner';rerenderWizard()});
     assert.equal(await page.locator('#compiledPDF,.separate-uploads').count(),0);
     assert.equal(await page.locator('.upload-list .doc:visible').count(),4);
     assert.deepEqual(errors,[]);
     await page.close();
-    console.log('Compiled PDF, OCR, grouping, cancellation and Marathi passed',width);
+    console.log('Compiled PDF, OCR, background sorting, removal and Marathi passed',width);
   }
 }finally{await browser.close();}

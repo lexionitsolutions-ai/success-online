@@ -242,7 +242,7 @@ Object.assign(intakeWords, {
   "Pending amount": "बाकी रक्कम",
   "Enter cash received": "मिळालेली रोख रक्कम भरा",
   "Success Online Main Branch can pay online or record cash payments.": "सक्सेस ऑनलाइन मुख्य शाखा ऑनलाइन पैसे भरू शकते किंवा रोख पेमेंटची नोंद करू शकते.",
-  "A positive cash payment allows processing after documents finish uploading. Admin must confirm the full payment before the completed document can be received.": "रोख रक्कम भरल्यानंतर आणि कागदपत्रे अपलोड झाल्यानंतर अर्जाची प्रक्रिया सुरू होऊ शकते. पूर्ण झालेले कागदपत्र मिळवण्यापूर्वी अॅडमिनने संपूर्ण पेमेंटची खात्री करणे आवश्यक आहे.",
+  "A positive cash payment allows processing after documents finish uploading. Cash counts immediately. Full payment unlocks the completed document.": "रोख रक्कम भरल्यानंतर आणि कागदपत्रे अपलोड झाल्यानंतर अर्जाची प्रक्रिया सुरू होऊ शकते. पूर्ण झालेले कागदपत्र मिळवण्यापूर्वी अॅडमिनने संपूर्ण पेमेंटची खात्री करणे आवश्यक आहे.",
   "Admin Approved Payment Pending": "अॅडमिनने मंजूर केले — पैसे भरणे बाकी",
   "Processing approved by admin. Payment is still pending.": "अॅडमिनने प्रक्रियेला मंजुरी दिली आहे. अजून पैसे भरलेले नाहीत.",
   "Approve case with payment pending": "पैसे बाकी असताना अर्ज मंजूर करा",
@@ -613,10 +613,17 @@ async function openLinkedPayment() {
   await pay(caseId);
 }
 
+function customerRoute(){
+  return ['/customer','/customer/'].includes(globalThis.location?.pathname);
+}
 async function boot() {
   initMobileViewport();
   try {
     me = (await api('/api/me')).user;
+    if(Boolean(me.publicCustomer)!==customerRoute()){
+      me=null;
+      return renderLogin();
+    }
     if(me.publicCustomer) {view='cases';try {publicCaseId=sessionStorage.getItem('customer-case-'+me.id);} catch {}}
     await load();
     startCaseUpdatePolling();
@@ -661,6 +668,23 @@ function brandMark() {
   return '<span class="brand-logo-mark" data-language-preserve><img src="/assets/brand/success-online-mark.png" alt="" width="46" height="46" decoding="async"></span>';
 }
 function renderLogin() {
+  if(customerRoute()){
+    document.title='Customer services | Success Online';
+    app.innerHTML=`<section class="login auth-page">
+      <div class="auth-shell">
+        <aside class="auth-intro">
+          <div class="login-brand"><div class="login-logo-card"><img src="/assets/brand/success-online-logo.png" alt="Success Online" width="156" height="156"></div></div>
+          <div class="auth-story"><span class="auth-overline">Customer services</span><h2>Apply online.<br>Collect here.</h2><p>Upload your documents and pay online. Return here to download your completed document.</p></div>
+        </aside>
+        <div class="auth-access"><div class="login-form">
+          <div class="auth-welcome"><span class="auth-overline">Success Online</span><h1>Customer services</h1><p>Start a new application or collect a completed document.</p></div>
+          <button class="primary full" type="button" onclick="startPublicCase(this)">Create a Case</button>
+          <div class="auth-public-entry"><button type="button" class="quiet full public-download-button" onclick="openPublicDownloads()">Download Document</button><p>Use the mobile number on your application.</p></div>
+        </div></div>
+      </div>
+    </section>`;
+    return;
+  }
   app.innerHTML = `<section class="login auth-page">
     <div class="auth-shell">
       <aside class="auth-intro">
@@ -676,7 +700,7 @@ function renderLogin() {
           <label for="loginPassword">Password</label><div class="auth-input"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><input id="loginPassword" name="password" type="password" required autocomplete="current-password" placeholder="Enter your password"><button class="auth-password-toggle" type="button" aria-label="Show password" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
           <p class="auth-error" role="alert" hidden></p>
           <button class="primary full" type="submit">Sign in</button>
-          <div class="auth-public-entry"><button type="button" class="quiet full" onclick="startPublicCase(this)">Create a Case</button><button type="button" class="quiet full public-download-button" onclick="openPublicDownloads()">Download Document</button><p>No staff login needed. Upload documents and pay online.</p></div><p class="auth-help">Staff access? Contact your administrator.</p>
+          <p class="auth-help">Staff access? Contact your administrator.</p>
         </form>
         <p class="auth-access-foot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 3 4 6v6c0 5 8 9 8 9s8-4 8-9V6zM8 12l3 3 5-6"/></svg>Secure access for your team</p>
       </div>
@@ -722,7 +746,7 @@ function renderPublicReceipt() {
 }
 function publicReceiptHTML(item) {
   const paid=isPaymentSettled(item),waitingQuote=item.quote && !item.quote.amount,awaitingVerification=(item.payment?.status || item.payment_state)==='AWAITING_VERIFICATION';
-  return `<section class="public-receipt"><div class="public-receipt-card"><div class="side-brand">${brandMark()}<div><strong>Success Online</strong><span>Case submitted</span></div></div><h1>${h(item.ref)}</h1><p>${h(item.customer.name)} · ${h(item.service.name)}</p><p>${paid && isCompletedCase(item)?'Your completed document is ready. Use Download Document below.':paid?'Payment confirmed. Your application is with our team.':awaitingVerification?'Payment details received. Our team is verifying your payment.':waitingQuote?'Our team is reviewing your documents. The Pay button will appear here once the final amount is confirmed.':'Pay directly to submit your case for processing. Our team will verify your payment.'}</p>${!waitingQuote && !paid && !awaitingVerification?`<button class="primary full" onclick="pay('${item.id}')">Pay ${money(item.amounts.total)}</button>`:''}<button class="quiet full" onclick="saveCustomerReceipt()">Save receipt</button><button class="quiet full" onclick="openPublicDownloads('${h(item.customer.mobile)}')">Download Document</button>${item.reupload?.pending || ['Correction Required','Customer Action Required'].includes(item.status)?`<p>${h(item.reupload?.reason || 'Our team has requested corrected documents.')}</p><button class="quiet full" onclick="openCase('${item.id}')">Upload requested documents</button>`:''}<button class="text-button" onclick="backToPublicLogin()">Back to login</button></div></section>`;
+  return `<section class="public-receipt"><div class="public-receipt-card"><div class="side-brand">${brandMark()}<div><strong>Success Online</strong><span>Case submitted</span></div></div><h1>${h(item.ref)}</h1><p>${h(item.customer.name)} · ${h(item.service.name)}</p><p>${paid && isCompletedCase(item)?'Your completed document is ready. Use Download Document below.':paid?'Payment confirmed. Your application is with our team.':awaitingVerification?'Payment details received. Our team is verifying your payment.':waitingQuote?'Our team is reviewing your documents. The Pay button will appear here once the final amount is confirmed.':'Pay directly to submit your case for processing. Our team will verify your payment.'}</p>${!waitingQuote && !paid && !awaitingVerification?`<button class="primary full" onclick="pay('${item.id}')">Pay ${money(item.amounts.total)}</button>`:''}<button class="quiet full" onclick="saveCustomerReceipt()">Save receipt</button><button class="quiet full" onclick="openPublicDownloads('${h(item.customer.mobile)}')">Download Document</button>${item.reupload?.pending || ['Correction Required','Customer Action Required'].includes(item.status)?`<p>${h(item.reupload?.reason || 'Our team has requested corrected documents.')}</p><button class="quiet full" onclick="openCase('${item.id}')">Upload requested documents</button>`:''}<button class="text-button" onclick="backToPublicLogin()">Back to customer services</button></div></section>`;
 }
 function saveCustomerReceipt() {
   const item=cases.find(c=>c.id===publicCaseId);if(!item) return;
@@ -808,6 +832,11 @@ function statusClass(status) {
   return 'neutral';
 }
 function statusLabel(status) { return ({'Awaiting Payment':'Unpaid Payment','Assigned':'Case Accepted','Document Review':'Documents Under Review','Ready to Submit':'Documents OK','Correction Required':'Documents Pending','Awaiting Documents':'Documents Pending','Customer Action Required':'Documents Pending','Submitted to Official Portal':'Application Submitted','Under Government Review':'Application Submitted','Rejected':'Application Rejected','Document Received':'Completion Document Pending','Closed':'Application Complete','Delivered':'Application Complete'})[status] || status; }
+function casePaymentBadge(item){
+  if(!item.cashPayment)return statusBadge(item.payment?.status || item.payment_state);
+  const cash=(item.cashReceipts||[]).filter(p=>p.method==='Cash' && p.status==='PAID').reduce((sum,p)=>sum+p.amount,0);
+  return statusBadge(item.cashPayment.releaseAllowed && cash>=item.cashPayment.total?'Paid in cash':item.payment_state);
+}
 function statusBadge(status) { const label=({paid:'Paid',partially_paid:'Partially paid',unpaid:'Unpaid',missing:'Missing',complete:'Complete'})[status]||status;return `<span class="badge ${statusClass(status)}">${h(statusLabel(label))}</span>`; }
 
 function metricCard(label, value, detail, tone = '', symbol = '') {
@@ -1019,7 +1048,7 @@ function caseTable(rows, completed = false) {
     <td><strong><button class="case-link" onclick="event.stopPropagation();openCase('${item.id}')" aria-label="Open request ${h(item.ref)}"><i class="case-update-dot" data-case-update="${item.id}" ${caseNotifications.some(notice => notice.caseId === item.id) ? '' : 'hidden'} title="Unread case update" aria-hidden="true"></i>${h(item.ref)}</button></strong><small>${item.syntheticTest ? 'SYNTHETIC TEST ? No payment required' : h(item.priority)}</small></td>
     <td><strong>${h(item.customer.name)}</strong><small>${h(item.customer.mobile)}</small></td>
     <td>${h(item.service.name)}<small>${h(item.variant.name)}</small></td>
-    <td>${statusBadge(item.status)}${item.governmentTracking?.status?`<small class="government-status-summary" data-language-preserve>Government: ${h(item.governmentTracking.status)}</small>`:''}${hasPendingApproval(item) && item.status!=='Admin Approved Payment Pending' ? statusBadge('Admin Approved Payment Pending') : ''}${item.quote && !item.quote.submittedAt && item.uploads ? `<small>${item.uploads.completed} / ${item.uploads.total} files saved${item.pendingUploads?.length ? ' ? Uploads need attention' : ''}</small>` : ''}</td><td>${statusBadge(item.payment?.status || item.payment_state)}<small>${item.quote && !item.quote.amount ? 'Price after review' : money(item.amounts.total)}</small>${item.quote?.amount && !isPaymentConfirmed(item) && ['sales','admin'].includes(me.role) ? `<a href="/?pay=${encodeURIComponent(item.id)}" onclick="event.stopPropagation();event.preventDefault();pay('${item.id}')">Pay ${money(item.amounts.total)}</a>` : ''}<small>${h(item.payment?.gateway_order_id || '')}</small></td>
+    <td>${statusBadge(item.status)}${item.governmentTracking?.status?`<small class="government-status-summary" data-language-preserve>Government: ${h(item.governmentTracking.status)}</small>`:''}${hasPendingApproval(item) && item.status!=='Admin Approved Payment Pending' ? statusBadge('Admin Approved Payment Pending') : ''}${item.quote && !item.quote.submittedAt && item.uploads ? `<small>${item.uploads.completed} / ${item.uploads.total} files saved${item.pendingUploads?.length ? ' ? Uploads need attention' : ''}</small>` : ''}</td><td>${casePaymentBadge(item)}<small>${item.quote && !item.quote.amount ? 'Price after review' : money(item.amounts.total)}</small>${item.quote?.amount && !isPaymentConfirmed(item) && ['sales','admin'].includes(me.role) ? `<a href="/?pay=${encodeURIComponent(item.id)}" onclick="event.stopPropagation();event.preventDefault();pay('${item.id}')">Pay ${money(item.amounts.total)}</a>` : ''}<small>${h(item.payment?.gateway_order_id || '')}</small></td>
     <td>${h(item.backoffice?.name || 'Unassigned')}</td>${me?.role==='sales'?'':`<td data-language-preserve>${h(item.sales?.publicCustomer?'Customer':item.sales?.username || 'Unassigned')}</td>`}<td>${dateTime(item.updated_at)}</td>
     ${completed ? `<td class="completed-download-cell">${item.received_document ? `<a class="completed-download" href="${h(item.received_document.download_url)}" download onclick="event.stopPropagation()" aria-label="Download completed document for ${h(item.ref)}">${icon('download')}<span>Download</span></a>` : item.cashPayment && !item.cashPayment.releaseAllowed ? `<button class="quiet" onclick="event.stopPropagation();openCase('${item.id}')">Pay pending amount</button>` : '<span class="muted">Not available</span>'}</td>` : ''}
     ${me?.role==='admin' && !completed ? `<td onclick="event.stopPropagation()">${canApprovePendingCase(item) ? `<button class="primary" onclick="openCaseApproval('${item.id}')">Approve Case</button>` : hasPendingApproval(item) ? statusBadge('Admin Approved Payment Pending') : item.quote && !item.quote.amount && !isPaymentSettled(item) ? '<small>Set case price first</small>' : '<span class="muted">?</span>'}</td>` : ''}
@@ -1363,7 +1392,8 @@ function intakeDocuments(service,variant) {
   const required=docs.filter(d=>d.required);
   const selected=required.filter(d=>draft.docs[d.label]).length;
   const list=`<div class="upload-list">${wizardDocumentUploads(service,docs)}</div>`;
-  const header=`<h3>Documents</h3><p class="muted">${selected} of ${required.length} required documents selected. Upload every required document to continue.</p>`;
+  const compiled=draft.docs['Other Documents']?.pages || [];
+  const header=compiled.length ? `<h3>Documents</h3><p>${compiled.length} pages ready. Sorting runs in the background after submission. Back office can organize unmatched pages under Other Documents.</p>${compiled.map((_,i)=>`<button type="button" class="quiet" onclick="removeDraftPage('Other%20Documents',${i})">Remove page ${i+1}</button>`).join('')}` : `<h3>Documents</h3><p class="muted">${selected} of ${required.length} required documents selected. Upload every required document to continue.</p>`;
   if(draft.intakeVersion==='beginner')return header+list;
   return header+`<section class="compiled-intake"><div><h3>Upload Compiled PDF</h3><p>Select PDFs and gallery photos together. Use one document per page or photo.</p><small>30 MB total · 40 pages or photos · Take live photos separately.</small></div>
     <input type="file" accept=".pdf,application/pdf,image/jpeg,image/png,image/webp" multiple id="compiledPDF" hidden onchange="addCompiledPDF(this)">
@@ -1381,7 +1411,7 @@ function refreshIntakeDocuments(service,variant) {
     holder.innerHTML=intakeDocuments(service,variant);
     applyIntakeLanguage();
   }
-  document.querySelector('#wizard .form-actions .primary').disabled=docs.some(d=>d.required&&!draft.docs[d.label]);
+  document.querySelector('#wizard .form-actions .primary').disabled=draftMissing().length>0;
 }
 function wizardDocumentUploads(service, docs) {
   const cards = items => items.map(item => `<div class="doc"><span><strong>${h(item.displayLabel || item.label)}</strong><small>${h(item.note || (item.required ? 'Required document' : 'Optional supporting document'))}</small>${documentTemplateLink(item)}${highlightedDocumentNotes(item)}<em>${h(draft.docs[item.label]?.pages ? `${draft.docs[item.label].pages.length} pages selected` : draft.docs[item.label]?.fileName || 'Not selected')}</em></span>${uploadControls(encodeURIComponent(item.label))}${draft.docs[item.label] && !draft.docs[item.label].pages ? `<ul class="selected-pages"><li><span>${h(draft.docs[item.label].fileName)}</span><button type="button" class="quiet" onclick="previewDraftDocument('${encodeURIComponent(item.label)}')">Preview</button><button type="button" class="quiet" onclick="removeDraftDocument('${encodeURIComponent(item.label)}')" aria-label="Remove ${h(item.label)}">Remove</button></li></ul>` : ''}${draft.docs[item.label]?.pages ? `<ul class="selected-pages">${draft.docs[item.label].pages.map((page,index) => `<li><span>Page ${index+1}: ${h(page.fileName)}</span><button type="button" class="quiet" onclick="previewDraftDocument('${encodeURIComponent(item.label)}',${index})">Preview</button><button type="button" class="quiet" onclick="removeDraftPage('${encodeURIComponent(item.label)}',${index})" aria-label="Remove page ${index+1}">Remove</button></li>`).join('')}</ul>` : ''}</div>`).join('');
@@ -1601,13 +1631,13 @@ function saveStep2() {
   draft.serviceId = document.querySelector('#service').value;
   if(draftMissing().length)return toast('Upload all required documents to continue');
   const allowed=new Set(applicableDocuments(variant.documents || [],answers).map(d=>d.label));
-  draft.docs=Object.fromEntries(Object.entries(draft.docs).filter(([label])=>allowed.has(label)));
+  draft.docs=Object.fromEntries(Object.entries(draft.docs).filter(([label])=>allowed.has(label)||label==='Other Documents'));
   draft.step = 3;
   rerenderWizard();
 }
 function draftMissing() {
   const variant = services.find(s => s.id === draft.serviceId)?.variants.find(v => v.id === draft.variantId);
-  return applicableDocuments(variant?.documents || [], draft.details).filter(d => d.required && !draft.docs[d.label]);
+  return applicableDocuments(variant?.documents || [], draft.details).filter(d => d.required && !draft.docs[d.label] && (!draft.docs['Other Documents'] || /live photo|लाइव्ह फोटो/i.test([d.label,d.displayLabel,d.note].join(' '))));
 }
 function wizardBack(step) {
   if (draft.step === 2) {
@@ -1748,10 +1778,10 @@ async function addCompiledPDF(input) {
     const results=await sortPDF(files,docs,intakeLanguage==='mr');
     if(!results || current!==draft)return;
     const next={...draft.docs};
-    for(const {label,file} of results){
+    for(const {label,file,suggestion,scan} of results){
       validateFile(file);
       const existing=next[label];
-      const page={fileName:file.name,mimeType:file.type,size:file.size,...(cloudUploads?{file}:{content:await fileAsBase64(file)})};
+      const page={fileName:'Other '+((existing?.pages.length||0)+1)+'.jpg',mimeType:file.type,size:file.size,suggestion,scan,file,...(cloudUploads?{}:{content:await fileAsBase64(file)})};
       next[label]={pages:[...(existing?.pages || (existing?[existing]:[])),page]};
     }
     if(current===draft){draft.docs=next;const separate=document.querySelector('.separate-uploads');if(separate)separate.open=true;}
@@ -1849,7 +1879,7 @@ function renderBackgroundUploads() {
   document.querySelector('#backgroundUploads')?.remove();
   const jobs = [...uploadJobs.values()].filter(job=>job.ownerId===me?.id);
   if (!jobs.length) return;
-  document.body.insertAdjacentHTML('beforeend',`<details id="backgroundUploads" class="background-uploads" ${jobs.some(job=>job.state==='error')?'open':''}><summary>Document uploads · ${jobs.length} case${jobs.length===1?'':'s'}</summary><p>You can keep working. Uploads resume in this browser after a refresh.</p>${jobs.map(job=>`<div class="background-upload-job"><strong>${h(job.ref)}</strong><span role="status">${job.files.filter(file=>file.documentId).length} / ${job.files.length} files uploaded${job.state==='error'?' — needs retry':''}</span>${job.error?`<p>${h(job.error)}</p>`:''}${job.state==='error'?`<button type="button" class="quiet" onclick="retryUploadJob('${job.id}')">Retry uploads</button>`:''}</div>`).join('')}</details>`);
+  document.body.insertAdjacentHTML('beforeend',`<details id="backgroundUploads" class="background-uploads" ${jobs.some(job=>job.state==='error')?'open':''}><summary>Document uploads · ${jobs.length} case${jobs.length===1?'':'s'}</summary><p>You can keep working. Uploads resume in this browser after a refresh.</p>${jobs.map(job=>`<div class="background-upload-job"><strong>${h(job.ref)}</strong><span role="status">${job.files.filter(file=>file.documentId).length} / ${job.files.length} files uploaded${job.sorting?' · Sorting documents':''}${job.state==='error'?' — needs retry':''}</span>${job.error?`<p>${h(job.error)}</p>`:''}${job.state==='error'?`<button type="button" class="quiet" onclick="retryUploadJob('${job.id}')">Retry uploads</button>`:''}</div>`).join('')}</details>`);
 }
 async function restoreUploadJobs() {
   if (!me?.id || restoredUploadOwner===me.id) return;
@@ -1870,7 +1900,24 @@ async function runUploadJob(id) {
   renderBackgroundUploads();
   let cursor=0, failure;
   const chains=new Map();
+  let reader;
   try {
+    // A single OCR worker runs alongside the bounded upload pool. A retry can
+    // resume recognition even when the original file has already reached storage.
+    const recognize=async()=>{
+      const scans=job.files.filter(f=>f.document.scan && !f.document.suggestion);
+      if(!scans.length)return;
+      job.sorting=true;renderBackgroundUploads();
+      try {
+        reader=(await import('/compiled-pdf.js')).backgroundReader(job.checklist);
+        for(const {document:page} of scans){
+          if(job.cancelled || failure || me?.id!==job.ownerId)break;
+          page.suggestion=await reader.identify(page.file);
+          page.scan=false;
+        }
+      } catch { /* Unavailable OCR leaves scans in Other Documents. */ }
+      finally {job.sorting=false;renderBackgroundUploads();}
+    };
     const worker=async()=>{
       while(cursor<job.files.length && me?.id===job.ownerId && !job.cancelled) {
         const file=job.files[cursor++];
@@ -1898,22 +1945,23 @@ async function runUploadJob(id) {
         try {await transfer;} catch(error){failure ||= error;}
       }
     };
-    await Promise.all(Array.from({length:Math.min(3,job.files.length)},worker));
+    await Promise.all([recognize(),...Array.from({length:Math.min(3,job.files.length)},worker)]);
     if(job.cancelled) return;
     if(me?.id!==job.ownerId)throw new Error('Sign in to the original account to resume these uploads.');
     if(failure)throw failure;
-    const result=await api(`/api/cases/${job.id}/finish-uploads`,{method:'POST',body:{}});
+    const result=await api(`/api/cases/${job.id}/finish-uploads`,{method:'POST',body:{suggestions:Object.fromEntries(job.files.map(f=>[f.key,f.document.suggestion]))}});
     if(!result.case?.uploads?.complete)throw new Error('Uploads have not been confirmed. Retry to finish this case.');
     if(job.submitReview) await api(`/api/cases/${job.id}/submit-review`,{method:'POST',body:{}});
     await deleteUploadJob(job.id);
     uploadJobs.delete(job.id);
-    toast(job.submitReview ? `Documents for ${job.ref} submitted to back office for pricing.` : `All Documents uploaded for ${job.ref}. The case reaches operations after payment is verified.`);
+    toast(job.submitReview ? `Documents for ${job.ref} submitted to back office for pricing.` : `All Documents uploaded for ${job.ref}. The case reaches operations once payment requirements are met.`);
     void refreshCaseUpdates();
   } catch(error) {
     if(job.cancelled) return;
     job.state='error';job.error=error.message;
     try{await saveUploadJob(job);}catch{}
   } finally {
+    reader?.close();job.sorting=false;
     runningUploadJobs.delete(id);renderBackgroundUploads();
     const next=[...uploadJobs.values()].find(job=>job.ownerId===me?.id && job.state==='queued');
     if(next)void runUploadJob(next.id);
@@ -1941,13 +1989,13 @@ async function submitCase(nextAction='pay') {
   try {
     const allowed = new Set(applicableDocuments(services.find(s=>s.id===intake.serviceId)?.variants.find(v=>v.id===intake.variantId)?.documents || [], intake.details).map(doc=>doc.label));
     intake.clientRequestId ||= crypto.randomUUID();
-    const files = Object.entries(intake.docs).filter(([type])=>allowed.has(type)).flatMap(([docType,doc])=>(doc.pages || [doc]).map(document=>({key:document.uploadKey ||= crypto.randomUUID(),docType,document})));
+    const files = Object.entries(intake.docs).filter(([type])=>allowed.has(type)||type==='Other Documents').flatMap(([docType,doc])=>(doc.pages || [doc]).map(document=>({key:document.uploadKey ||= crypto.randomUUID(),docType,document})));
     const uploadManifest = files.map(({key,docType,document})=>({key,docType,fileName:document.fileName,mimeType:document.mimeType,size:document.size}));
     // Confirm durable browser storage before creating a case or closing its form.
     await openUploadQueueDB();
     const created = intake.createdCase || (await api('/api/cases',{method:'POST',body:{...(me.discountsAllowed && !['passport','pf-assistance','ration-card'].includes(services.find(s=>s.id===intake.serviceId)?.slug)?{discount:Math.round(Number(intake.discount || 0)*100),additionalPayment:Math.round(Number(intake.additionalPayment || 0)*100)}:{}),customer:intake.customer,variantId:intake.variantId,details:intake.details,consent:true,clientRequestId:intake.clientRequestId,uploadManifest,...(me.cashPaymentsAllowed && intake.paymentMethod==='cash'?{cashPayment:{amount:Math.round(Number(intake.cashAmount)*100)}}:{})}})).case;
     intake.createdCase = created;
-    const job = {id:created.id,ref:created.ref,ownerId:me.id,files,submitReview:needsQuote,cloud:cloudUploads,state:'queued'};
+    const job = {id:created.id,ref:created.ref,ownerId:me.id,files,checklist:applicableDocuments(created.variant?.documents || [],intake.details),submitReview:needsQuote,cloud:cloudUploads,state:'queued'};
     await saveUploadJob(job);
     uploadJobs.set(job.id,job);
     setDrawerBusy(); closeDrawer();
@@ -1994,20 +2042,34 @@ function groupedDocumentCards(requirements, card) {
   const sections = [...new Set(requirements.map(requirement => requirement.section || 'Other Documents'))];
   return sections.map(section => `<section class="caste-document-section"><h3>${h(section)}</h3><div class="upload-list">${requirements.filter(requirement => (requirement.section || 'Other Documents') === section).map(card).join('')}</div></section>`).join('');
 }
+function classificationControls(item,doc,targets){
+  if(!['admin','backoffice'].includes(me.role) || !item.compiledIds?.includes(doc.id) || ['Closed','Delivered','Cancelled'].includes(item.status))return '';
+  return `<details><summary>Move or rename</summary><label>Document type<select>${targets.filter(d=>!/live photo|लाइव्ह फोटो/i.test([d.label,d.displayLabel,d.note].join(' '))).map(d=>`<option value="${h(d.label)}" ${doc.doc_type===d.label?'selected':''}>${h(d.displayLabel||d.label)}</option>`).join('')}</select></label><label>File name<input maxlength="120" placeholder="Use document type"></label><button type="button" onclick="classifyDocument(this,'${item.id}','${doc.id}')">Save</button></details>`;
+}
+window.classifyDocument=async(button,id,documentId)=>{
+  const box=button.closest('details');
+  button.disabled=true;
+  try {
+    await api('/api/cases/'+id+'/classify-document',{method:'POST',body:{documentId,label:box.querySelector('select').value,name:box.querySelector('input').value}});
+    await openCase(id);
+  }catch(error){toast(error.message);button.disabled=false;}
+};
 function documentChecklist(item, documents) {
   const active = documents.filter(document => document.state !== 'replaced');
   const reupload = item.reupload || {};
-  return groupedDocumentCards(applicableDocuments(item.variant.documents || [], item.details || {}), requirement => {
+  const targets=applicableDocuments(item.variant.documents || [],item.details || {});
+  const groups=active.some(d=>d.doc_type==='Other Documents')?[{label:'Other Documents'},...targets]:targets;
+  return groupedDocumentCards(groups, requirement => {
     const uploaded = active.filter(document => document.doc_type === requirement.label);
     const requested = reupload.pending && reupload.requestedTypes?.includes(requirement.label);
     const pending = uploaded.some(doc => reupload.pendingDocumentIds?.includes(doc.id));
     const submitted = uploaded.some(doc => reupload.submittedDocumentIds?.includes(doc.id) || (!reupload.pending && doc.version > 1));
-    const editable = !['Closed','Delivered','Cancelled'].includes(item.status);
+    const editable = requirement.label!=='Other Documents' && !['Closed','Delivered','Cancelled'].includes(item.status);
     const highlight = pending ? 'doc-reuploaded-pending' : requested ? 'doc-reupload-requested' : submitted ? 'doc-reuploaded-submitted' : '';
     return `<div class="doc ${highlight}"><span><strong>${h(requirement.displayLabel || requirement.label)}</strong>${requirement.note ? `<small>${h(requirement.note)}</small>` : ''}${documentTemplateLink(requirement)}${highlightedDocumentNotes(requirement)}<small>${uploaded.length ? `${uploaded.length} files uploaded` : requirement.required ? 'Required document missing' : 'Optional supporting document'}</small>${requested && !pending ? '<span class="reupload-tag is-requested">Reupload requested</span>' : ''}${statusBadge(uploaded.length ? 'Uploaded' : requirement.required ? 'Missing' : 'Optional')}${uploaded.map((doc,index) => {
       const isPending = reupload.pendingDocumentIds?.includes(doc.id);
       const isSubmitted = reupload.submittedDocumentIds?.includes(doc.id) && !(requested && !isPending);
-      return `<span class="document-file" data-document-id="${h(doc.id)}">${uploaded.length > 1 ? `<small>File ${index+1}</small>` : ''}<span class="document-file-name">${h(doc.file_name || requirement.label)}</span>${isPending ? '<span class="reupload-tag is-pending">Reuploaded &middot; not submitted</span>' : isSubmitted ? '<span class="reupload-tag is-submitted">Reuploaded &middot; submitted for review</span>' : doc.version > 1 && !reupload.pending ? '<span class="reupload-tag is-submitted">Reuploaded document</span>' : ''}${documentActions(item,doc)}</span>`;
+      return `<span class="document-file" data-document-id="${h(doc.id)}">${uploaded.length > 1 ? `<small>File ${index+1}</small>` : ''}<span class="document-file-name">${h(doc.file_name || requirement.label)}</span>${isPending ? '<span class="reupload-tag is-pending">Reuploaded &middot; not submitted</span>' : isSubmitted ? '<span class="reupload-tag is-submitted">Reuploaded &middot; submitted for review</span>' : doc.version > 1 && !reupload.pending ? '<span class="reupload-tag is-submitted">Reuploaded document</span>' : ''}${documentActions(item,doc)}${classificationControls(item,doc,targets)}</span>`;
     }).join('')}</span>${editable ? `<span class="document-upload-actions">${uploadControls(encodeURIComponent(requirement.label), item.id)}${['backoffice','admin'].includes(me.role) ? `<button type="button" class="quiet request-reupload-button" onclick="showReuploadRequest('${item.id}','${encodeURIComponent(requirement.label)}',this)">Request reupload</button>` : ''}</span>` : ''}</div>`;
   });
 }
@@ -2234,10 +2296,10 @@ function receivedDocumentPanel(item, documents) {
 function cashCasePanel(item) {
   const state=item.cashPayment,canRecord=me.cashPaymentsAllowed && me.id===item.sales?.id;
   const completed=isCompletedCase(item);
-  return `<section class="detail-section cash-case-panel"><h3>Cash and balance payments</h3><dl class="cash-payment-totals"><div><dt>Total payable</dt><dd>${money(state.total)}</dd></div><div><dt>Amount paid / recorded</dt><dd>${money(state.recordedPaid)}</dd></div><div><dt>Admin-confirmed amount</dt><dd>${money(state.confirmedPaid)}</dd></div><div><dt>Awaiting admin confirmation</dt><dd>${money(state.awaitingVerification)}</dd></div><div><dt>Pending amount to confirm</dt><dd>${money(state.pendingAmount)}</dd></div><div><dt>Remaining amount to pay</dt><dd>${money(state.amountToPay)}</dd></div></dl>
-    ${!state.releaseAllowed?`<div class="cash-document-lock" role="status"><strong>${completed?'Pay the pending amount to receive the document':'Completed document remains locked until full payment'}</strong><p>${state.amountToPay?`Pay ${money(state.amountToPay)} by cash or UPI. `:''}${state.awaitingVerification?`${money(state.awaitingVerification)} is awaiting admin confirmation. `:''}The document becomes available after admin confirms the full payment.</p></div>`:'<p class="cash-payment-success">Full payment confirmed by admin. Completed documents are available once submitted by backoffice.</p>'}
+  return `<section class="detail-section cash-case-panel"><h3>Cash and balance payments</h3><dl class="cash-payment-totals"><div><dt>Total payable</dt><dd>${money(state.total)}</dd></div><div><dt>Amount paid / recorded</dt><dd>${money(state.recordedPaid)}</dd></div><div><dt>Confirmed amount</dt><dd>${money(state.confirmedPaid)}</dd></div><div><dt>Awaiting admin confirmation</dt><dd>${money(state.awaitingVerification)}</dd></div><div><dt>Pending amount to confirm</dt><dd>${money(state.pendingAmount)}</dd></div><div><dt>Remaining amount to pay</dt><dd>${money(state.amountToPay)}</dd></div></dl>
+    ${!state.releaseAllowed?`<div class="cash-document-lock" role="status"><strong>${completed?'Pay the pending amount to receive the document':'Completed document remains locked until full payment'}</strong><p>${state.amountToPay?`Pay ${money(state.amountToPay)} by cash or UPI. `:''}${state.awaitingVerification?`${money(state.awaitingVerification)} is awaiting admin confirmation. `:''}The document becomes available after full payment.</p></div>`:'<p class="cash-payment-success">Full payment confirmed. Completed documents are available once submitted by backoffice.</p>'}
     ${canRecord && state.amountToPay>0 && item.status!=='Cancelled'?`<form class="cash-balance-form" data-request-id="${crypto.randomUUID()}" onsubmit="recordCashBalance(event,'${item.id}')"><label>Cash amount paid (₹)<input name="amount" type="number" required min="0.01" step="0.01" max="${(state.amountToPay/100).toFixed(2)}" value="${(state.amountToPay/100).toFixed(2)}"></label><button class="primary">Record cash payment</button></form><button class="cash-upi-button" onclick="pay('${item.id}')">Pay ${money(state.amountToPay)} online with UPI</button>`:''}
-    <h4>Payment history</h4><div class="cash-receipts">${(item.cashReceipts || []).map(p=>`<div><span><strong>${h(p.method)} · ${money(p.amount)}</strong><small>${dateTime(p.created_at)} · ${h(p.status==='PAID'?'Confirmed by admin':p.status==='AWAITING_VERIFICATION'?'Awaiting admin confirmation':p.status)}</small></span>${['admin','sales'].includes(me.role)?`<button class="quiet" onclick="showPayment('${p.id}')">${me.role==='admin' && p.status==='AWAITING_VERIFICATION'?'Review / confirm':'View'}</button>`:''}</div>`).join('') || '<p>No payments recorded.</p>'}</div></section>`;
+    <h4>Payment history</h4><div class="cash-receipts">${(item.cashReceipts || []).map(p=>`<div><span><strong>${h(p.method)} · ${money(p.amount)}</strong><small>${dateTime(p.created_at)} · ${h(p.status==='PAID'?(p.method==='Cash'?'Paid in cash':'Confirmed'):p.status==='AWAITING_VERIFICATION'?'Awaiting admin confirmation':p.status)}</small></span>${['admin','sales'].includes(me.role)?`<button class="quiet" onclick="showPayment('${p.id}')">${me.role==='admin' && p.status==='AWAITING_VERIFICATION'?'Review / confirm':'View'}</button>`:''}</div>`).join('') || '<p>No payments recorded.</p>'}</div></section>`;
 }
 async function recordCashBalance(event,caseId) {
   event.preventDefault();if(drawerBusy) return;
@@ -2250,7 +2312,7 @@ async function recordCashBalance(event,caseId) {
   } catch(error) {toast(error.message);} finally {setDrawerBusy();}
 }
 function cashReceiptHTML(p) {
-  return `<div class="cash-receipt-layout"><div class="drawer-head"><div><p class="eyebrow">Cash payment</p><h2>${money(p.amount)}</h2><p>${h(p.customer_name)} · ${h(p.case_ref)}</p></div><button class="quiet" onclick="closeDrawer()">Close</button></div><section class="detail-section"><h3>${p.status==='PAID'?'Cash receipt confirmed':p.status==='AWAITING_VERIFICATION'?'Awaiting admin confirmation':h(p.status)}</h3><p>Cash recorded for ${h(p.service_name)}. Confirm only money actually received. The completed document is released after the entire balance is confirmed.</p><p>Recorded: ${dateTime(p.created_at)}</p>${p.verified_at?`<p>Confirmed: ${dateTime(p.verified_at)}</p>`:''}${me.role==='admin' && p.status==='AWAITING_VERIFICATION'?`<button class="primary" onclick="paymentAction('verify',{})">Confirm cash received</button><form class="cash-balance-form" onsubmit="rejectCashReceipt(event)"><label>Reason to reject<input name="notes" required maxlength="1000"></label><button>Reject cash entry</button></form>`:''}${p.status==='PAID'?'<button onclick="downloadReceipt()">Download receipt</button>':''}<button class="quiet" onclick="closeDrawer();openCase('${p.case_id}')">Return to case / balance</button></section></div>`;
+  return `<div class="cash-receipt-layout"><div class="drawer-head"><div><p class="eyebrow">Cash payment</p><h2>${money(p.amount)}</h2><p>${h(p.customer_name)} · ${h(p.case_ref)}</p></div><button class="quiet" onclick="closeDrawer()">Close</button></div><section class="detail-section"><h3>${p.status==='PAID'?'Paid in cash':p.status==='AWAITING_VERIFICATION'?'Awaiting admin confirmation':h(p.status)}</h3><p>Cash recorded for ${h(p.service_name)}. Confirm only money actually received. The completed document is released after the entire balance is confirmed.</p><p>Recorded: ${dateTime(p.created_at)}</p>${p.verified_at?`<p>Confirmed: ${dateTime(p.verified_at)}</p>`:''}${me.role==='admin' && p.status==='AWAITING_VERIFICATION'?`<button class="primary" onclick="paymentAction('verify',{})">Confirm cash received</button><form class="cash-balance-form" onsubmit="rejectCashReceipt(event)"><label>Reason to reject<input name="notes" required maxlength="1000"></label><button>Reject cash entry</button></form>`:''}${p.status==='PAID'?'<button onclick="downloadReceipt()">Download receipt</button>':''}<button class="quiet" onclick="closeDrawer();openCase('${p.case_id}')">Return to case / balance</button></section></div>`;
 }
 function rejectCashReceipt(event) {event.preventDefault();return paymentAction('reject',{notes:event.target.elements.notes.value});}
 const isQuoteService=item=>['passport','pf-assistance','ration-card'].includes(item.service?.slug) || ['Passport','PF Working (Provident Fund)','Ration Card'].includes(item.service?.name);
@@ -2561,7 +2623,7 @@ function caseDetail(item, documents, notes) {
   const priced = item.amounts.total > 0;
   return `<div class="drawer-head"><div><p class="eyebrow">${h(item.ref)}</p><h2 data-language-preserve>${h(item.customer.name)}</h2><p>${h(item.service.name)} · ${h(item.variant.name)}</p></div><div class="intake-header-actions">${languageToggle()}<button class="quiet" onclick="closeDrawer()">Close</button></div></div>
     ${item.publicCustomerContact ? '<p class="badge neutral">Customer</p>' : ''}${item.syntheticTest ? '<aside class="correction-notice"><strong>Synthetic acceptance test</strong><p>No real money has been received. Do not pay or submit this test case to a government portal.</p></aside>' : ''}
-    <div class="case-summary"><div><span>Status</span>${statusBadge(item.status)}</div><div><span>Payment</span>${statusBadge(item.payment_state)}</div><div><span>${priced ? 'Total' : 'Price'}</span><strong>${priced ? money(item.amounts.total) : 'To be confirmed'}</strong></div><div><span>Working Person</span><strong data-language-preserve>${h(item.backoffice?.name || 'Unassigned')}</strong></div></div>
+    <div class="case-summary"><div><span>Status</span>${statusBadge(item.status)}</div><div><span>Payment</span>${casePaymentBadge(item)}</div><div><span>${priced ? 'Total' : 'Price'}</span><strong>${priced ? money(item.amounts.total) : 'To be confirmed'}</strong></div><div><span>Working Person</span><strong data-language-preserve>${h(item.backoffice?.name || 'Unassigned')}</strong></div></div>
     ${serviceTimeline(item.service)}
     ${governmentTrackingPanel(item)}
     ${adminApprovalPanel(item)}
@@ -2925,7 +2987,7 @@ function renderCashPending() {
   if(cashPendingLoading) return '<p role="status">Loading pending balances…</p>';
   if(cashPendingError) return `<p role="alert">${h(cashPendingError)}</p><button onclick="setPaymentTab('cashPending')">Retry</button>`;
   const rows=cashPendingData?.cases || [],pending=rows.reduce((sum,c)=>sum+c.pending_amount,0);
-  return `<section class="cash-pending-panel"><div class="section-head"><div><h2>Cash pending payments</h2><p>Pay remaining balances whenever you are ready, including after work is completed. Final documents unlock after admin confirms full payment.</p></div><strong>${money(pending)} pending</strong></div><label class="cash-pending-search">Search cases<input type="search" value="${h(cashPendingSearch)}" placeholder="Customer, case number or services" oninput="filterCashPending(this.value)"></label><div id="cashPendingList" class="table-shell">${cashPendingTable()}</div></section>`;
+  return `<section class="cash-pending-panel"><div class="section-head"><div><h2>Cash pending payments</h2><p>Pay remaining balances whenever you are ready, including after work is completed. Final documents unlock after full payment.</p></div><strong>${money(pending)} pending</strong></div><label class="cash-pending-search">Search cases<input type="search" value="${h(cashPendingSearch)}" placeholder="Customer, case number or services" oninput="filterCashPending(this.value)"></label><div id="cashPendingList" class="table-shell">${cashPendingTable()}</div></section>`;
 }
 async function recordCashFromPending(event,caseId) {
   event.preventDefault();if(drawerBusy) return;
@@ -2933,7 +2995,7 @@ async function recordCashFromPending(event,caseId) {
   try {
     await api(`/api/cases/${caseId}/cash-payment`,{method:'POST',body:{amount:Math.round(Number(form.elements.amount.value)*100),requestId:form.dataset.requestId}});
     await loadCashPending();if(view==='payments')render();
-    toast('Cash payment recorded. Awaiting admin confirmation.');
+    toast('Paid in cash.');
   } catch(error) {toast(error.message);button.disabled=false;}
 }
 function paymentCaseRows() {
@@ -2950,7 +3012,7 @@ function paymentCaseRows() {
 function paymentTableRow(p) {
   const payable = batchEligible(p);
   const review = me.role === 'admin' && p.status === 'AWAITING_VERIFICATION' && !p.smsAutoConfirmEnabled;
-  const status = ({PENDING:'Unpaid',INITIATED:'Unpaid',AWAITING_VERIFICATION:'Under review',PAID:'Verified',CANCELLED:'Cancelled checkout',EXPIRED:'Expired checkout',FAILED:'Claim rejected',REFUNDED:'Refunded'})[p.status] || p.status;
+  const status = ({PENDING:'Unpaid',INITIATED:'Unpaid',AWAITING_VERIFICATION:'Under review',PAID:p.gateway==='cash'?'Paid in cash':'Verified',CANCELLED:'Cancelled checkout',EXPIRED:'Expired checkout',FAILED:'Claim rejected',REFUNDED:'Refunded'})[p.status] || p.status;
   const tone = p.status === 'PAID' ? 'success' : ['PENDING','INITIATED','AWAITING_VERIFICATION','FAILED'].includes(p.status) ? 'warning' : 'neutral';
   return `<tr class="${selectedPaymentCases.has(p.case_id) && payable ? 'payment-row-selected' : ''}">
     <td class="payment-select-cell">${payable ? `<input type="checkbox" data-payment-case="${h(p.case_id)}" aria-label="Select ${h(p.customer_name)} ${h(p.case_ref)}" onchange="selectPaymentCase('${p.case_id}',this.checked)" ${selectedPaymentCases.has(p.case_id)?'checked':''}>` : '<span class="payment-selection-unavailable" aria-label="Selection unavailable">&mdash;</span>'}</td>
@@ -3063,7 +3125,7 @@ async function showPayment(pid,payment=null) {
 }
 function cashCheckoutOptions(p) {
   if(!p.cashPaymentAllowed || !me?.cashPaymentsAllowed || p.batch) return '';
-  return `<section class="checkout-cash-choice"><h3>Choose payment method</h3><div class="checkout-cash-buttons"><button type="button" class="checkout-secondary" onclick="document.querySelector('#checkoutCashForm').hidden=true;document.querySelector('.upi-layout')?.scrollIntoView({block:'center',behavior:'smooth'})">Pay online</button><button type="button" class="checkout-primary" onclick="document.querySelector('#checkoutCashForm').hidden=false;document.querySelector('#checkoutCashForm input').focus()">Pay in cash</button></div><form id="checkoutCashForm" class="checkout-cash-form" hidden data-request-id="${crypto.randomUUID()}" onsubmit="recordCheckoutCash(event)"><label>Cash amount paid (₹)<input name="amount" type="number" required min="0.01" max="${(p.amount/100).toFixed(2)}" step="0.01" value="${(p.amount/100).toFixed(2)}" oninput="updateCheckoutCash(this.value,${p.amount})"></label><dl class="cash-payment-totals"><div><dt>Pending amount after this cash entry</dt><dd id="checkoutCashPending">${money(0)}</dd></div><div><dt>${p.cash_account?'Remaining balance':'Total payable'}</dt><dd>${money(p.amount)}</dd></div></dl><p>Admin must confirm cash received. Partial cash permits case processing; the completed document stays locked until the full payment is confirmed.</p><button class="checkout-primary">Record cash payment</button></form></section>`;
+  return `<section class="checkout-cash-choice"><h3>Choose payment method</h3><div class="checkout-cash-buttons"><button type="button" class="checkout-secondary" onclick="document.querySelector('#checkoutCashForm').hidden=true;document.querySelector('.upi-layout')?.scrollIntoView({block:'center',behavior:'smooth'})">Pay online</button><button type="button" class="checkout-primary" onclick="document.querySelector('#checkoutCashForm').hidden=false;document.querySelector('#checkoutCashForm input').focus()">Pay in cash</button></div><form id="checkoutCashForm" class="checkout-cash-form" hidden data-request-id="${crypto.randomUUID()}" onsubmit="recordCheckoutCash(event)"><label>Cash amount paid (₹)<input name="amount" type="number" required min="0.01" max="${(p.amount/100).toFixed(2)}" step="0.01" value="${(p.amount/100).toFixed(2)}" oninput="updateCheckoutCash(this.value,${p.amount})"></label><dl class="cash-payment-totals"><div><dt>Pending amount after this cash entry</dt><dd id="checkoutCashPending">${money(0)}</dd></div><div><dt>${p.cash_account?'Remaining balance':'Total payable'}</dt><dd>${money(p.amount)}</dd></div></dl><p>Cash counts immediately. Partial cash permits case processing; the completed document stays locked until the full payment is confirmed.</p><button class="checkout-primary">Record cash payment</button></form></section>`;
 }
 function updateCheckoutCash(value,total) {document.querySelector('#checkoutCashPending').textContent=money(Math.max(0,total-Math.round(Number(value)*100)));}
 async function recordCheckoutCash(event) {
@@ -3074,7 +3136,7 @@ async function recordCheckoutCash(event) {
   try {
     await api(`/api/cases/${caseId}/cash-payment`,{method:'POST',body});
     setDrawerBusy();closeDrawer();await openCase(caseId);void refreshCaseUpdates();
-    toast('Cash payment recorded. The case shows the remaining balance and admin confirmation status.');
+    toast('Paid in cash. The case shows any remaining balance.');
   } catch(error) {toast(error.message);} finally {setDrawerBusy();}
 }
 function checkoutHTML(p) {

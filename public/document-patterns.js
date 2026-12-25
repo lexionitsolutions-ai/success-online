@@ -1,7 +1,6 @@
-﻿// Only suggest a category when the page and the active checklist agree.
+// Only suggest a category when the page and the active checklist agree.
 const rules = [
   [/aadhaar|aadhar|आधार कार्ड|uidai|unique identification authority|\b(?:xxxx|\d{4})[ -](?:xxxx|\d{4})[ -]\d{4}\b/i,/aadhaar|aadhar|आधार/i],
-  [/permanent account number|स्थायी खाता|pan card|\b[a-z]{5}\d{4}[a-z]\b/i,/\bpan\b|पॅन/i],
   [/passport|पासपोर्ट|पारपत्र|p<ind/i,/passport|पासपोर्ट/i],
   [/ration card|शिधापत्रिका|रेशन कार्ड|public distribution system/i,/ration card|शिधापत्रिका/i],
   [/form\s*(?:no\.?\s*)?16\b|income tax return|\bitr(?:[- ]?\d)?\b|आयकर विवरण/i,/form 16|\bitr\b/i],
@@ -36,7 +35,15 @@ export function eligible(doc) {
 }
 export function suggest(text,docs) {
   const cleaned=text.normalize('NFKC').replace(/\s+/g,' ').trim();
+  const panNumber=/\b(?:[a-z][\s-]*){5}(?:\d[\s-]*){4}[a-z]\b/i;
+  const panLabel=/\bpan(?:\s*card)?\b|पॅन|पैन/i;
+  const financialRecord=/income tax return|form\s*16|salary slip|pay slip|\bitr[- ]?\d?\b/i.test(cleaned);
+  if (!financialRecord && (/permanent\s+account\s+(?:number|no\b)|स्थायी खाता|स्थायी लेखा|income\s*tax\s*department.*gov(?:ernment|t).*india/i.test(cleaned) || panNumber.test(cleaned))) {
+    const targets=docs.filter(d=>eligible(d)&&panLabel.test(d.label));
+    return targets.length===1 ? targets[0].label : '';
+  }
   const matches=rules.filter(([pattern])=>pattern.test(cleaned));
+  if(/\bpan[\s-]*card\b|पॅन कार्ड|पैन कार्ड/i.test(cleaned)) matches.push([null,panLabel]);
   if(matches.length!==1) return '';
   const choices=docs.filter(doc=>eligible(doc)&&matches[0][1].test(doc.label));
   return choices.length===1 ? choices[0].label : '';

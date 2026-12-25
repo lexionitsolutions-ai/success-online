@@ -26,6 +26,11 @@ test('public customers complete paid intake, remain isolated, and receive final 
     await new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(Error(errors || 'Startup timed out')),15000);child.stdout.on('data',d=>{if(String(d).includes('running')){clearTimeout(timer);resolve();}});child.once('exit',()=>{clearTimeout(timer);reject(Error(errors));});});
     async function request(path,{cookie,body,method=body?'POST':'GET'}={}) {const response=await fetch(origin+path,{method,headers:{'content-type':'application/json',...(cookie?{cookie}:{})},body:body?JSON.stringify(body):undefined});return {response,status:response.status,data:await response.json().catch(()=>({}))};}
     async function ok(path,options) {const r=await request(path,options);assert.ok(r.response.ok,`${path}: ${r.status} ${JSON.stringify(r.data)}`);return r.data;}
+    for(const route of ['/','/customer','/customer/']){
+      const page=await fetch(origin+route);
+      assert.equal(page.status,200);
+      assert.match(await page.text(),/src="\/script.js"/);
+    }
     const cookieOf=r=>r.response.headers.get('set-cookie').split(';')[0];
     const login=async username=>cookieOf(await request('/api/login',{body:{username,password:'Demo@12345'}}));
     const admin=await login('admin01'),office=await login('backoffice01'),sales=await login('sales01');
