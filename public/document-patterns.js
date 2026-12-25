@@ -1,4 +1,4 @@
-// Only suggest a category when the page and the active checklist agree.
+// Prefer the active checklist. A clearly identified PAN can also be supplemental.
 const rules = [
   [/aadhaar|aadhar|आधार कार्ड|uidai|unique identification authority|\b(?:xxxx|\d{4})[ -](?:xxxx|\d{4})[ -]\d{4}\b/i,/aadhaar|aadhar|आधार/i],
   [/passport|पासपोर्ट|पारपत्र|p<ind/i,/passport|पासपोर्ट/i],
@@ -33,17 +33,28 @@ const rules = [
 export function eligible(doc) {
   return !/live photo|लाइव्ह फोटो/i.test([doc.label,doc.displayLabel,doc.note].join(' '));
 }
+export const panLabel=/\bpan(?:\s*card)?\b|पॅन|पैन/i;
+function panTarget(docs){
+  const targets=docs.filter(d=>eligible(d)&&panLabel.test(d.label));
+  if(!targets.length)return 'PAN Card';
+  return targets.length===1?targets[0].label:'';
+}
 export function suggest(text,docs) {
   const cleaned=text.normalize('NFKC').replace(/\s+/g,' ').trim();
   const panNumber=/\b(?:[a-z][\s-]*){5}(?:\d[\s-]*){4}[a-z]\b/i;
-  const panLabel=/\bpan(?:\s*card)?\b|पॅन|पैन/i;
   const financialRecord=/income tax return|form\s*16|salary slip|pay slip|\bitr[- ]?\d?\b/i.test(cleaned);
-  if (!financialRecord && (/permanent\s+account\s+(?:number|no\b)|स्थायी खाता|स्थायी लेखा|income\s*tax\s*department.*gov(?:ernment|t).*india/i.test(cleaned) || panNumber.test(cleaned))) {
-    const targets=docs.filter(d=>eligible(d)&&panLabel.test(d.label));
-    return targets.length===1 ? targets[0].label : '';
+  // OCR often joins words, inserts punctuation, or splits the two headings.
+  const compact=cleaned.toLowerCase().replace(/[^a-z0-9]/g,'').replaceAll('0','o');
+  const cardTitle=/permanen[t7]acc[o0]untnum(?:ber|her|bercard)|permanentaccountno/.test(compact)
+    || /स्थायी\s*(?:खाता|लेखा)/.test(cleaned);
+  const department=/[i1]ncometaxdep(?:artment|t)/.test(compact) || /आयकर\s*विभाग/.test(cleaned);
+  const government=/gov(?:ernment|t)ofindia/.test(compact) || /भारत\s*सरकार/.test(cleaned);
+  const supporting=/father.?s?\s*name|date\s*of\s*birth|pan\s*application|digitally\s*signed/i.test(cleaned);
+  if(!financialRecord && (cardTitle || (department && (government || supporting)) || panNumber.test(cleaned))){
+    return panTarget(docs);
   }
   const matches=rules.filter(([pattern])=>pattern.test(cleaned));
-  if(/\bpan[\s-]*card\b|पॅन कार्ड|पैन कार्ड/i.test(cleaned)) matches.push([null,panLabel]);
+  if(/\bpan[\s-]*card\b|पॅन कार्ड|पैन कार्ड/i.test(cleaned)) return matches.length || financialRecord?'':panTarget(docs);
   if(matches.length!==1) return '';
   const choices=docs.filter(doc=>eligible(doc)&&matches[0][1].test(doc.label));
   return choices.length===1 ? choices[0].label : '';

@@ -460,7 +460,8 @@ test('sales document and payment queues include corrections, quoted payments and
   assert.equal(run('cases.filter(pendingCaseVisible).map(item=>item.id).join(",")'),'both,quoted,balance');
   assert.equal(run('cases.filter(isActiveCase).map(item=>item.id).join(",")'),'paid');
   run("me.role='admin';view='pending'");
-  assert.equal(run('pendingCaseVisible(cases[2])'),true);
+  assert.equal(run('pendingCaseVisible(cases[2])'),false);
+  assert.equal(run('pendingCaseVisible(cases[0])'),true);
   const controls=run("uploadControls('Photo')");
   assert.equal((controls.match(/type="file"/g) || []).length,1);
   assert.match(controls,/>Upload document</);
@@ -1179,18 +1180,18 @@ test('admin payment approval exposes processing without presenting an unpaid cas
   assert.equal(run('adminApprovalPanel(pendingApprovalCase)'),'');
 });
 
-test('admin pending list includes quoted payments and exposes a clear approval action',()=>{
+test('admin pending list requires settled payment and outstanding document work',()=>{
   const {run}=client();
   run(`me={id:'admin',role:'admin'};view='pending';services=[];cases=[{id:'quoted-case',ref:'SO-QUOTE',customer:{name:'Quoted Customer',mobile:'9876543210'},service:{name:'Passport'},variant:{name:'Application'},sales:{id:'sales'},status:'Awaiting Quoted Payment',payment_state:'PENDING',document_state:'complete',quote:{submittedAt:'2026-11-20',amount:30000},amounts:{total:30000}}]`);
   assert.equal(run('navLabels.quotes'),'Case Pricing');
+  for(const status of ['PENDING','CANCELLED','AWAITING_VERIFICATION','FAILED','REFUNDED']){
+    run(`cases[0].payment={status:'${status}'};cases[0].adminPaymentApproval={by:'admin'};cases[0].document_state='missing'`);
+    assert.doesNotMatch(run('renderPendingCases()'),/SO-QUOTE/);
+  }
+  run("cases[0].payment.status='PAID'");
   assert.match(run('renderPendingCases()'),/SO-QUOTE/);
-  assert.match(run('renderPendingCases()'),/openCaseApproval\('quoted-case'\)/);
-  assert.match(run('renderPendingCases()'),/>Approve Case<\/button>/);
-  run("me.role='sales'");
-  assert.doesNotMatch(run('caseTable(cases)'),/openCaseApproval/);
-  run("me.role='admin';cases[0].adminPaymentApproval={by:'admin'};cases[0].status='Document Review'");
-  assert.match(run('renderPendingCases()'),/Admin Approved Payment Pending/);
-  assert.doesNotMatch(run('renderPendingCases()'),/openCaseApproval/);
+  run("cases[0].document_state='complete'");
+  assert.doesNotMatch(run('renderPendingCases()'),/SO-QUOTE/);
 });
 
 
@@ -1249,4 +1250,13 @@ test('moving checklist documents retains their values and saved order overrides 
   run('checklistEditor.documents.forEach((d,index)=>d.checklistOrder=index)');
   const markup=run('groupedDocumentCards(checklistEditor.documents,d=>`<p>${d.label}</p>`)');
   assert.ok(markup.indexOf('>Second<')<markup.indexOf('>Third<'));assert.ok(markup.indexOf('>Third<')<markup.indexOf('>First<'));
+});
+
+test('document checklist offers a combined PDF and preserves separate preview and removal actions',()=>{
+  const {run}=client();
+  const html=run(`globalThis.location={origin:'https://example.test'};me={role:'backoffice'};documentChecklist({id:'case',ref:'SO-TEST',customer:{name:'Test'},variant:{documents:[{label:'Aadhaar Card'}]},details:{},compiledIds:['a','b'],status:'Assigned'},['a','b'].map((id,i)=>({id,doc_type:'Aadhaar Card',file_name:id+'.jpg',version:i+1,mime_type:'image/jpeg',download_url:'/api/documents/'+id+'/download'})))`);
+  assert.equal((html.match(/combined=1/g)||[]).length,1);
+  assert.equal((html.match(/previewDocument\('/g)||[]).length,2);
+  assert.equal((html.match(/removeSavedDocument\('/g)||[]).length,2);
+  assert.doesNotMatch(html,/Reuploaded document|>Download<\/a>/);
 });

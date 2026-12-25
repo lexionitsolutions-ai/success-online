@@ -272,7 +272,7 @@ Object.assign(intakeWords, {
   "Required documents are missing. Upload them to unlock progress.": "आवश्यक कागदपत्रे अपूर्ण आहेत. प्रक्रिया पुढे नेण्यासाठी ती अपलोड करा."
 });
 
-Object.assign(intakeWords,{'Pending Documents':'द्यायची बाकी असलेली कागदपत्रे','Pending Payment':'पैसे भरणे बाकी','Working Person':'काम करणारी व्यक्ती','Scan document':'कागदपत्र स्कॅन करा','Approve Case':'अर्ज मंजूर करा','Approval':'मंजुरी','Set case price first':'आधी अर्जाचे शुल्क निश्चित करा','Review pending sales cases and approve processing while payment is pending.':'विक्री विभागातील बाकी असलेले अर्ज तपासा आणि पैसे बाकी असताना प्रक्रियेस मंजुरी द्या.'});
+Object.assign(intakeWords,{'Pending Documents':'द्यायची बाकी असलेली कागदपत्रे','Pending Payment':'पैसे भरणे बाकी','Working Person':'काम करणारी व्यक्ती','Scan document':'कागदपत्र स्कॅन करा','Approve Case':'अर्ज मंजूर करा','Approval':'मंजुरी','Set case price first':'आधी अर्जाचे शुल्क निश्चित करा','Paid cases awaiting documents or corrections.':'विक्री विभागातील बाकी असलेले अर्ज तपासा आणि पैसे बाकी असताना प्रक्रियेस मंजुरी द्या.'});
 
 Object.assign(intakeWords,{'Case Accepted':'अर्ज स्वीकारला','Documents Under Review':'कागदपत्रांची तपासणी सुरू','Documents OK':'कागदपत्रे योग्य आहेत','Documents Pending':'कागदपत्रे बाकी','Application Submitted':'अर्ज सादर केला','Application Rejected':'अर्ज नाकारला','Application Resubmitted':'अर्ज पुन्हा सादर केला','Application Complete':'अर्ज पूर्ण झाला','Completion Document Pending':'पूर्ण झालेल्या अर्जाचे कागदपत्र बाकी'});
 Object.assign(intakeWords,{
@@ -855,12 +855,13 @@ const canProcessCase = item => isPaymentConfirmed(item) || !!item.adminPaymentAp
 const needsDocumentAction = item => !isCompletedCase(item) && !['Cancelled','Rejected','Deleted'].includes(item.status) && (['Correction Required','Awaiting Documents','Customer Action Required'].includes(item.status) || item.reupload?.pending || item.document_state !== 'complete');
 const needsPaymentAction = item => !['Cancelled','Rejected','Deleted'].includes(item.status) && !isPaymentSettled(item);
 const isPendingCase = item => !(item.quote?.submittedAt && !isPaymentConfirmed(item)) && !isCompletedCase(item) && !['Cancelled','Rejected'].includes(item.status) && (!canProcessCase(item) || needsDocumentAction(item));
-const isAdminPendingCase = item => !isCompletedCase(item) && !['Cancelled','Rejected','Deleted'].includes(item.status) && (!isPaymentSettled(item) || item.document_state!=='complete');
+const isAdminPendingCase = item => isPaymentSettled(item) && needsDocumentAction(item);
 const pendingCaseVisible = item => me?.role==='admin' ? isAdminPendingCase(item) : view==='pendingDocuments' ? needsDocumentAction(item) : view==='pendingPayment' ? needsPaymentAction(item) : isPendingCase(item);
 const isActiveCase = item => !isCompletedCase(item) && !['Cancelled','Deleted'].includes(item.status) && (item.status==='Rejected' || (canProcessCase(item) && item.document_state === 'complete' && !needsDocumentAction(item)));
 function notificationSection(notice) {
   const item = cases.find(item => item.id === notice.caseId) || {status:notice.status};
   if(me?.role==='sales') return needsDocumentAction(item) ? 'pendingDocuments' : needsPaymentAction(item) ? 'pendingPayment' : isCompletedCase(item) ? 'completed' : 'cases';
+  if(me?.role==='admin' && !isPaymentSettled(item))return item.quote && !item.quote.amount?'quotes':'payments';
   return item.quote && !isPaymentConfirmed(item) ? 'quotes' : isCompletedCase(item) ? 'completed' : isPendingCase(item) ? 'pending' : 'cases';
 }
 function hasSectionUpdates(section) { if(me?.role==='sales' && ['pendingDocuments','pendingPayment'].includes(section)) return caseNotifications.some(notice=>{const item=cases.find(item=>item.id===notice.caseId);return item && (section==='pendingDocuments'?needsDocumentAction(item):needsPaymentAction(item));});if(section==='notifications') return caseNotifications.length>0;return caseNotifications.some(notice => notificationSection(notice) === section); }
@@ -947,7 +948,7 @@ function renderDashboard() {
     <div class="workspace-live-bar"><span><i class="live-dot"></i>Live Dashboard<small data-workspace-last-check>Checks every 15 seconds${lastWorkspaceRefresh ? ' &middot; Checked '+h(lastWorkspaceRefresh.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})) : ''}</small></span><button class="text-button" onclick="refreshCaseUpdates()">${icon('activity')}Refresh now</button></div>
     <section class="metric-grid overview-metrics" aria-label="Request summary">
       ${metricCard('Active Requests',number(mine.filter(isActiveCase).length),'Payment and documents complete','blue','checklist')}
-      ${metricCard('Pending Uploads',number(mine.filter(item=>item.document_state==='missing').length),'Document follow-up needed','amber','upload')}
+      ${metricCard('Pending Uploads',number(mine.filter(item=>item.document_state==='missing' && (me.role!=='admin'||isAdminPendingCase(item))).length),'Document follow-up needed','amber','upload')}
       ${metricCard('Under Review',number(underReview),'Requests being checked or processed','cyan','eye')}
       <button type="button" class="metric-card green overview-completed-card" onclick="setView('completed')" aria-label="View completed requests"><span class="metric-symbol" data-metric-icon="check">${icon('check')}</span><strong>${number(workload.filter(isCompletedCase).length)}</strong><span class="metric-label">Completed Requests</span><small>View completed requests &rarr;</small></button>
       ${metricCard('Total Customers',number(customers),'Customers in your request history','violet','people')}
@@ -2157,15 +2158,16 @@ function documentChecklist(item, documents) {
   const groups=active.some(d=>d.doc_type==='Other Documents')?[{label:'Other Documents'},...targets]:targets;
   return groupedDocumentCards(groups, requirement => {
     const uploaded = active.filter(document => document.doc_type === requirement.label);
+    const combined=uploaded.length>1 && !['Other Documents','Received Document'].includes(requirement.label);
     const requested = reupload.pending && reupload.requestedTypes?.includes(requirement.label);
     const pending = uploaded.some(doc => reupload.pendingDocumentIds?.includes(doc.id));
-    const submitted = uploaded.some(doc => reupload.submittedDocumentIds?.includes(doc.id) || (!reupload.pending && doc.version > 1));
+    const submitted = uploaded.some(doc => reupload.submittedDocumentIds?.includes(doc.id) || (!reupload.pending && doc.version > 1 && !item.compiledIds?.includes(doc.id)));
     const editable = requirement.label!=='Other Documents' && !['Closed','Delivered','Cancelled'].includes(item.status);
     const highlight = pending ? 'doc-reuploaded-pending' : requested ? 'doc-reupload-requested' : submitted ? 'doc-reuploaded-submitted' : '';
-    return `<div class="doc ${highlight}"><span><strong>${h(requirement.displayLabel || requirement.label)}</strong>${requirement.note ? `<small>${h(requirement.note)}</small>` : ''}${documentTemplateLink(requirement)}${highlightedDocumentNotes(requirement)}<small>${uploaded.length ? `${uploaded.length} files uploaded` : requirement.required ? 'Required document missing' : 'Optional supporting document'}</small>${requested && !pending ? '<span class="reupload-tag is-requested">Reupload requested</span>' : ''}${statusBadge(uploaded.length ? 'Uploaded' : requirement.required ? 'Missing' : 'Optional')}${uploaded.map((doc,index) => {
+    return `<div class="doc ${highlight}"><span><strong>${h(requirement.displayLabel || requirement.label)}</strong>${requirement.note ? `<small>${h(requirement.note)}</small>` : ''}${documentTemplateLink(requirement)}${highlightedDocumentNotes(requirement)}<small>${uploaded.length ? `${uploaded.length} files uploaded` : requirement.required ? 'Required document missing' : 'Optional supporting document'}</small>${requested && !pending ? '<span class="reupload-tag is-requested">Reupload requested</span>' : ''}${statusBadge(uploaded.length ? 'Uploaded' : requirement.required ? 'Missing' : 'Optional')}${combined?`<span class="doc-actions"><a href="${h(uploaded[0].download_url)}?combined=1" target="_blank" rel="noopener">Download combined PDF</a></span>`:''}${uploaded.map((doc,index) => {
       const isPending = reupload.pendingDocumentIds?.includes(doc.id);
       const isSubmitted = reupload.submittedDocumentIds?.includes(doc.id) && !(requested && !isPending);
-      return `<span class="document-file" data-document-id="${h(doc.id)}">${uploaded.length > 1 ? `<small>File ${index+1}</small>` : ''}<span class="document-file-name">${h(doc.file_name || requirement.label)}</span>${isPending ? '<span class="reupload-tag is-pending">Reuploaded &middot; not submitted</span>' : isSubmitted ? '<span class="reupload-tag is-submitted">Reuploaded &middot; submitted for review</span>' : doc.version > 1 && !reupload.pending ? '<span class="reupload-tag is-submitted">Reuploaded document</span>' : ''}${documentActions(item,doc)}${classificationControls(item,doc,targets)}</span>`;
+      return `<span class="document-file" data-document-id="${h(doc.id)}">${uploaded.length > 1 ? `<small>File ${index+1}</small>` : ''}<span class="document-file-name">${h(doc.file_name || requirement.label)}</span>${isPending ? '<span class="reupload-tag is-pending">Reuploaded &middot; not submitted</span>' : isSubmitted ? '<span class="reupload-tag is-submitted">Reuploaded &middot; submitted for review</span>' : doc.version > 1 && !item.compiledIds?.includes(doc.id) && !reupload.pending ? '<span class="reupload-tag is-submitted">Reuploaded document</span>' : ''}${documentActions(item,doc,combined)}${classificationControls(item,doc,targets)}</span>`;
     }).join('')}</span>${editable ? `<span class="document-upload-actions">${uploadControls(encodeURIComponent(requirement.label), item.id)}${['backoffice','admin'].includes(me.role) ? `<button type="button" class="quiet request-reupload-button" onclick="showReuploadRequest('${item.id}','${encodeURIComponent(requirement.label)}',this)">Request reupload</button>` : ''}</span>` : ''}</div>`;
   });
 }
@@ -2209,14 +2211,14 @@ async function submitReupload(caseId) {
   } finally {setDrawerBusy();}
 }
 
-function documentActions(item, document) {
+function documentActions(item, document, combined=false) {
   const url = new URL(document.download_url, location.origin).href;
   const message = `Document ready for ${item.ref} - ${item.customer.name}. Download ${document.doc_type}: ${url}`;
   const whatsapp = `https://wa.me/?text=${encodeURIComponent(message)}`;
   const ready = ['Ready to Submit','Submitted to Official Portal','Under Government Review','Approved','Delivered','Closed'].includes(item.status);
   const removable = !['Closed','Delivered','Cancelled'].includes(item.status) && (document.doc_type !== 'Received Document' || (['backoffice','admin'].includes(me.role) && item.status === 'Document Received'));
   const previewable = ['sales','backoffice','admin'].includes(me.role) && ['image/jpeg','image/png','application/pdf'].includes(document.mime_type);
-  return `<span class="doc-actions">${previewable ? `<button type="button" class="quiet preview-document-button" onclick="previewDocument('${document.id}')" aria-label="Preview ${h(document.doc_type)}">Preview</button>` : ''}<a href="${h(document.download_url)}" target="_blank" rel="noopener">Download</a>${ready ? `<a href="${h(whatsapp)}" target="_blank" rel="noopener">WhatsApp</a>` : ''}${removable ? `<button type="button" class="quiet" onclick="removeSavedDocument('${item.id}','${document.id}')" aria-label="Remove ${h(document.doc_type)} file">Remove</button>` : ''}</span>`;
+  return `<span class="doc-actions">${previewable ? `<button type="button" class="quiet preview-document-button" onclick="previewDocument('${document.id}')" aria-label="Preview ${h(document.doc_type)}">Preview</button>` : ''}${combined?'':`<a href="${h(document.download_url)}" target="_blank" rel="noopener">Download</a>`}${ready ? `<a href="${h(whatsapp)}" target="_blank" rel="noopener">WhatsApp</a>` : ''}${removable ? `<button type="button" class="quiet" onclick="removeSavedDocument('${item.id}','${document.id}')" aria-label="Remove ${h(document.doc_type)} file">Remove</button>` : ''}</span>`;
 }
 
 let documentPreviewObjectURL = null;

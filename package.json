@@ -31,6 +31,7 @@
     "@tesseract.js-data/mar": "^1.0.0",
     "@vercel/functions": "^3.9.11",
     "cheerio": "1.2.0",
+    "pdf-lib": "^1.17.1",
     "pdfjs-dist": "6.4.299",
     "pg": "^8.23.1",
     "qrcode": "^1.5.4",

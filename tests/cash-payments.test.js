@@ -1,3 +1,4 @@
+import {PDFDocument} from 'pdf-lib';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {spawn} from 'node:child_process';
@@ -182,18 +183,23 @@ test('Main branch cash counts immediately and full settlement unlocks final file
     assert.equal(settled.cashPayment.confirmedPaid,67500);assert.equal(settled.cashPayment.releaseAllowed,true);
     assert.equal((await request(lateDocument.download_url,{cookie:sales})).status,200);
     assert.equal((await request(lateExtraPath,{cookie:sales,body:{additionalPayment:5000}})).status,409,'Confirmed charges cannot silently be reduced');
-    const uploadManifest=[1,2,3].map(i=>({key:'page'+i,docType:'Other Documents',fileName:'Other '+i+'.pdf',mimeType:'application/pdf',size:pdf.length}));
+    const source=await PDFDocument.create();
+    source.addPage([410,240]);
+    const scan=Buffer.from(await source.save());
+    const uploadManifest=[1,2,3,4].map(i=>({key:'page'+i,docType:'Other Documents',fileName:'Other '+i+'.pdf',mimeType:'application/pdf',size:scan.length}));
     const bundle=await request('/api/cases',{cookie:sales,body:{...payload,uploadManifest,cashPayment:{amount:60000}}});
     assert.equal(bundle.status,201,JSON.stringify(bundle.data));
     const base='/api/cases/'+bundle.data.case.id;
     for(const file of uploadManifest){
-      const saved=await request(base+'/documents',{cookie:sales,body:{...file,uploadKey:file.key,content:pdf.toString('base64'),deferMirrors:true}});
+      const saved=await request(base+'/documents',{cookie:sales,body:{...file,uploadKey:file.key,content:scan.toString('base64'),deferMirrors:true}});
       assert.equal(saved.status,201,JSON.stringify(saved.data));
     }
     const target=variant.documents[0].label;
-    const finish=await request(base+'/finish-uploads',{cookie:sales,body:{suggestions:{page1:target}}});
+    const finish=await request(base+'/finish-uploads',{cookie:sales,body:{suggestions:{page1:target,page4:'PAN Card'}}});
     assert.equal(finish.data.case?.status,'Ready for Assignment',JSON.stringify(finish.data));
     const detail=(await request(base,{cookie:office})).data;
+    assert.ok(detail.documents.some(d=>d.doc_type==='PAN Card'));
+    assert.ok(detail.case.variant.documents.some(d=>d.label==='PAN Card'));
     const others=detail.documents.filter(d=>d.doc_type==='Other Documents');
     assert.deepEqual(others.map(d=>d.file_name).sort(),['Other Documents 1.pdf','Other Documents 2.pdf']);
     const body={documentId:others[0].id,label:target,name:'Customer proof'};
@@ -203,6 +209,14 @@ test('Main branch cash counts immediately and full settlement unlocks final file
     assert.equal(moved.file_name,'Customer proof.pdf');
     assert.equal(moved.doc_type,target);
     assert.equal((await request(moved.download_url,{cookie:office})).status,200);
+    const combined=await request(moved.download_url+'?combined=1',{cookie:office});
+    assert.equal(combined.status,200);
+    assert.equal((await PDFDocument.load(combined.data)).getPageCount(),2);
+    assert.equal((await request(moved.download_url+'?combined=1',{cookie:other})).status,403);
+    const zip=Buffer.from((await request(base+'/download-all',{cookie:office})).data);
+    assert.equal(zip.readUInt16LE(zip.length-12),3);
+    assert.ok(zip.includes(Buffer.from('/'+target+'.pdf')));
+    assert.ok(zip.includes(Buffer.from('/Other Documents ')));
     // Quoted services keep the original back-office quote and add the extra separately.
     const pfVariant=(await request('/api/services',{cookie:sales})).data.services.find(s=>s.slug==='pf-assistance').variants[0];
     const quotedPayload={...payload,variantId:pfVariant.id};

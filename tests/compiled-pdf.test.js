@@ -31,3 +31,10 @@ test('PAN scans support spaced identifiers and bilingual headings without guessi
   assert.equal(suggest('Form 16 Permanent Account Number ABCPD1234E',targets),targets[1].label);
   assert.equal(suggest('ABCPD1234E',docs('Owner PAN Card','Firm PAN Card')),'');
 });
+
+test('clear PAN evidence survives OCR noise and a checklist without a PAN slot',()=>{
+  const checklist=docs('Aadhaar Card','Any One Date of Birth Proof');
+  assert.equal(suggest('GOVT. OF INDIA   1NC0ME TAX DEPARTMENT',checklist),'PAN Card');
+  assert.equal(suggest('PermanentAccountNumberCard',checklist),'PAN Card');
+  assert.equal(suggest('Income tax return PAN ABCPD1234E',checklist),'');
+});

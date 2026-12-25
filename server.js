@@ -1,3 +1,4 @@
+import {combinedDocument,downloadGroups} from './document-downloads.js';
 import {CHECKLIST_KEY,caseChecklist,checklistOverrides,withChecklist,createChecklistAdmin} from './service-checklists.js';
 import {ensureIndependentPricing,isPublicCustomer,customerSession,publicCustomerRoute,customerContact,createCustomerDownloads,customerPricingOwner} from './public-customers.js';
 import {DISCOUNT_KEY,ADDITIONAL_PAYMENT_KEY,validateAdditionalPayment,validateDiscount,discountedAmounts} from './case-discounts.js';
@@ -682,6 +683,22 @@ async function routeApi(req, res, url) {
     if (document.doc_type === RECEIVED_DOCUMENT_TYPE && user.role === 'sales' && !['Closed','Delivered'].includes(c.status)) {
       return send(res, 403, { error: 'The received document has not been submitted yet' });
     }
+    if (!preview && url.searchParams.get('combined')==='1' && !['Other Documents',RECEIVED_DOCUMENT_TYPE].includes(document.doc_type)) {
+      const pages=await all("SELECT * FROM documents WHERE case_id=$case AND doc_type=$type AND state='uploaded' ORDER BY created_at,version,id",{$case:c.id,$type:document.doc_type});
+      if(pages.length>1){
+        if(pages.reduce((n,d)=>n+Number(d.size),0)>(storageEnabled()?downloadFileLimit():200_000_000))return send(res,413,{error:'Combined document too large. Download pages individually from Preview.'});
+        let file;
+        try {file=await combinedDocument(pages,readDocument);}
+        catch {return send(res,422,{error:'Unable to combine these pages. Download individual originals from Preview.'});}
+        if(storageEnabled()){
+          const path='downloads/'+randomUUID()+'/'+file.file_name;
+          await writeStorage(path,file.data,'application/pdf');
+          return redirect(res,await signedDownload(path,file.file_name));
+        }
+        res.writeHead(200,{'content-type':'application/pdf','content-length':file.data.length,'content-disposition':`attachment; filename="document.pdf"; filename*=UTF-8''${encodeURIComponent(file.file_name)}`});
+        return res.end(file.data);
+      }
+    }
     if (preview && !['image/jpeg','image/png','application/pdf'].includes(document.mime_type)) return send(res,415,{error:'Preview supports JPG, PNG, and PDF documents'});
     const previewResult = url => documentMatch[2] === 'preview' ? send(res,200,{url,mimeType:document.mime_type,fileName:document.file_name}) : redirect(res,url);
     if (document.storage_path?.startsWith('supabase://')) return preview ? previewResult(await signedPreview(document.storage_path.slice(11))) : redirect(res, await signedDownload(document.storage_path.slice(11), document.file_name));
@@ -979,19 +996,28 @@ async function routeApi(req, res, url) {
     if (req.method === 'POST' && user.role === 'backoffice' && !(quoteVisible(c) && ['set-quote','request-reupload','remark'].includes(caseMatch[2])) && !(await processingGate(c,res))) return;
     if (req.method === 'GET' && caseMatch[2] === 'download-all') {
       if (!['backoffice','admin'].includes(user.role)) return send(res, 403, { error: 'Only back office or admin can download a case bundle' });
-      const documents = (await all("SELECT * FROM documents WHERE case_id=$id AND state='uploaded' ORDER BY doc_type", { $id: c.id }));
+      const documents = (await all("SELECT * FROM documents WHERE case_id=$id AND state='uploaded' ORDER BY doc_type,created_at,version,id", { $id: c.id }));
       if (!documents.length) return send(res, 409, { error: 'No files have been uploaded for this case' });
       const bundleLimit = storageEnabled() ? downloadFileLimit() : 200_000_000;
       if (documents.reduce((total, d) => total + d.size, 0) > bundleLimit) return send(res, 413, { error: `Case bundle exceeds ${bundleLimit / 1000000} MB; download files individually` });
       const item = (await caseRow(c));
       const folder = safeFileName(url.searchParams.get('folder') || `${c.ref} - ${item.customer.name} - ${item.service.name}`);
       const entries = [], usedNames = new Set();
-      for (const document of documents) {
+      const addEntry=(document,data)=>{
         const original = safeFileName(document.file_name), extension = extname(original), stem = original.slice(0, original.length - extension.length);
         let name = original, suffix = 2;
         while (usedNames.has(name.toLowerCase())) name = `${stem} (${suffix++})${extension}`;
         usedNames.add(name.toLowerCase());
-        entries.push({ name: `${folder}/${name}`, data: await readDocument(document) });
+        entries.push({ name: `${folder}/${name}`, data });
+      };
+      for(const group of downloadGroups(documents)){
+        if(group.length>1){
+          let merged;
+          try {merged=await combinedDocument(group,readDocument);}
+          catch { /* Keep all original files if a PDF is locked or unreadable. */ }
+          if(merged){addEntry(merged,merged.data);continue;}
+        }
+        for(const doc of group)addEntry(doc,await readDocument(doc));
       }
       const content = createZip(entries);
       if (storageEnabled()) {

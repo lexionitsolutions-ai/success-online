@@ -1,10 +1,15 @@
+import {panLabel} from './public/document-patterns.js';
 import {randomUUID} from 'node:crypto';
 export const CHECKLIST_KEY='_intakeChecklist';
 const key=id=>'SERVICE_CHECKLIST_'+id;
 const parse=value=>{try{return JSON.parse(value || 'null');}catch{return null;}};
 export function caseChecklist(c,variant) {
-  const saved=parse(c.details_json)?.[CHECKLIST_KEY];
-  return Array.isArray(saved?.documents) ? saved.documents : parse(variant?.documents_json) || [];
+  const details=parse(c.details_json),saved=details?.[CHECKLIST_KEY];
+  const docs=Array.isArray(saved?.documents) ? saved.documents : parse(variant?.documents_json) || [];
+  if(details?._intakeUploads?.deferred && !docs.some(d=>panLabel.test(d.label) && (globalThis.IntakeRules?.matches(d.when,details,true) ?? true))){
+    return [...docs,{label:'PAN Card',required:false}];
+  }
+  return docs;
 }
 export async function checklistOverrides(db) {
   return new Map((await db.all("SELECT name,value FROM integration_settings WHERE name LIKE 'SERVICE_CHECKLIST_%'")).map(row=>[row.name.slice('SERVICE_CHECKLIST_'.length),parse(row.value)]));

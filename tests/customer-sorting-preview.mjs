@@ -1,3 +1,4 @@
+import {PDFDocument} from 'pdf-lib';
 import {chromium} from 'playwright';
 import {mkdtempSync,existsSync,readFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
@@ -24,9 +25,17 @@ try{
         draft={serviceId:service.id,variantId:variant.id,details,docs:{},step:2,intakeVersion:'pro',customer:{name:'Demo Applicant',mobile:'9876543210',whatsapp:'9876543210',whatsappConsent:true}};
         drawWizard();
         const files=[];
-        for(const line of (width===390?['PERMANENT ACCOUNT NUMBER','AADHAAR CARD','SAMPLE ONE','SAMPLE TWO']:['SAMPLE ONE','SAMPLE TWO'])){
+        for(const line of (width===390?['PERMANENT ACCOUNT NUMBER','AADHAAR CARD','UIDAI','SAMPLE ONE','SAMPLE TWO']:['SAMPLE ONE','SAMPLE TWO'])){
           const canvas=document.createElement('canvas');canvas.width=1200;canvas.height=500;
           const ctx=canvas.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,1200,500);ctx.fillStyle='black';ctx.font='bold 50px Arial';ctx.fillText(line,50,120);
+          if(line==='PERMANENT ACCOUNT NUMBER'){
+            ctx.fillStyle='#40b2f8';ctx.fillRect(0,0,1200,500);
+            ctx.fillStyle='#111e38';ctx.font='bold 34px Arial';
+            ctx.fillText('INCOME TAX DEPARTMENT',35,65);ctx.fillText('GOVT. OF INDIA',830,65);
+            ctx.fillText('Permanent Account Number Card',240,136);
+            ctx.fillText('TEST FIXTURE',56,325);
+            for(let i=0;i<800;i++)ctx.fillRect(900+(i*31%225),165+(i*i%230),5,6);
+          }
           files.push(new File([await new Promise(r=>canvas.toBlob(r))],'scan.png',{type:'image/png'}));
         }
         const start=performance.now();
@@ -44,13 +53,21 @@ try{
         if(job.error)throw Error(job.error);
         const finished=performance.now();
         const result=await api('/api/cases/'+c.id);
-        return {width,ref:c.ref,status:result.case.status,names:result.documents.filter(d=>d.doc_type!=='Photo').map(d=>d.file_name).sort(),prepareMs:Math.round(prepared-start),queueMs:Math.round(queued-prepared),backgroundMs:Math.round(finished-queued),lastUploadMs:Math.round(Math.max(...performance.getEntriesByType('resource').filter(r=>r.name.endsWith('/documents')).map(r=>r.responseEnd))-queued)};
+        return {url:result.documents.find(d=>d.doc_type==='Aadhaar Card')?.download_url,width,ref:c.ref,status:result.case.status,names:result.documents.filter(d=>d.doc_type!=='Photo').map(d=>d.file_name).sort(),prepareMs:Math.round(prepared-start),queueMs:Math.round(queued-prepared),backgroundMs:Math.round(finished-queued),lastUploadMs:Math.round(Math.max(...performance.getEntriesByType('resource').filter(r=>r.name.endsWith('/documents')).map(r=>r.responseEnd))-queued)};
       };`}));
     await page.goto(origin+'/customer');
     const result=await page.evaluate(w=>window.demo(w),width);
-    console.log(result);
+    const {url,...metrics}=result;
+    console.log(metrics);
+    if(width===390){
+      const download=await page.request.get(origin+url+'?combined=1');
+      assert.equal(download.status(),200);
+      const pdf=await PDFDocument.load(await download.body());
+      assert.equal(pdf.getPageCount(),2);
+      console.log('Combined Aadhaar PDF contains both image pages');
+    }
     assert.equal(result.status,'Awaiting Payment');
-    assert.deepEqual(result.names,width===390?['Aadhaar Card 1.jpg','Other Documents 1.jpg','Other Documents 2.jpg','PAN Card 1.jpg']:['Other Documents 1.jpg','Other Documents 2.jpg']);
+    assert.deepEqual(result.names,width===390?['Aadhaar Card 1.jpg','Aadhaar Card 2.jpg','Other Documents 1.jpg','Other Documents 2.jpg','PAN Card 1.jpg']:['Other Documents 1.jpg','Other Documents 2.jpg']);
     await page.close();
   }
 }finally{await browser?.close();child.kill()}

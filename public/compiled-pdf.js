@@ -1,4 +1,4 @@
-import {eligible,suggest} from './document-patterns.js';
+import {eligible,suggest,panLabel} from './document-patterns.js';
 
 async function startReader() {
   const {default:ocr}=await import('/vendor/ocr/tesseract.esm.min.js');
@@ -66,7 +66,7 @@ export async function sortPDF(files,documents,mr,onProgress=()=>{}) {
         canvas.width=canvas.height=0;
         if(!blob)throw Error('render');
         const suggestion=suggest(text,docs);
-        pages.push({label:'Other Documents',suggestion,scan:!suggestion && text.trim().length<80,
+        pages.push({label:'Other Documents',suggestion,scan:!suggestion,
           file:new File([blob],'page.jpg',{type:blob.type})});
       }
       if(task){await task.destroy();task=null;}
@@ -92,7 +92,25 @@ export function backgroundReader(docs) {
         if(closed)worker.terminate();
         return worker;
       }));
-      return suggest((await bounded(reader.recognize(file))).data.text,docs);
+      const text=(await bounded(reader.recognize(file))).data.text;
+      const match=suggest(text,docs);
+      if(match || /form\s*16|income tax return|salary slip|pay slip/i.test(text))return match;
+      // A portrait and a dense QR code can disrupt full-page segmentation.
+      // Retry only the heading of landscape scans, with the blue cast removed.
+      const image=await createImageBitmap(file);
+      try {
+        if(image.width<image.height)return '';
+        const canvas=document.createElement('canvas');
+        canvas.width=Math.min(1500,image.width*2);
+        canvas.height=Math.round(canvas.width*image.height/image.width*.41);
+        const ctx=canvas.getContext('2d');
+        ctx.filter='grayscale(1) contrast(150%)';
+        ctx.drawImage(image,0,0,canvas.width,canvas.width*image.height/image.width);
+        const header=(await bounded(reader.recognize(canvas))).data.text;
+        const label=suggest(header,docs);
+        return panLabel.test(label)?label:'';
+      } finally {image.close();}
+
     } catch {close();return '';}
   }
   return {identify,close};
