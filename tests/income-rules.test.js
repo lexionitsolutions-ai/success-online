@@ -7,6 +7,20 @@ const {matches, available, willing, withSurcharge} = IntakeRules;
 const base = {'Years of Certificate Required':'1 year','Ration card colour':'Yellow','Ration card area':'City',[available]:'No',[willing]:'No'};
 const documents = details => income.documents.filter(doc=>matches(doc.when,details)).map(doc=>doc.label);
 
+test('only two No answers in City use the configured no-report total and price difference',()=>{
+  for(const [noReportPrice,extra] of [[10500,500],[10000,0],[9000,-1000],[undefined,0]]) {
+    const prices={serviceCharge:10000,total:10000,tax:0,officialFee:0,noReportPrice};
+    const amount=withSurcharge(prices,base);
+    assert.equal(amount.surcharge,extra);
+    assert.equal(amount.total,10000+extra);
+    for(const selection of [{[available]:'Yes'},{[willing]:'Yes'},{[willing]:''},{'Ration card area':'Village'}]) {
+      const details={...base,...selection};
+      assert.equal(IntakeRules.withoutTalathiReport(details),false);
+      assert.equal(withSurcharge(prices,details).total,10000);
+    }
+  }
+});
+
 test('income proof is required strictly above one lakh, for any active year',()=>{
   for (const amount of ['99999','100000','100000.01','150000']) {
     assert.equal(documents({...base,'Income amount required on certificate (₹)':amount}).includes('Salary/Pay Slip / ITR / Form 16'),Number(amount)>100000);

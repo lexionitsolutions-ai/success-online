@@ -1474,12 +1474,14 @@ function bindWizard() {
       for (const field of variant.fields) {
         if (!IntakeRules.matches(field.when, draft.details)) delete draft.details[field.label];
       }
+      if (service.slug==='income-certificate' && label===IntakeRules.willing) updateIncomeFeeNotice(variant);
       if (service.slug==='gazette' && label==='Do you have any evidence of the new name?' || variant.fields.some(field => conditionUsesField(field.when, label) || conditionUsesField(field.defaultWhen, label))) update();
       else {
         document.querySelector('#svcInfo').innerHTML = serviceGuidance(service, variant, draft.details);
         refreshIntakeDocuments(service,variant);
       }
     });
+    if(service.slug==='income-certificate') updateIncomeFeeNotice(variant);
     document.querySelector('#svcInfo').innerHTML = serviceGuidance(service, variant, draft.details);
     for (const input of document.querySelectorAll('#serviceFields [data-field]')) input.addEventListener('input', () => {
       collectFields();
@@ -1531,6 +1533,19 @@ function serviceGuidanceBody(service, variant, details) {
     const highlight = service.slug === 'caste-validity' && /^(SEBC|VJNT|SC\s*\/)/.test(note) ? ' class="historical-proof-note"' : '';
     return separator < 0 ? `<li${highlight}>${h(note)}</li>` : `<li${highlight}>${h(note.slice(0, separator))}<small>${h(note.slice(separator + 3))}</small></li>`;
   }).join('')}</ul></aside></section>`;
+}
+
+function updateIncomeFeeNotice(variant) {
+  const select=document.querySelector(`#serviceFields [data-field="${encodeURIComponent(IntakeRules.willing)}"]`);
+  document.querySelector('#incomeFeeNotice')?.remove();
+  if(!select) return;
+  select.removeAttribute('aria-describedby');
+  if(!IntakeRules.withoutTalathiReport(draft.details) || !variant.amounts?.total) return;
+  const {surcharge,total}=IntakeRules.withSurcharge(variant.amounts,draft.details);
+  const extra=surcharge>0 ? `Extra charge: +${money(surcharge)} / अतिरिक्त शुल्क: +${money(surcharge)}`
+    : surcharge===0 ? 'No extra charge / अतिरिक्त शुल्क नाही' : `Price reduction: ${money(-surcharge)} / शुल्कात कपात: ${money(-surcharge)}`;
+  select.closest('label').insertAdjacentHTML('afterend',`<div id="incomeFeeNotice" class="income-fee-notice" role="status"><strong>${extra}</strong><span>Total without a Talathi report: ${money(total)} / तलाठी अहवालाशिवाय एकूण शुल्क: ${money(total)}</span></div>`);
+  select.setAttribute('aria-describedby','incomeFeeNotice');
 }
 
 function incomeGuidance(variant, details) {

@@ -361,6 +361,8 @@
 .income-download a { display:block; width:fit-content; margin-top:12px; padding:10px 12px; border-radius:6px; text-decoration:underline; }
 .income-download ol { padding-left:22px; }
 .income-fee-notice { background:#fff8e8; border-color:#e4cc91; }
+#serviceFields .income-fee-notice { grid-column:1/-1; display:grid; gap:4px; margin:0; padding:12px 16px; border-left:4px solid #c37b09; color:#714002; font-size:14px; }
+#serviceFields .income-fee-notice strong { font-size:16px; color:#793c00; }
 .affidavit-notice { color:#6a4a18; font-size:13px; line-height:1.7; }
 .affidavit-notice>p { margin:8px 0; }
 .affidavit-notice>small { display:block; color:#806b4d; font-size:12px; }

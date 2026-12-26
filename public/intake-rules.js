@@ -16,9 +16,9 @@ globalThis.IntakeRules = (() => {
     return value === undefined || String(value).trim() === '' ? includeUnknown : String(value) === String(when.equals);
   }
   function surcharge() { return 0; }
+  const withoutTalathiReport=details=>details['Ration card area']==='City' && details[available]==='No' && details[willing]==='No';
   function withSurcharge(amounts,details={}) {
-    const withoutReport=details['Ration card area']==='City' && details[available]==='No' && details[willing]==='No';
-    if(!withoutReport || amounts.noReportPrice==null) return {...amounts,surcharge:0};
+    if(!withoutTalathiReport(details) || amounts.noReportPrice==null) return {...amounts,surcharge:0};
     const total=amounts.noReportPrice;
     return {...amounts,total,serviceCharge:total-amounts.officialFee-amounts.tax,surcharge:total-amounts.total};
   }
@@ -36,5 +36,5 @@ globalThis.IntakeRules = (() => {
   function isMarathiName(value) {
     return /^[\u0900-\u0963\u0971-\u097F\s\u200C\u200D]+$/u.test(value) && /\p{L}/u.test(value);
   }
-  return { matches, surcharge, withSurcharge, available, willing, addressProof, applyComputed, missingAnswerGroups, isMarathiName };
+  return { matches, surcharge, withSurcharge, withoutTalathiReport, available, willing, addressProof, applyComputed, missingAnswerGroups, isMarathiName };
 })();
