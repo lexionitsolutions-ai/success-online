@@ -12,6 +12,12 @@ export function validateDiscount(user,value,amounts) {
   return value;
 }
 export function discountedAmounts(amounts,details={}) {
+  const final=details._intakeFinalPayment?.amount;
+  if(final!=null) {
+    const serviceCharge=final-amounts.officialFee-amounts.tax;
+    if(serviceCharge<0) throw Object.assign(new Error('Final Payment must cover official fees and tax.'),{status:400});
+    return {...amounts,serviceCharge,total:final,discount:0,additionalPayment:0};
+  }
   const discount=details[DISCOUNT_KEY]?.amount || 0;
   const additionalPayment=details[ADDITIONAL_PAYMENT_KEY]?.amount || 0;
   if(additionalPayment && (!Number.isSafeInteger(amounts.total-discount+additionalPayment) || amounts.total-discount+additionalPayment>100000000)) throw Object.assign(new Error('The total payable cannot exceed 1,000,000 rupees.'),{status:400});

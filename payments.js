@@ -5,7 +5,7 @@ import './public/intake-rules.js';
 import { randomUUID } from 'node:crypto';
 import QRCode from 'qrcode';
 import {batchSchema,createBatchPayments} from './payment-batches.js';
-import {cashSchema,createCashPayments,cashAccount} from './cash-payments.js';
+import {cashSchema,createCashPayments,cashAccount,CASH_SALES_ID} from './cash-payments.js';
 import {smsObserverSchema,paymentSmsEvidence,observerConfig} from './sms-observer.js';
 import {confirmMatchedSms,smsAutoConfirmEnabled} from './sms-auto-confirm.js';
 import {smsCheckoutSchema,reserveSmsCheckout,checkoutAmounts,claimUniqueSms,reconcileUniqueCheckout} from './sms-checkouts.js';
@@ -20,8 +20,7 @@ export function receiverActivation(confirmation, activation) {
   if(matches(confirmation) && confirmation.verifiedBy && confirmation.verifiedAt && /^\d{12}$/.test(confirmation.utr || '')) return {ready:true,basis:'test_transfer'};
   return {ready:false,basis:null};
 }
-export function priceAmounts(v, override, original, salespersonPrice, serviceSlug) {
-  if (serviceSlug==='income-certificate') return {serviceCharge:20000,officialFee:0,tax:0,total:20000};
+export function priceAmounts(v, override, original, salespersonPrice) {
   if (salespersonPrice == null && paymentConfig().testPricingMode && !original?.testPricingExempt) return { serviceCharge:100, officialFee:0, tax:0, total:100 };
   const serviceCharge = salespersonPrice ?? override ?? v.service_charge ?? 0, officialFee = original?.officialFee ?? v.official_fee ?? 0;
   const tax = Math.round(serviceCharge * (original?.taxRate ?? v.tax_rate ?? 0) / 100);
@@ -113,7 +112,7 @@ export function createPayments({db, recomputeCase, scheduleCaseSync, send, body}
     if (existing) return existing;
     const variant = await one('SELECT v.*,svc.slug service_slug,s.price configured_price,s.original_config FROM variants v JOIN services svc ON svc.id=v.service_id LEFT JOIN service_prices s ON s.variant_id=v.id WHERE v.id=$id',{$id:c.variant_id});
     const custom = await one('SELECT price FROM salesperson_prices WHERE sales_user_id=$sales AND variant_id=$variant',{$sales:customerPricingOwner({id:c.sales_user_id}),$variant:c.variant_id});
-    const base = priceAmounts(variant,variant.configured_price,variant.original_config ? JSON.parse(variant.original_config) : undefined,custom?.price,variant.service_slug);
+    const base = priceAmounts(variant,variant.configured_price,variant.original_config ? JSON.parse(variant.original_config) : undefined,custom?.price);
     const undiscounted = quote ? quoteAmounts(quote) : JSON.parse(variant.fields_json || '[]').some(f=>[IntakeRules.available,IntakeRules.addressProof].includes(f.label)) ? IntakeRules.withSurcharge(base, JSON.parse(c.details_json || '{}')) : base;
     const a=discountedAmounts(undiscounted,JSON.parse(c.details_json || '{}'));
     if (!Number.isSafeInteger(a.total) || a.total <= 0) fail(409,'Configure a positive service price first');
@@ -128,7 +127,7 @@ export function createPayments({db, recomputeCase, scheduleCaseSync, send, body}
     const p = (await list(null,user,pid))[0];
     if (!p) fail(404,'Payment not found');
     if(p.batch_id) return batches.detail(p.batch_id,user);
-    if(p.gateway==='cash') return {...p,orderId:p.gateway_order_id,receiverReady:true,receiverChanged:false,upiIntent:null,qrDataUrl:null,attempts:await all('SELECT * FROM payment_attempts WHERE payment_id=$id ORDER BY created_at',{$id:pid})};
+    if(['cash','other_qr'].includes(p.gateway)) return {...p,orderId:p.gateway_order_id,receiverReady:true,receiverChanged:false,upiIntent:null,qrDataUrl:null,attempts:await all('SELECT * FROM payment_attempts WHERE payment_id=$id ORDER BY created_at',{$id:pid})};
     if (['PENDING','INITIATED'].includes(p.status) && p.expires_at < at()) {
       await run("UPDATE payments SET status='EXPIRED' WHERE id=$id AND status IN ('PENDING','INITIATED')",{$id:pid}); p.status='EXPIRED';
       await run('UPDATE upi_orders SET updated_at=$at WHERE payment_id=$id',{$at:at(),$id:pid});
@@ -142,7 +141,7 @@ export function createPayments({db, recomputeCase, scheduleCaseSync, send, body}
     const balance=p.gateway==='balance_upi'?await cash.summary(p.case_id):null;
     const cashPaymentAllowed=!p.cash_account && cashAccount(user) && p.sales_user_id===user.id && !otherPaid && !otherClaim && p.gateway!=='cash' && ['PENDING','INITIATED','EXPIRED','CANCELLED','FAILED'].includes(p.status) && !['Deleted','Cancelled','Closed','Delivered'].includes(p.case_status);
     const active = p.gateway!=='cash' && ready && !receiverChanged && !otherPaid && !otherClaim && (!balance || p.amount===balance.amountToPay) && p.case_status!=='Cancelled' && ['PENDING','INITIATED'].includes(p.status);
-    const reservation=await reserveSmsCheckout(db,p,active);
+    const reservation=p.sales_user_id===CASH_SALES_ID ? null : await reserveSmsCheckout(db,p,active);
     const amounts=checkoutAmounts(reservation,p.amount);
     const upiIntent = active ? generateUPIPaymentURL({upiId:p.upi_id,payeeName:p.payee_name,amount:amounts.payableAmount,orderId:p.gateway_order_id,serviceName:p.service_name,customerName:p.customer_name}) : null;
     return {...p,...amounts,smsAutoConfirmEnabled:smsAutoConfirmEnabled(),smsObserverEnabled:Boolean(observerConfig().enabled),smsEvidence:await paymentSmsEvidence(db,p,config),cashPaymentAllowed:cashPaymentAllowed || cashAccount(user) && p.sales_user_id===user.id && p.gateway==='balance_upi' && !!balance?.amountToPay && !['Deleted','Cancelled'].includes(p.case_status) && ['PENDING','INITIATED','EXPIRED','CANCELLED','FAILED'].includes(p.status),orderId:p.gateway_order_id,receiverReady:ready,receiverChanged,otherClaimPending:!!otherClaim,otherPaymentVerified:!!otherPaid,receiverAccountType:receiverChanged ? 'previous_receiver' : config.accountType,upiIntent,qrDataUrl:upiIntent ? await QRCode.toDataURL(upiIntent,{width:360,margin:4,errorCorrectionLevel:'M'}) : null,attempts:await all('SELECT * FROM payment_attempts WHERE payment_id=$id ORDER BY created_at',{$id:pid})};
@@ -168,7 +167,6 @@ export function createPayments({db, recomputeCase, scheduleCaseSync, send, body}
         salespeople.unshift({id:independentId,name:'Independent Customers',active:1});
         const modes=new Map(versions.map(row=>[row.name,row.value]));
         for(const person of salespeople) person.intakeVersion=modes.get('INTAKE_VERSION_'+person.id)==='beginner'?'beginner':'pro';
-        for(const price of prices) if(price.service_slug==='income-certificate') Object.assign(price,{fixed:true,price:20000});
         send(res,200,{salespeople,prices,overrides:overrides.filter(o=>!prices.some(p=>p.fixed && p.variant_id===o.variant_id)),testPricingMode:paymentConfig().testPricingMode});return true;
       }
       if (req.method !== 'POST') fail(405,'Method not allowed');
@@ -184,7 +182,6 @@ export function createPayments({db, recomputeCase, scheduleCaseSync, send, body}
       if(typeof b.variantId!=='string'||!b.variantId) fail(400,'Choose a service');
       const selected=await one('SELECT s.slug FROM variants v JOIN services s ON s.id=v.service_id WHERE v.id=$id AND v.active=1 AND s.active=1',{$id:b.variantId});
       if(!selected) fail(404,'Service not found');
-      if(selected.slug==='income-certificate') fail(400,'Income Certificate has a fixed fee of ₹200');
       if (b.price === null) {
         await run('DELETE FROM salesperson_prices WHERE sales_user_id=$sales AND variant_id=$variant',{$sales:b.salesUserId,$variant:b.variantId});
       } else {
@@ -285,7 +282,7 @@ export function createPayments({db, recomputeCase, scheduleCaseSync, send, body}
       await run("UPDATE payments SET status='INITIATED' WHERE id=$id",{$id:p.id});
       await run('UPDATE upi_orders SET payment_method=$method,initiated_at=$at,updated_at=$at WHERE payment_id=$id',{$id:p.id,$method:b.method,$at:at()});
     } else if(action==='submit') {
-      if(p.gateway==='cash') fail(409,'Cash receipts are confirmed by admin without a UPI reference.');
+      if(['cash','other_qr'].includes(p.gateway)) fail(409,'This receipt does not require a UPI reference.');
       if(p.status==='CANCELLED') {
         const currentCase=await one('SELECT details_json FROM cases WHERE id=$id',{$id:p.case_id});
         if(JSON.parse(currentCase.details_json || '{}')._intakeAdditionalPayment) fail(409,'This checkout was cancelled. Reopen the current case payment to pay the updated amount.');
@@ -298,7 +295,15 @@ export function createPayments({db, recomputeCase, scheduleCaseSync, send, body}
       if(used && used.payment_id!==p.id) fail(409,'This UTR is already assigned to a verified payment');
       await run("UPDATE payments SET status='AWAITING_VERIFICATION',transaction_id=$utr WHERE id=$id",{$utr:b.utr,$id:p.id});
       await run('UPDATE upi_orders SET submitted_at=$at,updated_at=$at WHERE payment_id=$id',{$id:p.id,$at:at()});
-    } else if(action==='verify') {
+    }
+    const branchReceived=action==='submit' && cashAccount(user) && p.sales_user_id===user.id;
+    if(branchReceived) {
+      if(!p.upiIntent) fail(409,'Reopen an active checkout before recording payment.');
+      p.status='AWAITING_VERIFICATION';
+      p.transaction_id=b.utr;
+      b.notes='Receipt confirmed by Main Branch sales.';
+    }
+    if(action==='verify' || branchReceived) {
       if(p.status==='PAID') {send(res,200,{ok:true,payment:p});return true;}
       if(p.status!=='AWAITING_VERIFICATION') fail(409,'A submitted payment is required');
       b.notes ||= 'Received payment verified by administrator.';
@@ -322,7 +327,7 @@ export function createPayments({db, recomputeCase, scheduleCaseSync, send, body}
       await run("UPDATE payments SET status='REFUNDED' WHERE id=$id",{$id:p.id});
     }
     await event(p,user,action,b,{touch:action!=='verify'});
-    if(action==='submit')await autoConfirmSms(b.utr);
+    if(action==='submit' && !branchReceived)await autoConfirmSms(b.utr);
     if(p.gateway==='cash' && action==='verify' && scheduleCaseSync) {
       await recomputeCase(p.case_id,{sync:false});
       await scheduleCaseSync(p.case_id);

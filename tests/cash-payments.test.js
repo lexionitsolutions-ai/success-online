@@ -100,9 +100,7 @@ test('Main branch cash counts immediately and full settlement unlocks final file
     const balance=await request(`/api/cases/${c2.id}/payment-order`,{cookie:sales,body:{individual:true}});
     assert.equal(balance.status,201);assert.equal(balance.data.amount,50000);assert.equal(new URL(balance.data.upiIntent).searchParams.get('am'),'500.00');
     assert.equal((await request(`/api/payments/${balance.data.id}/submit`,{cookie:sales,body:{utr:'333333333333'}})).status,200);
-    assert.equal((await request(`/api/cases/${c2.id}/cash-payment`,{cookie:sales,body:{amount:100,requestId:randomUUID()}})).status,409);
-    await locked(c2,doc2);
-    assert.equal((await request(`/api/payments/${balance.data.id}/verify`,{cookie:admin,body:{}})).status,200);
+    assert.equal((await request(`/api/cases/${c2.id}/cash-payment`,{cookie:sales,body:{amount:100,requestId:randomUUID()}})).status,400);
     assert.equal((await request(doc2.download_url,{cookie:sales})).status,200);
     const c3=await create(),c4=await create();
     assert.equal((await request('/api/payments/batch',{cookie:sales,body:{caseIds:[c3.id,c4.id]}})).status,409,'Instalments cannot be charged again through combined checkout');
@@ -165,7 +163,6 @@ test('Main branch cash counts immediately and full settlement unlocks final file
     const paidLate=(await request('/api/cases',{cookie:sales,body:payload})).data.case;
     const paidOrder=(await request(`/api/cases/${paidLate.id}/payment-order`,{cookie:sales,body:{}})).data;
     assert.equal((await request(`/api/payments/${paidOrder.id}/submit`,{cookie:sales,body:{utr:'888888888882'}})).status,200);
-    assert.equal((await request(`/api/payments/${paidOrder.id}/verify`,{cookie:admin,body:{}})).status,200);
     for(const doc of variant.documents.filter(d=>d.required)) await upload(paidLate.id,doc.label);
     const lateDocument=await complete(paidLate);
     const lateExtraPath=`/api/cases/${paidLate.id}/additional-payment`;
@@ -177,8 +174,6 @@ test('Main branch cash counts immediately and full settlement unlocks final file
     const extraBalance=(await request(`/api/cases/${paidLate.id}/payment-order`,{cookie:sales,body:{}})).data;
     assert.equal(extraBalance.amount,7500);assert.equal(extraBalance.gateway,'balance_upi');assert.equal(new URL(extraBalance.upiIntent).searchParams.get('am'),'75.00');
     assert.equal((await request(`/api/payments/${extraBalance.id}/submit`,{cookie:sales,body:{utr:'888888888883'}})).status,200);
-    assert.equal((await request(lateExtraPath,{cookie:sales,body:{additionalPayment:8000}})).status,409);
-    assert.equal((await request(`/api/payments/${extraBalance.id}/verify`,{cookie:admin,body:{}})).status,200);
     const settled=(await request(`/api/cases/${paidLate.id}`,{cookie:sales})).data.case;
     assert.equal(settled.cashPayment.confirmedPaid,67500);assert.equal(settled.cashPayment.releaseAllowed,true);
     assert.equal((await request(lateDocument.download_url,{cookie:sales})).status,200);
@@ -229,5 +224,32 @@ test('Main branch cash counts immediately and full settlement unlocks final file
     assert.equal(quotedExtra.status,200,JSON.stringify(quotedExtra.data));
     assert.equal(quotedExtra.data.case.quote.amount,90000);assert.equal(quotedExtra.data.case.amounts.total,95000);
     assert.equal((await request(quotedPath+'/payment-order',{cookie:sales,body:{}})).data.amount,95000);
+
+    const agreed={...payload,finalPayment:43215,collectionMethod:'online'};
+    assert.equal((await request('/api/cases',{cookie:other,body:agreed})).status,403);
+    assert.equal((await request('/api/cases',{cookie:sales,body:{...agreed,finalPayment:0}})).status,400);
+    for(const collectionMethod of ['cash','other_qr','online']) {
+      const result=await request('/api/cases',{cookie:sales,body:{...agreed,collectionMethod}});
+      assert.equal(result.status,201,JSON.stringify(result.data));
+      const item=result.data.case;
+      assert.equal(item.amounts.total,43215);
+      if(collectionMethod==='online') {
+        const order=(await request('/api/cases/'+item.id+'/payment-order',{cookie:sales,body:{}})).data;
+        assert.equal(new URL(order.upiIntent).searchParams.get('am'),'432.15');
+        assert.ok(order.qrDataUrl);
+        const paid=await request('/api/payments/'+order.id+'/submit',{cookie:sales,body:{utr:'765432109876'}});
+        assert.equal(paid.data.payment?.status,'PAID',JSON.stringify(paid.data.error));
+      } else assert.equal(item.cashReceipts[0].method,collectionMethod==='cash'?'Cash':'Paid to Other QR');
+      for(const doc of variant.documents.filter(d=>d.required)) assert.equal((await upload(item.id,doc.label)).status,201);
+      const ready=(await request('/api/cases/'+item.id,{cookie:office})).data.case;
+      assert.equal(ready.payment_state,'paid');
+      assert.equal(ready.status,'Ready for Assignment');
+    }
+    const caseIds=[];
+    for(const finalPayment of [12025,35000]) caseIds.push((await request('/api/cases',{cookie:sales,body:{...agreed,finalPayment}})).data.case.id);
+    const batchOrder=(await request('/api/payments/batch',{cookie:sales,body:{caseIds}})).data;
+    assert.equal(new URL(batchOrder.upiIntent).searchParams.get('am'),'470.25');
+    const receipt=await request('/api/payments/'+batchOrder.id+'/submit',{cookie:sales,body:{utr:'765432109875'}});
+    assert.equal(receipt.data.payment.status,'PAID');
   } finally {child.kill();}
 });

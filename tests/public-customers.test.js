@@ -46,7 +46,7 @@ test('public customers complete paid intake, remain isolated, and receive final 
     assert.equal((await ok('/api/services',{cookie:sales})).services.find(s=>s.slug==='pan').variants[0].amounts.total,100,'ordinary salesperson retains their price');
     const income=staffServices.find(s=>s.slug==='income-certificate').variants[0];
     assert.equal(income.amounts.total,20000);
-    assert.equal((await request('/api/admin/pricing',{cookie:admin,body:{salesUserId:group.id,variantId:income.id,price:10000}})).status,400);
+    await ok('/api/admin/pricing',{cookie:admin,body:{salesUserId:group.id,variantId:income.id,price:10000}});
     const first=await request('/api/public/session',{body:{}}),guest=cookieOf(first);
     assert.equal(first.status,201);assert.equal(first.data.user.publicCustomer,true);assert.equal(first.data.user.cashPaymentsAllowed,false);
     assert.match(first.response.headers.get('set-cookie'),/HttpOnly; SameSite=Lax; Max-Age=2592000/);
@@ -56,6 +56,7 @@ test('public customers complete paid intake, remain isolated, and receive final 
     assert.equal((await request('/api/public/session',{cookie:sales,body:{}})).status,409);
     for(const path of ['/api/users','/api/admin/employees','/api/admin/pricing','/api/google/status','/api/announcements']) assert.equal((await request(path,{cookie:guest})).status,403,path);
     const services=(await ok('/api/services',{cookie:guest})).services;
+    assert.equal(services.find(s=>s.slug==='income-certificate').variants[0].amounts.total,10000);
     const variant=services.find(s=>s.slug==='pan').variants[0];
     assert.equal(variant.amounts.total,97500,'public catalog uses independent price');
     const customer={name:'Public Applicant',mobile:'9876543210',whatsapp:'9123456789',whatsappConsent:true};

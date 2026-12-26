@@ -1005,7 +1005,7 @@ test('cash review belongs only to the enabled account and final cash documents s
   assert.equal(run('cashReviewOptions({total:60000})'),'');
   run('me.cashPaymentsAllowed=true');
   const review=run('cashReviewOptions({total:60000})');
-  assert.match(review,/Pay online/);assert.match(review,/Pay in cash/);assert.match(review,/Pending amount/);assert.match(review,/500\.00/);
+  assert.match(review,/Pay online/);assert.match(review,/Pay in cash/);assert.match(review,/Paid to Other QR/);
   run(`const cashCase={id:'case1',ref:'SO1',status:'Closed',sales:{id:'sales'},cashPayment:{total:60000,recordedPaid:10000,confirmedPaid:10000,awaitingVerification:0,pendingAmount:50000,amountToPay:50000,releaseAllowed:false,processingAllowed:true},cashReceipts:[]};`);
   const panel=run('cashCasePanel(cashCase)');
   assert.match(panel,/Pay the pending amount to receive the document/);
@@ -1140,21 +1140,16 @@ test('staff management exposes admin account controls and quote recovery explain
 });
 
 
-test('main branch discount controls show the reduced payable total and stay hidden for other users',()=>{
+test('Main Branch uses Final Payment and Regular keeps the existing version key',()=>{
   const {run}=client();
-  run(`me={id:'branch',role:'sales',discountsAllowed:true};draft={step:3,details:{},customer:{name:'Test',mobile:'9876543210'},docs:{},discount:'100'};const service={name:'PAN',slug:'pan'},variant={amounts:{serviceCharge:60000,officialFee:0,tax:0,total:60000}};`);
-  assert.match(run('wizardBody(service,variant)'),/id="reviewDiscount"/);
-  assert.match(run('wizardBody(service,variant)'),/500.00/);
-  assert.match(run('wizardBody(service,variant)'),/id="reviewDiscount"[\s\S]*id="reviewAdditionalPayment"/);
-  run("draft.additionalPayment='75'");
-  assert.match(run('wizardBody(service,variant)'),/575.00/);
-  run('me.discountsAllowed=false');assert.doesNotMatch(run('wizardBody(service,variant)'),/id="reviewDiscount"|id="reviewAdditionalPayment"/);
-  for(const role of ['admin','backoffice','sales']) {
-    run(`me={id:'other',role:'${role}',discountsAllowed:false}`);
-    assert.equal(run("caseAdditionalPaymentForm({id:'case',sales:{id:'branch'},amounts:{total:60000}})"),'');
-  }
-  run("me={id:'branch',role:'sales',discountsAllowed:true}");
-  assert.match(run("caseAdditionalPaymentForm({id:'case',status:'Closed',sales:{id:'branch'},amounts:{total:60000}})"),/name="additionalPayment"/);
+  run(`me={id:'branch',role:'sales',cashPaymentsAllowed:true};draft={step:3,details:{},customer:{name:'Test',mobile:'9876543210'},docs:{},finalPayment:'575'};const service={name:'PAN',slug:'pan'},variant={amounts:{serviceCharge:60000,officialFee:0,tax:0,total:60000}};`);
+  const review=run('wizardBody(service,variant)');
+  assert.match(review,/reviewFinalPayment/);
+  assert.match(review,/575.00/);
+  assert.doesNotMatch(review,/reviewDiscount|reviewAdditionalPayment/);
+  assert.match(run("versionPicker({id:'branch',intakeVersion:'beginner'})"),/value="beginner" selected>Regular/);
+  run('me.cashPaymentsAllowed=false');
+  assert.doesNotMatch(run('wizardBody(service,variant)'),/reviewFinalPayment|Paid to Other QR/);
   run(`me={id:'admin',role:'admin'};cases=[{id:'c',ref:'SO',customer:{name:'Test',mobile:'9876543210'},service:{name:'PAN'},variant:{name:'Application'},sales:{id:'admin',username:'admin01'},payment_state:'unpaid',status:'Draft',amounts:{total:100},deletionAllowed:true}];`);
   assert.match(run('caseTable(cases)'),/<th>Working Person<\/th><th>Submitted by<\/th>/);
   assert.match(run('caseTable(cases)'),/data-language-preserve>admin01/);

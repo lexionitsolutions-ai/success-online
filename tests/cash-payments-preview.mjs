@@ -41,9 +41,12 @@ try {
     await page.getByRole('button',{name:'Pay online',exact:true}).click();
     assert.equal(await page.locator('#checkoutCashForm').isVisible(),false);
     await page.evaluate(()=>window.previewCash('review'));
-    await page.getByLabel('Cash amount paid (₹)').fill('200');
-    assert.match(await page.locator('#reviewCashPending').innerText(),/400\.00/);
-    assert.match(await page.locator('.steps').textContent(),/Services/);
+    await page.locator('#reviewFinalPayment').fill('432.15');
+    assert.match(await page.locator('#reviewTotalPayable').innerText(),/432.15/);
+    await page.getByLabel('Choose payment method').selectOption('other_qr');
+    assert.equal(await page.locator('#reviewFinalPayment').inputValue(),'432.15');
+    assert.equal(await page.locator('#reviewDiscount,#reviewAdditionalPayment').count(),0);
+    assert.match(await page.locator('.steps').textContent(),/Service & Documents/);
     await page.locator('#drawer .panel').screenshot({path:`deliverables/cash-payments-preview/review-${width}.png`});
     await page.getByLabel('Choose payment method').selectOption('online');
     assert.equal(await page.locator('#reviewCashAmount').count(),0);

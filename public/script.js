@@ -141,8 +141,8 @@ Object.assign(intakeWords, {
   "Save version": "प्रकार सेव्ह करा",
   "Version saved.": "प्रकार सेव्ह झाला.",
   "Pro": "प्रो",
-  "Beginner": "बिगिनर",
-  "Pro supports automatic sorting. Beginner shows individual uploads only.": "प्रोमध्ये कागदपत्रे आपोआप वेगळी होतात. बिगिनरमध्ये प्रत्येक कागदपत्र वेगळे जोडा.",
+  "Regular": "बिगिनर",
+  "Pro supports automatic sorting. Regular shows individual uploads only.": "प्रोमध्ये कागदपत्रे आपोआप वेगळी होतात. बिगिनरमध्ये प्रत्येक कागदपत्र वेगळे जोडा.",
   "Select PDFs and gallery photos together. Use one document per page or photo.": "PDF आणि गॅलरीतील फोटो एकत्र निवडा. एका पानावर किंवा फोटोत एकच कागदपत्र ठेवा.",
   "30 MB total · 40 pages or photos · Add live photos separately when available.": "एकूण ३० MB · ४० पाने किंवा फोटो · लाइव्ह फोटो वेगळा घ्या.",
   "One document per page. Review the sorted pages before adding them. Take live photos separately.": "प्रत्येक पानावर एकच कागदपत्र ठेवा. पाने जोडण्यापूर्वी तपासा. लाइव्ह फोटो वेगळा घ्या.",
@@ -151,7 +151,6 @@ Object.assign(intakeWords, {
   "Choose a salesperson or customer group...": "कर्मचारी किंवा ग्राहक गट निवडा...",
   "Choose a salesperson or customer group to edit their service prices.": "सेवेचे दर बदलण्यासाठी कर्मचारी किंवा ग्राहक गट निवडा.",
   "View and update service prices for salespeople and independent customers.": "विक्री कर्मचारी आणि स्वतंत्र ग्राहक यांचे सेवा दर पाहा व बदला.",
-  "Fixed fee ₹200": "ठरलेली फी ₹२००",
   "Current price (Rs.)": "सध्याचा दर (रु.)",
   "Update price": "दर बदला",
   "Storage": "फाइल ठेवण्याची जागा",
@@ -237,6 +236,11 @@ Object.assign(intakeWords, {
   "Choose payment method": "पेमेंटची पद्धत निवडा",
   "Pay online": "ऑनलाइन पैसे भरा",
   "Pay in cash": "रोख पैसे भरा",
+  "Final Payment (Rs.)": "अंतिम देय रक्कम (रु.)",
+  "Paid to Other QR": "दुसऱ्या QR वर पैसे भरले",
+  "Confirm payment & submit": "पैसे मिळाल्याची खात्री करून अर्ज पाठवा",
+  "Scan the QR for the final amount, then enter the payment reference.": "अंतिम रक्कम भरण्यासाठी QR स्कॅन करा आणि व्यवहार क्रमांक नोंदवा.",
+  "Confirm only after collecting the full Final Payment.": "संपूर्ण रक्कम मिळाल्यावरच पुष्टी करा.",
   "Cash amount paid (₹)": "भरलेली रोख रक्कम (₹)",
   "Amount paid in cash": "रोख भरलेली रक्कम",
   "Pending amount": "बाकी रक्कम",
@@ -1338,33 +1342,16 @@ function drawWizard() {
   applyIntakeLanguage();
 }
 
-function updateReviewDiscount(input) {
-  if(input.id==='reviewAdditionalPayment') draft.additionalPayment=input.value;
-  else draft.discount=input.value;
-  if (!input.validity.valid) return;
-  const discount=Math.round(Number(draft.discount || 0)*100),additionalPayment=Math.round(Number(draft.additionalPayment || 0)*100);
-  const total=Number(input.dataset.total)-discount+additionalPayment;
-  document.querySelector('#reviewServiceCharge').textContent=money(Number(input.dataset.serviceCharge)-discount+additionalPayment);
-  document.querySelector('#reviewTotalPayable').textContent=money(total);
-  const breakdown=document.querySelector('#reviewDiscountBreakdown');
-  breakdown.hidden=!discount && !additionalPayment;
-  breakdown.innerHTML=discount || additionalPayment ? `<div><span>Main amount</span><strong>${money(Number(input.dataset.total))}</strong></div><div><span>Discount</span><strong>-${money(discount)}</strong></div><div><span>Additional payment</span><strong>+${money(additionalPayment)}</strong></div>` : '';
-  const cashInput=document.querySelector('#reviewCashAmount');
-  if(cashInput) {cashInput.max=(total/100).toFixed(2);updateReviewCash(cashInput.value,total);}
-}
-Object.assign(window,{updateReviewDiscount,saveCaseDiscount,saveCaseAdditionalPayment});
-function cashReviewOptions(amount) {
-    if(!me?.cashPaymentsAllowed) return '';
-  const cash=draft.paymentMethod==='cash',paid=Math.round(Number(draft.cashAmount || 0)*100);
-  return `<section class="cash-review-panel"><h3>Payment method</h3><p>Success Online Main Branch can pay online or record cash payments.</p><label>Choose payment method<select onchange="setCashReviewMethod(this.value)"><option value="online" ${cash?'':'selected'}>Pay online</option><option value="cash" ${cash?'selected':''}>Pay in cash</option></select></label>${cash?`<label>Cash amount paid (₹)<input id="reviewCashAmount" type="number" min="0.01" step="0.01" max="${(amount.total/100).toFixed(2)}" value="${h(draft.cashAmount || '')}" oninput="updateReviewCash(this.value,Math.round(Number(this.max)*100))" placeholder="Enter cash received"></label><dl class="cash-payment-totals"><div><dt>Amount paid in cash</dt><dd id="reviewCashPaid">${money(paid)}</dd></div><div><dt>Pending amount</dt><dd id="reviewCashPending">${money(Math.max(0,amount.total-paid))}</dd></div><div><dt>Total</dt><dd id="reviewCashTotal">${money(amount.total)}</dd></div></dl><p>A positive cash payment allows processing after documents finish uploading. Admin must confirm the full payment before the completed document can be received.</p>`:''}</section>`;
+function cashReviewOptions() {
+  if(!me?.cashPaymentsAllowed) return '';
+  const method=draft.paymentMethod || 'online';
+  const options=[['online','Pay online'],['cash','Pay in cash'],['other_qr','Paid to Other QR']];
+  return `<section class="cash-review-panel"><h3>Payment method</h3><label>Choose payment method<select onchange="setCashReviewMethod(this.value)">${options.map(([value,label])=>`<option value="${value}" ${method===value?'selected':''}>${label}</option>`).join('')}</select></label><p>${method==='online'?'Scan the QR for the final amount, then enter the payment reference.':'Confirm only after collecting the full Final Payment.'}</p></section>`;
 }
 function setCashReviewMethod(method) {draft.paymentMethod=method;rerenderWizard();}
-function updateReviewCash(value,total) {
-  draft.cashAmount=value;
-  const paid=Math.round(Number(value || 0)*100);
-  document.querySelector('#reviewCashPaid').textContent=money(paid);
-  document.querySelector('#reviewCashPending').textContent=money(Math.max(0,total-paid));
-  const totalLabel=document.querySelector('#reviewCashTotal');if(totalLabel) totalLabel.textContent=money(total);
+function updateFinalPayment(value) {
+  draft.finalPayment=value;
+  document.querySelector('#reviewTotalPayable').textContent=money(Math.round(Number(value)*100));
 }
 function wizardBody(service, variant) {
   if (draft.step === 1) return `<div class="formgrid"><label>Full name<input id="name" oninput="removeNameNumbers(this)" autocomplete="name" value="${h(draft.customer.name || '')}"></label><label>${me?.publicCustomer?'Mobile number (WhatsApp by default)':'Mobile number'}<input id="mobile" type="tel" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,10)" autocomplete="tel-national" placeholder="10-digit mobile number" value="${h(draft.customer.mobile || '')}"></label><label>Address<input id="address" autocomplete="street-address" value="${h(draft.customer.address || '')}"></label>${me?.publicCustomer?`<label>WhatsApp number (if different)<input id="whatsapp" type="tel" inputmode="numeric" maxlength="10" pattern="[6-9][0-9]{9}" placeholder="Leave blank to use mobile number" value="${h(draft.customer.whatsapp || '')}"></label><label class="check"><input id="whatsappConsent" type="checkbox" ${draft.customer.whatsappConsent?'checked':''}><span>I agree to receive my completed documents on this WhatsApp number.</span></label>`:''}</div><div class="form-actions"><button class="primary" onclick="saveStep1()">Continue</button></div>`;
@@ -1372,11 +1359,11 @@ function wizardBody(service, variant) {
   const needsQuote=['passport','pf-assistance','ration-card'].includes(service?.slug);
   const baseAmount = variant?.amounts || { serviceCharge:0, officialFee:0, tax:0, total:0 };
   const mainAmount = needsQuote ? {serviceCharge:0,officialFee:0,tax:0,total:0} : ['income-certificate','domicile-certificate'].includes(service?.slug) ? IntakeRules.withSurcharge(baseAmount, draft.details) : baseAmount;
-  const discount=me?.discountsAllowed && !needsQuote ? Math.round(Number(draft.discount || 0)*100) : 0;
-  const additionalPayment=me?.discountsAllowed && !needsQuote ? Math.round(Number(draft.additionalPayment || 0)*100) : 0;
-  const amount={...mainAmount,serviceCharge:mainAmount.serviceCharge-discount+additionalPayment,total:mainAmount.total-discount+additionalPayment};
   const pages = Object.values(draft.docs).reduce((count,doc) => count + (doc.pages?.length || 1), 0);
-  return `<section class="intake-review"><header class="intake-review-heading"><span class="intake-review-icon">${icon('completed')}</span><div><p class="eyebrow">Ready to submit</p><h3>Review your application</h3><p>Check the details below before saving your request.</p></div></header>${serviceTimeline(service)}<div class="intake-review-card"><div class="intake-review-service"><span>Selected services</span><h3>${h(service.name)}</h3><span class="intake-document-count">${pages} ${pages === 1 ? 'file' : 'files'} ready</span></div><dl class="intake-review-details"><div><dt>Full name</dt><dd>${h(draft.customer.name)}</dd></div><div><dt>Mobile number</dt><dd>${h(draft.customer.mobile)}</dd></div>${Object.entries(draft.details).filter(([,value]) => value).map(([label,value]) => `<div><dt>${h(label)}</dt><dd>${h(variant?.fields?.find(field => field.label === label)?.sensitive ? '\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022' : value)}</dd></div>`).join('')}</dl>${compiledPanel()}<div class="intake-review-price"><div><span>Service charge</span><strong id="reviewServiceCharge">${amount.total ? money(amount.serviceCharge) : 'To be confirmed'}</strong></div>${me?.discountsAllowed && !needsQuote ? `<label>Discount (Rs.)<input id="reviewDiscount" data-service-charge="${mainAmount.serviceCharge}" data-total="${mainAmount.total}" type="number" min="0" max="${(Math.min(mainAmount.serviceCharge,mainAmount.total-1)/100).toFixed(2)}" step="0.01" value="${h(draft.discount || '')}" oninput="updateReviewDiscount(this)"></label><label>Additional payment (Rs.)<input id="reviewAdditionalPayment" data-service-charge="${mainAmount.serviceCharge}" data-total="${mainAmount.total}" type="number" min="0" max="1000000" step="0.01" value="${h(draft.additionalPayment || '')}" oninput="updateReviewDiscount(this)" placeholder="Enter extra amount to collect (optional)"></label><div id="reviewDiscountBreakdown" ${discount || additionalPayment?'':'hidden'}>${discount || additionalPayment?`<div><span>Main amount</span><strong>${money(mainAmount.total)}</strong></div><div><span>Discount</span><strong>-${money(discount)}</strong></div><div><span>Additional payment</span><strong>+${money(additionalPayment)}</strong></div>`:''}</div>` : ''}<div class="intake-review-total"><span>Total payable</span><strong id="reviewTotalPayable">${amount.total ? money(amount.total) : 'To be confirmed'}</strong></div></div></div>${needsQuote ? '<p>Back office will review your documents and send a payment request with the final case price.</p>' : cashReviewOptions(amount)}<label class="check intake-review-consent"><input type="checkbox" id="consent"><span>Customer consent accepted for this private assistance service</span></label></section><div class="form-actions intake-review-actions"><button class="quiet" onclick="wizardBack(2)">Back</button>${me?.publicCustomer ? `<button class="primary" onclick="submitCase()">${needsQuote?'Submit':'Pay'}</button>` : needsQuote ? `<button class="primary" onclick="submitCase('review')">Submit to back office</button>` : `<button onclick="submitCase('another')">Save & create another</button><button onclick="submitCase('later')">Save & pay later</button><button class="primary" onclick="submitCase()">Create & pay</button>`}</div>`;
+  const branch=me?.cashPaymentsAllowed && !needsQuote;
+  const finalValue=draft.finalPayment ?? (mainAmount.total/100).toFixed(2);
+  const amount=branch ? {...mainAmount,total:Math.round(Number(finalValue)*100)} : mainAmount;
+  return `<section class="intake-review"><header class="intake-review-heading"><span class="intake-review-icon">${icon('completed')}</span><div><p class="eyebrow">Ready to submit</p><h3>Review your application</h3><p>Check the details below before saving your request.</p></div></header>${serviceTimeline(service)}<div class="intake-review-card"><div class="intake-review-service"><span>Selected services</span><h3>${h(service.name)}</h3><span class="intake-document-count">${pages} ${pages === 1 ? 'file' : 'files'} ready</span></div><dl class="intake-review-details"><div><dt>Full name</dt><dd>${h(draft.customer.name)}</dd></div><div><dt>Mobile number</dt><dd>${h(draft.customer.mobile)}</dd></div>${Object.entries(draft.details).filter(([,value]) => value).map(([label,value]) => `<div><dt>${h(label)}</dt><dd>${h(variant?.fields?.find(field => field.label === label)?.sensitive ? '\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022' : value)}</dd></div>`).join('')}</dl>${compiledPanel()}<div class="intake-review-price">${branch ? `<label>Final Payment (Rs.)<input id="reviewFinalPayment" type="number" min="0.01" max="1000000" step="0.01" required value="${h(finalValue)}" oninput="updateFinalPayment(this.value)"></label>` : `<div><span>Service charge</span><strong>${amount.total ? money(amount.serviceCharge) : 'To be confirmed'}</strong></div>`}<div class="intake-review-total"><span>Total payable</span><strong id="reviewTotalPayable">${amount.total ? money(amount.total) : 'To be confirmed'}</strong></div></div></div>${needsQuote ? '<p>Back office will review your documents and send a payment request with the final case price.</p>' : cashReviewOptions()}<label class="check intake-review-consent"><input type="checkbox" id="consent"><span>Customer consent accepted for this private assistance service</span></label></section><div class="form-actions intake-review-actions"><button class="quiet" onclick="wizardBack(2)">Back</button>${me?.publicCustomer ? `<button class="primary" onclick="submitCase()">${needsQuote?'Submit':'Pay'}</button>` : needsQuote ? `<button class="primary" onclick="submitCase('review')">Submit to back office</button>` : branch && ['cash','other_qr'].includes(draft.paymentMethod) ? `<button class="primary" onclick="submitCase()">Confirm payment &amp; submit</button>` : `<button onclick="submitCase('another')">Save & create another</button><button onclick="submitCase('later')">Save & pay later</button><button class="primary" onclick="submitCase()">Create & pay</button>`}</div>`;
 }
 
 function documentTemplateLink(item) {
@@ -2073,11 +2060,8 @@ async function submitCase(nextAction='pay') {
   if(draft.preparing)return toast('Finishing page preparation. You can submit as soon as all pages are ready.');
   if (!document.querySelector('#consent').checked) return toast('Please confirm customer consent');
   if (draftMissing().length) return toast('Upload all required documents to continue');
-  if(!['passport','pf-assistance','ration-card'].includes(services.find(s=>s.id===draft.serviceId)?.slug) && me.cashPaymentsAllowed && draft.paymentMethod==='cash' && (!Number.isFinite(Number(draft.cashAmount)) || Number(draft.cashAmount)<=0)) return toast('Enter the cash amount received to continue.');
-  const discountInput=document.querySelector('#reviewDiscount');
-  if(discountInput) {if(!discountInput.reportValidity()) return;draft.discount=discountInput.value;}
-  const additionalInput=document.querySelector('#reviewAdditionalPayment');
-  if(additionalInput) {if(!additionalInput.reportValidity()) return;draft.additionalPayment=additionalInput.value;}
+  const finalInput=document.querySelector('#reviewFinalPayment');
+  if(finalInput && !finalInput.reportValidity()) return;
   const intake = draft;
   const needsQuote=['passport','pf-assistance','ration-card'].includes(services.find(s=>s.id===intake.serviceId)?.slug);
   if(needsQuote) {intake.paymentMethod='online';nextAction='review';}
@@ -2090,7 +2074,7 @@ async function submitCase(nextAction='pay') {
     const uploadManifest = files.map(({key,docType,document})=>({key,docType,fileName:document.fileName,mimeType:document.mimeType,size:document.size}));
     // Confirm durable browser storage before creating a case or closing its form.
     await openUploadQueueDB();
-    const created = intake.createdCase || (await api('/api/cases',{method:'POST',body:{...(me.discountsAllowed && !['passport','pf-assistance','ration-card'].includes(services.find(s=>s.id===intake.serviceId)?.slug)?{discount:Math.round(Number(intake.discount || 0)*100),additionalPayment:Math.round(Number(intake.additionalPayment || 0)*100)}:{}),customer:intake.customer,variantId:intake.variantId,details:intake.details,consent:true,clientRequestId:intake.clientRequestId,uploadManifest,...(me.cashPaymentsAllowed && intake.paymentMethod==='cash'?{cashPayment:{amount:Math.round(Number(intake.cashAmount)*100)}}:{})}})).case;
+    const created = intake.createdCase || (await api('/api/cases',{method:'POST',body:{...(finalInput?{finalPayment:Math.round(Number(finalInput.value)*100),collectionMethod:intake.paymentMethod || 'online'}:{}),customer:intake.customer,variantId:intake.variantId,details:intake.details,consent:true,clientRequestId:intake.clientRequestId,uploadManifest}})).case;
     intake.createdCase = created;
     const job = {id:created.id,ref:created.ref,ownerId:me.id,files,checklist:applicableDocuments(created.variant?.documents || [],intake.details),submitReview:needsQuote,cloud:cloudUploads,state:'queued'};
     await saveUploadJob(job);
@@ -2395,7 +2379,7 @@ function receivedDocumentPanel(item, documents) {
 function cashCasePanel(item) {
   const state=item.cashPayment,canRecord=me.cashPaymentsAllowed && me.id===item.sales?.id;
   const completed=isCompletedCase(item);
-  return `<section class="detail-section cash-case-panel"><h3>Cash and balance payments</h3><dl class="cash-payment-totals"><div><dt>Total payable</dt><dd>${money(state.total)}</dd></div><div><dt>Amount paid / recorded</dt><dd>${money(state.recordedPaid)}</dd></div><div><dt>Confirmed amount</dt><dd>${money(state.confirmedPaid)}</dd></div><div><dt>Awaiting admin confirmation</dt><dd>${money(state.awaitingVerification)}</dd></div><div><dt>Pending amount to confirm</dt><dd>${money(state.pendingAmount)}</dd></div><div><dt>Remaining amount to pay</dt><dd>${money(state.amountToPay)}</dd></div></dl>
+  return `<section class="detail-section cash-case-panel"><h3>Cash and balance payments</h3><dl class="cash-payment-totals"><div><dt>Total payable</dt><dd>${money(state.total)}</dd></div><div><dt>Amount paid / recorded</dt><dd>${money(state.recordedPaid)}</dd></div><div><dt>Confirmed amount</dt><dd>${money(state.confirmedPaid)}</dd></div>${state.awaitingVerification?`<div><dt>Awaiting admin confirmation</dt><dd>${money(state.awaitingVerification)}</dd></div>`:''}<div><dt>Pending amount to confirm</dt><dd>${money(state.pendingAmount)}</dd></div><div><dt>Remaining amount to pay</dt><dd>${money(state.amountToPay)}</dd></div></dl>
     ${!state.releaseAllowed?`<div class="cash-document-lock" role="status"><strong>${completed?'Pay the pending amount to receive the document':'Completed document remains locked until full payment'}</strong><p>${state.amountToPay?`Pay ${money(state.amountToPay)} by cash or UPI. `:''}${state.awaitingVerification?`${money(state.awaitingVerification)} is awaiting admin confirmation. `:''}The document becomes available after full payment.</p></div>`:'<p class="cash-payment-success">Full payment confirmed. Completed documents are available once submitted by backoffice.</p>'}
     ${canRecord && state.amountToPay>0 && item.status!=='Cancelled'?`<form class="cash-balance-form" data-request-id="${crypto.randomUUID()}" onsubmit="recordCashBalance(event,'${item.id}')"><label>Cash amount paid (₹)<input name="amount" type="number" required min="0.01" step="0.01" max="${(state.amountToPay/100).toFixed(2)}" value="${(state.amountToPay/100).toFixed(2)}"></label><button class="primary">Record cash payment</button></form><button class="cash-upi-button" onclick="pay('${item.id}')">Pay ${money(state.amountToPay)} online with UPI</button>`:''}
     <h4>Payment history</h4><div class="cash-receipts">${(item.cashReceipts || []).map(p=>`<div><span><strong>${h(p.method)} · ${money(p.amount)}</strong><small>${dateTime(p.created_at)} · ${h(p.status==='PAID'?(p.method==='Cash'?'Paid in cash':'Confirmed'):p.status==='AWAITING_VERIFICATION'?'Awaiting admin confirmation':p.status)}</small></span>${['admin','sales'].includes(me.role)?`<button class="quiet" onclick="showPayment('${p.id}')">${me.role==='admin' && p.status==='AWAITING_VERIFICATION'?'Review / confirm':'View'}</button>`:''}</div>`).join('') || '<p>No payments recorded.</p>'}</div></section>`;
@@ -2403,7 +2387,7 @@ function cashCasePanel(item) {
 async function recordCashBalance(event,caseId) {
   event.preventDefault();if(drawerBusy) return;
   const form=event.target,amount=Math.round(Number(form.elements.amount.value)*100),requestId=form.dataset.requestId;
-  setDrawerBusy('Recording cash payment…');
+  setDrawerBusy('Recording payment…');
   try {
     await api(`/api/cases/${caseId}/cash-payment`,{method:'POST',body:{amount,requestId}});
     setDrawerBusy();closeDrawer();await openCase(caseId);void refreshCaseUpdates();
@@ -2411,7 +2395,8 @@ async function recordCashBalance(event,caseId) {
   } catch(error) {toast(error.message);} finally {setDrawerBusy();}
 }
 function cashReceiptHTML(p) {
-  return `<div class="cash-receipt-layout"><div class="drawer-head"><div><p class="eyebrow">Cash payment</p><h2>${money(p.amount)}</h2><p>${h(p.customer_name)} · ${h(p.case_ref)}</p></div><button class="quiet" onclick="closeDrawer()">Close</button></div><section class="detail-section"><h3>${p.status==='PAID'?'Paid in cash':p.status==='AWAITING_VERIFICATION'?'Awaiting admin confirmation':h(p.status)}</h3><p>Cash recorded for ${h(p.service_name)}. Confirm only money actually received. The completed document is released after the entire balance is confirmed.</p><p>Recorded: ${dateTime(p.created_at)}</p>${p.verified_at?`<p>Confirmed: ${dateTime(p.verified_at)}</p>`:''}${me.role==='admin' && p.status==='AWAITING_VERIFICATION'?`<button class="primary" onclick="paymentAction('verify',{})">Confirm cash received</button><form class="cash-balance-form" onsubmit="rejectCashReceipt(event)"><label>Reason to reject<input name="notes" required maxlength="1000"></label><button>Reject cash entry</button></form>`:''}${p.status==='PAID'?'<button onclick="downloadReceipt()">Download receipt</button>':''}<button class="quiet" onclick="closeDrawer();openCase('${p.case_id}')">Return to case / balance</button></section></div>`;
+  const otherQR=p.gateway==='other_qr';
+  return `<div class="cash-receipt-layout"><div class="drawer-head"><div><p class="eyebrow">${otherQR?'Paid to Other QR':'Cash payment'}</p><h2>${money(p.amount)}</h2><p>${h(p.customer_name)} · ${h(p.case_ref)}</p></div><button class="quiet" onclick="closeDrawer()">Close</button></div><section class="detail-section"><h3>${p.status==='PAID'?(otherQR?'Paid to Other QR':'Paid in cash'):p.status==='AWAITING_VERIFICATION'?'Awaiting admin confirmation':h(p.status)}</h3><p>Payment recorded for ${h(p.service_name)}. Confirm only money actually received. The completed document is released after the entire balance is confirmed.</p><p>Recorded: ${dateTime(p.created_at)}</p>${p.verified_at?`<p>Confirmed: ${dateTime(p.verified_at)}</p>`:''}${me.role==='admin' && p.status==='AWAITING_VERIFICATION'?`<button class="primary" onclick="paymentAction('verify',{})">Confirm cash received</button><form class="cash-balance-form" onsubmit="rejectCashReceipt(event)"><label>Reason to reject<input name="notes" required maxlength="1000"></label><button>Reject cash entry</button></form>`:''}${p.status==='PAID'?'<button onclick="downloadReceipt()">Download receipt</button>':''}<button class="quiet" onclick="closeDrawer();openCase('${p.case_id}')">Return to case / balance</button></section></div>`;
 }
 function rejectCashReceipt(event) {event.preventDefault();return paymentAction('reject',{notes:event.target.elements.notes.value});}
 const isQuoteService=item=>['passport','pf-assistance','ration-card'].includes(item.service?.slug) || ['Passport','PF Working (Provident Fund)','Ration Card'].includes(item.service?.name);
@@ -2551,29 +2536,6 @@ async function requestCaseReupload(event,caseId) {
   setDrawerBusy('Sending reupload request…');
   try {const result=await api(`/api/cases/${caseId}/request-reupload`,{method:'POST',body:{documentTypes:[documentType],reason}});setDrawerBusy();renderSavedCase(result);toast('Reupload request sent to sales.');}
   catch(error) {toast(error.message);} finally {setDrawerBusy();}
-}
-function caseAdditionalPaymentForm(item) {
-  if(me?.role!=='sales' || !me.discountsAllowed || item.sales?.id!==me.id || !item.amounts.total || ['Deleted','Cancelled'].includes(item.status) || item.quote && !item.quote.amount) return '';
-  return `<form class="detail-section additional-payment-form" onsubmit="saveCaseAdditionalPayment(event,'${item.id}')"><label>Additional payment (Rs.)<input name="additionalPayment" type="number" min="0" max="1000000" step="0.01" value="${((item.additionalPayment || 0)/100).toFixed(2)}" required></label><p>Enter the total extra amount to collect. Earlier payments remain unchanged.</p><p>Total payable: <strong>${money(item.amounts.total)}</strong></p><button class="primary">Apply additional payment</button></form>`;
-}
-async function saveCaseAdditionalPayment(event,caseId) {
-  event.preventDefault();if(drawerBusy) return;const form=event.target;if(!form.reportValidity()) return;
-  setDrawerBusy('Updating additional payment...');
-  try {
-    await api(`/api/cases/${caseId}/additional-payment`,{method:'POST',body:{additionalPayment:Math.round(Number(form.elements.additionalPayment.value)*100)}});
-    setDrawerBusy();closeDrawer();await openCase(caseId);void refreshCaseUpdates();toast('Additional payment applied. Total and balance updated.');
-  } catch(error) {toast(error.message);} finally {setDrawerBusy();}
-}
-function caseDiscountForm(item) {
-  if(!me?.discountsAllowed || item.sales?.id!==me.id || !item.deletionAllowed || item.cashPayment || !item.amounts.total || item.quote && !item.quote.amount) return '';
-  const original=item.amounts.total+(item.discount || 0),service=item.amounts.serviceCharge+(item.discount || 0);
-  return `<form class="detail-section" onsubmit="saveCaseDiscount(event,'${item.id}')"><p>Main amount: <strong>${money(original)}</strong></p><label>Discount (Rs.)<input name="discount" type="number" min="0" max="${(Math.min(service,original-1)/100).toFixed(2)}" step="0.01" value="${((item.discount || 0)/100).toFixed(2)}" required></label><p>Total payable: <strong>${money(item.amounts.total)}</strong></p><button class="primary">Apply discount</button></form>`;
-}
-async function saveCaseDiscount(event,caseId) {
-  event.preventDefault();const form=event.target;if(!form.reportValidity()) return;
-  const button=form.querySelector('button');button.disabled=true;
-  try {await api(`/api/cases/${caseId}/discount`,{method:'POST',body:{discount:Math.round(Number(form.elements.discount.value)*100)}});closeDrawer();await openCase(caseId);void refreshCaseUpdates();toast('Discount applied. Payment amount updated.');}
-  catch(error) {toast(error.message);} finally {button.disabled=false;}
 }
 const canApprovePendingCase = item => me?.role==='admin' && !item.adminPaymentApproval && !isPaymentSettled(item) && !['Cancelled','Rejected','Closed','Delivered','Deleted'].includes(item.status) && (!item.quote || !!item.quote.amount);
 async function openCaseApproval(caseId) {
@@ -2730,8 +2692,6 @@ function caseDetail(item, documents, notes) {
     ${item.status === 'Correction Required' ? `<section class="correction-notice"><strong>Documents Pending - returned to sales for correction</strong><p>${h(notes.filter(note => note.new_status === 'Correction Required').at(-1)?.note || 'Review the case timeline and update the requested documents.')}</p></section>` : ''}
     ${item.status === 'Rejected' ? `<section class="correction-notice"><strong>Application Rejected</strong><p>${h(notes.filter(note=>note.new_status==='Rejected').at(-1)?.note || 'Review the rejection reason in the case timeline.')}</p></section>` : ''}
     ${item.quote?.amount ? `<section class="detail-section"><h3><span>Back-office quote</span>: ${money(item.quote.amount)}</h3>${['sales','admin'].includes(me.role) && !isPaymentSettled(item) ? `<a href="/?pay=${encodeURIComponent(item.id)}">Open payment link</a>` : ''}</section>` : ''}
-    ${caseDiscountForm(item)}
-    ${caseAdditionalPaymentForm(item)}
     ${casePaymentCard(item)}
     ${item.quote ? backofficeRemarks(item,notes) : ''}
     <section class="detail-section"><div class="panel-title"><div><h3>Documents</h3><p>Upload every required document before moving the case forward.</p></div><div class="document-section-actions">${canRequestReupload(item)?'<button type="button" class="request-reupload-button" onclick="showCaseReuploadRequest()">Request reupload</button>':''}${['backoffice','admin'].includes(me.role) ? `<button onclick="downloadCaseFiles('${item.id}',this)">Download all files</button>` : ''}</div></div>${caseReuploadForm(item)}<div class="upload-list">${documentChecklist(item, documents)}</div>${reuploadSubmissionPanel(item)}</section>
@@ -2969,9 +2929,9 @@ async function loadPricing() {
 function versionPicker(person) {
   const beginner=person.intakeVersion==='beginner';
   return `<form class="version-picker" onsubmit="saveIntakeVersion(event)">
-    <label>Upload version<select name="intakeVersion"><option value="pro" ${beginner?'':'selected'}>Pro</option><option value="beginner" ${beginner?'selected':''}>Beginner</option></select></label>
+    <label>Upload version<select name="intakeVersion"><option value="pro" ${beginner?'':'selected'}>Pro</option><option value="beginner" ${beginner?'selected':''}>Regular</option></select></label>
     <button class="primary" type="submit">Save version</button><span role="status"></span>
-    <small>Pro supports automatic sorting. Beginner shows individual uploads only.</small></form>`;
+    <small>Pro supports automatic sorting. Regular shows individual uploads only.</small></form>`;
 }
 async function saveIntakeVersion(event){
   event.preventDefault();
@@ -3002,7 +2962,7 @@ function renderPricingCard(initial) {
   const options=pricingData.prices.filter(price=>price.service_name===initial.service_name);
   const price=grouped ? options.find(price=>price.variant_id===pricingVariants.get(initial.service_name)) || initial : initial;
   const custom=pricingData.overrides.find(item=>item.sales_user_id===pricingSalesId && item.variant_id===price.variant_id);
-  return `<form class="analytics-panel pricing-card" onsubmit="saveSalespersonPrice(event,'${h(price.variant_id)}')"><h2>${h(price.service_name)}</h2>${grouped?`<label>${price.service_name==='Food License'?'Duration':price.service_name==='Gazette'?'Affidavit charges':'Purpose'}<select name="variant" onchange="selectPricingVariant(this)">${options.map(option=>`<option value="${h(option.variant_id)}" ${option.variant_id===price.variant_id?'selected':''}>${h(option.variant_name)}</option>`).join('')}</select></label>`:`<small>${h(price.variant_name)}</small>`}${price.fixed?'<strong>Fixed fee ₹200</strong>':`<label>Current price (Rs.)<input name="price" aria-label="${h(price.service_name)}${grouped?' '+h(price.variant_name):''} price" type="number" min="0.01" max="1000000" step="0.01" value="${((custom?.price ?? price.price)/100).toFixed(2)}" required></label><div class="pricing-actions"><button class="primary" type="submit">Update price</button></div>`}<small class="pricing-result" role="status"></small></form>`;
+  return `<form class="analytics-panel pricing-card" onsubmit="saveSalespersonPrice(event,'${h(price.variant_id)}')"><h2>${h(price.service_name)}</h2>${grouped?`<label>${price.service_name==='Food License'?'Duration':price.service_name==='Gazette'?'Affidavit charges':'Purpose'}<select name="variant" onchange="selectPricingVariant(this)">${options.map(option=>`<option value="${h(option.variant_id)}" ${option.variant_id===price.variant_id?'selected':''}>${h(option.variant_name)}</option>`).join('')}</select></label>`:`<small>${h(price.variant_name)}</small>`}<label>Current price (Rs.)<input name="price" aria-label="${h(price.service_name)}${grouped?' '+h(price.variant_name):''} price" type="number" min="0.01" max="1000000" step="0.01" value="${((custom?.price ?? price.price)/100).toFixed(2)}" required></label><div class="pricing-actions"><button class="primary" type="submit">Update price</button></div><small class="pricing-result" role="status"></small></form>`;
 }
 function selectPricingVariant(select) {
   const price=pricingData.prices.find(price=>price.variant_id===select.value);
@@ -3111,7 +3071,7 @@ function paymentCaseRows() {
 function paymentTableRow(p) {
   const payable = batchEligible(p);
   const review = me.role === 'admin' && p.status === 'AWAITING_VERIFICATION' && !p.smsAutoConfirmEnabled;
-  const status = ({PENDING:'Unpaid',INITIATED:'Unpaid',AWAITING_VERIFICATION:'Under review',PAID:p.gateway==='cash'?'Paid in cash':'Verified',CANCELLED:'Cancelled checkout',EXPIRED:'Expired checkout',FAILED:'Claim rejected',REFUNDED:'Refunded'})[p.status] || p.status;
+  const status = ({PENDING:'Unpaid',INITIATED:'Unpaid',AWAITING_VERIFICATION:'Under review',PAID:p.gateway==='cash'?'Paid in cash':p.gateway==='other_qr'?'Paid to Other QR':'Verified',CANCELLED:'Cancelled checkout',EXPIRED:'Expired checkout',FAILED:'Claim rejected',REFUNDED:'Refunded'})[p.status] || p.status;
   const tone = p.status === 'PAID' ? 'success' : ['PENDING','INITIATED','AWAITING_VERIFICATION','FAILED'].includes(p.status) ? 'warning' : 'neutral';
   return `<tr class="${selectedPaymentCases.has(p.case_id) && payable ? 'payment-row-selected' : ''}">
     <td class="payment-select-cell">${payable ? `<input type="checkbox" data-payment-case="${h(p.case_id)}" aria-label="Select ${h(p.customer_name)} ${h(p.case_ref)}" onchange="selectPaymentCase('${p.case_id}',this.checked)" ${selectedPaymentCases.has(p.case_id)?'checked':''}>` : '<span class="payment-selection-unavailable" aria-label="Selection unavailable">&mdash;</span>'}</td>
@@ -3224,22 +3184,23 @@ async function showPayment(pid,payment=null) {
 }
 function cashCheckoutOptions(p) {
   if(!p.cashPaymentAllowed || !me?.cashPaymentsAllowed || p.batch) return '';
-  return `<section class="checkout-cash-choice"><h3>Choose payment method</h3><div class="checkout-cash-buttons"><button type="button" class="checkout-secondary" onclick="document.querySelector('#checkoutCashForm').hidden=true;document.querySelector('.upi-layout')?.scrollIntoView({block:'center',behavior:'smooth'})">Pay online</button><button type="button" class="checkout-primary" onclick="document.querySelector('#checkoutCashForm').hidden=false;document.querySelector('#checkoutCashForm input').focus()">Pay in cash</button></div><form id="checkoutCashForm" class="checkout-cash-form" hidden data-request-id="${crypto.randomUUID()}" onsubmit="recordCheckoutCash(event)"><label>Cash amount paid (₹)<input name="amount" type="number" required min="0.01" max="${(p.amount/100).toFixed(2)}" step="0.01" value="${(p.amount/100).toFixed(2)}" oninput="updateCheckoutCash(this.value,${p.amount})"></label><dl class="cash-payment-totals"><div><dt>Pending amount after this cash entry</dt><dd id="checkoutCashPending">${money(0)}</dd></div><div><dt>${p.cash_account?'Remaining balance':'Total payable'}</dt><dd>${money(p.amount)}</dd></div></dl><p>Cash counts immediately. Partial cash permits case processing; the completed document stays locked until the full payment is confirmed.</p><button class="checkout-primary">Record cash payment</button></form></section>`;
+  return `<section class="checkout-cash-choice"><h3>Choose payment method</h3><div class="checkout-cash-buttons"><button type="button" class="checkout-secondary" onclick="document.querySelector('#checkoutCashForm').hidden=true;document.querySelector('.upi-layout')?.scrollIntoView({block:'center',behavior:'smooth'})">Pay online</button><button type="button" class="checkout-primary" onclick="document.querySelector('#checkoutCashForm').hidden=false;document.querySelector('#checkoutCashForm input').focus()">Pay in cash</button><button type="button" class="checkout-secondary" onclick="recordCheckoutCash(event,true)">Paid to Other QR</button></div><form id="checkoutCashForm" class="checkout-cash-form" hidden data-request-id="${crypto.randomUUID()}" onsubmit="recordCheckoutCash(event)"><label>Cash amount paid (₹)<input name="amount" type="number" required min="0.01" max="${(p.amount/100).toFixed(2)}" step="0.01" value="${(p.amount/100).toFixed(2)}" oninput="updateCheckoutCash(this.value,${p.amount})"></label><dl class="cash-payment-totals"><div><dt>Pending amount after this cash entry</dt><dd id="checkoutCashPending">${money(0)}</dd></div><div><dt>${p.cash_account?'Remaining balance':'Total payable'}</dt><dd>${money(p.amount)}</dd></div></dl><p>Cash counts immediately. Partial cash permits case processing; the completed document stays locked until the full payment is confirmed.</p><button class="checkout-primary">Record cash payment</button></form></section>`;
 }
 function updateCheckoutCash(value,total) {document.querySelector('#checkoutCashPending').textContent=money(Math.max(0,total-Math.round(Number(value)*100)));}
-async function recordCheckoutCash(event) {
+async function recordCheckoutCash(event,otherQR=false) {
   event.preventDefault();if(drawerBusy || !checkout?.cashPaymentAllowed) return;
-  const form=event.target,caseId=checkout.case_id;
-  const body={amount:Math.round(Number(form.elements.amount.value)*100),requestId:form.dataset.requestId,enroll:!checkout.cash_account};
+  if(otherQR && !confirm('Confirm receipt of '+money(checkout.amount)+' on another QR?')) return;
+  const form=document.querySelector('#checkoutCashForm'),caseId=checkout.case_id;
+  const body={gateway:otherQR?'other_qr':'cash',amount:otherQR?checkout.amount:Math.round(Number(form.elements.amount.value)*100),requestId:form.dataset.requestId,enroll:!checkout.cash_account};
   setDrawerBusy('Recording cash payment…');
   try {
     await api(`/api/cases/${caseId}/cash-payment`,{method:'POST',body});
     setDrawerBusy();closeDrawer();await openCase(caseId);void refreshCaseUpdates();
-    toast('Paid in cash. The case shows any remaining balance.');
+    toast(otherQR?'Paid to Other QR.':'Paid in cash. The case shows any remaining balance.');
   } catch(error) {toast(error.message);} finally {setDrawerBusy();}
 }
 function checkoutHTML(p) {
-  if(p.gateway==='cash') return cashReceiptHTML(p);
+  if(['cash','other_qr'].includes(p.gateway)) return cashReceiptHTML(p);
   const active=!!p.upiIntent, editable=['sales','admin'].includes(me.role), verified=p.status==='PAID';
   const payableAmount=p.payableAmount ?? p.amount;
   const watching=p.automaticReference && ['PENDING','INITIATED','AWAITING_VERIFICATION'].includes(p.status);
@@ -3357,8 +3318,8 @@ async function paymentAction(action,body) {
 }
 async function submitUTR(event) {event.preventDefault();await paymentAction('submit',{utr:event.target.utr.value});}
 async function verifyUPIPayment() {await paymentAction('verify',{});}
-async function downloadReceipt() {try {const p=await api(`/api/payments/${checkout.id}/receipt`);const text=`SUCCESS ONLINE SERVICES\nVerified payment receipt (${p.gateway==='cash'?'Cash':'UPI'})\nOrder: ${p.gateway_order_id}\nCustomer: ${p.customer_name}\nService: ${p.service_name}\n${p.batch ? p.items.map(item=>`Work order: ${item.ref} | ${item.customer_name} | ${item.service_name} | INR ${(item.amount/100).toFixed(2)}`).join('\n')+'\n' : ''}Amount: INR ${((p.payableAmount ?? p.amount)/100).toFixed(2)}\nService total: INR ${(p.amount/100).toFixed(2)}\nPayment matching amount: INR ${((p.matchingAdjustment || 0)/100).toFixed(2)}\nUTR: ${p.transaction_id}\nVerified at: ${p.verified_at}\nVerified by: ${p.verified_by}\n`;downloadPaymentAsset(URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'})),'payment-receipt.txt',true);} catch(e) {toast(e.message);}}
-Object.assign(window,{setPaymentTab,filterCashPending,recordCashFromPending,showCaseReuploadRequest,requestCaseReupload,confirmPaymentFromList,updateCheckoutCash,recordCheckoutCash,setCashReviewMethod,updateReviewCash,recordCashBalance,rejectCashReceipt,showPayment,pay,launchUPI,startManualUPI,revealPaymentUTR,paymentAction,submitUTR,verifyUPIPayment,filterPayments,resetPaymentFilters,updatePaymentSearch,exportPayments,confirmReceiver,setTestPricing,saveServicePrice,retryPaymentSync,downloadPaymentAsset,copyPayment,downloadReceipt,selectPaymentCase,paySelectedCases,reopenPayment});
+async function downloadReceipt() {try {const p=await api(`/api/payments/${checkout.id}/receipt`);const text=`SUCCESS ONLINE SERVICES\nVerified payment receipt (${p.gateway==='cash'?'Cash':p.gateway==='other_qr'?'Paid to Other QR':'UPI'})\nOrder: ${p.gateway_order_id}\nCustomer: ${p.customer_name}\nService: ${p.service_name}\n${p.batch ? p.items.map(item=>`Work order: ${item.ref} | ${item.customer_name} | ${item.service_name} | INR ${(item.amount/100).toFixed(2)}`).join('\n')+'\n' : ''}Amount: INR ${((p.payableAmount ?? p.amount)/100).toFixed(2)}\nService total: INR ${(p.amount/100).toFixed(2)}\nPayment matching amount: INR ${((p.matchingAdjustment || 0)/100).toFixed(2)}\nUTR: ${p.transaction_id || 'N/A'}\nVerified at: ${p.verified_at}\nVerified by: ${p.verified_by || p.created_by}\n`;downloadPaymentAsset(URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'})),'payment-receipt.txt',true);} catch(e) {toast(e.message);}}
+Object.assign(window,{setPaymentTab,filterCashPending,recordCashFromPending,showCaseReuploadRequest,requestCaseReupload,confirmPaymentFromList,updateCheckoutCash,recordCheckoutCash,setCashReviewMethod,updateFinalPayment,recordCashBalance,rejectCashReceipt,showPayment,pay,launchUPI,startManualUPI,revealPaymentUTR,paymentAction,submitUTR,verifyUPIPayment,filterPayments,resetPaymentFilters,updatePaymentSearch,exportPayments,confirmReceiver,setTestPricing,saveServicePrice,retryPaymentSync,downloadPaymentAsset,copyPayment,downloadReceipt,selectPaymentCase,paySelectedCases,reopenPayment});
 
 
 function batchEligible(p) {

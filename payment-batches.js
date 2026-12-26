@@ -1,3 +1,4 @@
+import {cashAccount,CASH_SALES_ID} from './cash-payments.js';
 import {randomUUID} from 'node:crypto';
 import QRCode from 'qrcode';
 import {smsAutoConfirmEnabled} from './sms-auto-confirm.js';
@@ -31,7 +32,7 @@ export function createBatchPayments({db,send,body,createOrder,recomputeCase,rece
     const otherClaimPending=conflicts.some(p=>p.status==='AWAITING_VERIFICATION'),otherPaymentVerified=conflicts.some(p=>p.status==='PAID');
     const active=ready && !conflicts.length && !receiverChanged && ['PENDING','INITIATED'].includes(batch.status) && items.every(p=>p.case_status!=='Cancelled');
     const names=[...new Set(items.map(p=>p.customer_name))];
-    const reservation=await reserveSmsCheckout(db,batch,active);
+    const reservation=items[0]?.sales_user_id===CASH_SALES_ID ? null : await reserveSmsCheckout(db,batch,active);
     const amounts=checkoutAmounts(reservation,batch.amount);
     const intent=active ? generateURL({upiId:batch.upi_id,payeeName:batch.payee_name,amount:amounts.payableAmount,orderId:batch.id,customerName:names.length===1?names[0]:`${names[0]} +${names.length-1}`,serviceName:`${items.length} work orders`}) : null;
     return {...batch,...amounts,smsAutoConfirmEnabled:smsAutoConfirmEnabled(),otherClaimPending,otherPaymentVerified,batch:true,batch_id:id,case_id:items[0]?.case_id,gateway_order_id:id,orderId:id,customer_name:names.join(', '),service_name:`${items.length} work orders`,items,receiverReady:ready,receiverChanged,upiIntent:intent,qrDataUrl:intent?await QRCode.toDataURL(intent,{width:360,margin:4,errorCorrectionLevel:'M'}):null,attempts:await all('SELECT a.* FROM payment_attempts a WHERE a.payment_id=(SELECT payment_id FROM payment_batch_items WHERE batch_id=$id ORDER BY payment_id LIMIT 1) ORDER BY a.created_at',{$id:id})};
@@ -129,9 +130,15 @@ export function createBatchPayments({db,send,body,createOrder,recomputeCase,rece
       const assigned=await one('SELECT payment_id FROM verified_upi_refs WHERE utr=$utr',{$utr:transaction});
       if(assigned) fail(409,'This UTR is already assigned to a verified payment');
       status='AWAITING_VERIFICATION';
-    } else if(action==='verify') {
+    }
+    const branchReceived=action==='submit' && cashAccount(user);
+    if(branchReceived) {
+      if(!p.upiIntent) fail(409,'Reopen an active combined checkout first.');
+      b.notes='Combined receipt confirmed by Main Branch sales.';
+    }
+    if(action==='verify' || branchReceived) {
       if(p.status==='PAID') {send(res,200,{ok:true,payment:p});return true;}
-      if(p.status!=='AWAITING_VERIFICATION') fail(409,'A submitted UTR is required');
+      if(status!=='AWAITING_VERIFICATION') fail(409,'A submitted UTR is required');
       if(p.otherClaimPending || p.otherPaymentVerified) fail(409,'A selected case has another payment under verification or already paid');
       if(p.items.reduce((sum,item)=>sum+item.amount,0)!==p.amount) fail(409,'Combined payment allocations do not match the total');
       if(!(await receiverReady())) fail(409,'Confirm the receiving account first');
@@ -155,7 +162,7 @@ export function createBatchPayments({db,send,body,createOrder,recomputeCase,rece
       await event(item,user,action,{...b,utr:transaction});
       await recomputeCase(item.case_id);
     }
-    if(action==='submit')await autoConfirmSms(transaction);
+    if(action==='submit' && !branchReceived)await autoConfirmSms(transaction);
     send(res,200,{ok:true,payment:await detail(p.id,user)});return true;
   }
   return {handle,detail,membership,prepareSelection};
