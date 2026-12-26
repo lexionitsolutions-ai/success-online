@@ -20,6 +20,11 @@ export function receiverActivation(confirmation, activation) {
   if(matches(confirmation) && confirmation.verifiedBy && confirmation.verifiedAt && /^\d{12}$/.test(confirmation.utr || '')) return {ready:true,basis:'test_transfer'};
   return {ready:false,basis:null};
 }
+const noReportPrefix='INCOME_NO_REPORT:';
+export async function incomeNoReportPrice(one,owner) {
+  const row=await one('SELECT value FROM integration_settings WHERE name=$name',{$name:noReportPrefix+owner});
+  return row ? Number(row.value) : undefined;
+}
 export function priceAmounts(v, override, original, salespersonPrice) {
   if (salespersonPrice == null && paymentConfig().testPricingMode && !original?.testPricingExempt) return { serviceCharge:100, officialFee:0, tax:0, total:100 };
   const serviceCharge = salespersonPrice ?? override ?? v.service_charge ?? 0, officialFee = original?.officialFee ?? v.official_fee ?? 0;
@@ -113,6 +118,7 @@ export function createPayments({db, recomputeCase, scheduleCaseSync, send, body}
     const variant = await one('SELECT v.*,svc.slug service_slug,s.price configured_price,s.original_config FROM variants v JOIN services svc ON svc.id=v.service_id LEFT JOIN service_prices s ON s.variant_id=v.id WHERE v.id=$id',{$id:c.variant_id});
     const custom = await one('SELECT price FROM salesperson_prices WHERE sales_user_id=$sales AND variant_id=$variant',{$sales:customerPricingOwner({id:c.sales_user_id}),$variant:c.variant_id});
     const base = priceAmounts(variant,variant.configured_price,variant.original_config ? JSON.parse(variant.original_config) : undefined,custom?.price);
+    if(variant.service_slug==='income-certificate') base.noReportPrice=await incomeNoReportPrice(one,customerPricingOwner({id:c.sales_user_id}));
     const undiscounted = quote ? quoteAmounts(quote) : JSON.parse(variant.fields_json || '[]').some(f=>[IntakeRules.available,IntakeRules.addressProof].includes(f.label)) ? IntakeRules.withSurcharge(base, JSON.parse(c.details_json || '{}')) : base;
     const a=discountedAmounts(undiscounted,JSON.parse(c.details_json || '{}'));
     if (!Number.isSafeInteger(a.total) || a.total <= 0) fail(409,'Configure a positive service price first');
@@ -157,24 +163,26 @@ export function createPayments({db, recomputeCase, scheduleCaseSync, send, body}
     if (url.pathname === '/api/admin/pricing') {
       if (user.role !== 'admin') fail(403,'Admin access required');
       if (req.method === 'GET') {
-        const [salespeople,prices,overrides,versions] = await Promise.all([
+        const [salespeople,prices,overrides,versions,noReportRows] = await Promise.all([
 
           all("SELECT id,name,username,active FROM users WHERE role='sales' AND NOT EXISTS (SELECT 1 FROM audit_logs a WHERE a.entity_id=users.id AND a.action='employee.delete') ORDER BY name,username"),
           all('SELECT p.variant_id,p.price,v.name variant_name,s.name service_name,s.slug service_slug FROM service_prices p JOIN variants v ON v.id=p.variant_id JOIN services s ON s.id=v.service_id WHERE v.active=1 AND s.active=1 ORDER BY s.name,v.name'),
           all('SELECT sales_user_id,variant_id,price FROM salesperson_prices'),
-          all("SELECT name,value FROM integration_settings WHERE name LIKE 'INTAKE_VERSION_%'")
+          all("SELECT name,value FROM integration_settings WHERE name LIKE 'INTAKE_VERSION_%'"),
+          all("SELECT name,value FROM integration_settings WHERE name LIKE 'INCOME_NO_REPORT:%'")
         ]);
         salespeople.unshift({id:independentId,name:'Independent Customers',active:1});
         const modes=new Map(versions.map(row=>[row.name,row.value]));
         for(const person of salespeople) person.intakeVersion=modes.get('INTAKE_VERSION_'+person.id)==='beginner'?'beginner':'pro';
-        send(res,200,{salespeople,prices,overrides:overrides.filter(o=>!prices.some(p=>p.fixed && p.variant_id===o.variant_id)),testPricingMode:paymentConfig().testPricingMode});return true;
+        const noReportPrices=Object.fromEntries(noReportRows.filter(r=>r.name.startsWith(noReportPrefix)).map(r=>[r.name.slice(noReportPrefix.length),Number(r.value)]));
+        send(res,200,{salespeople,prices,overrides,noReportPrices,testPricingMode:paymentConfig().testPricingMode});return true;
       }
       if (req.method !== 'POST') fail(405,'Method not allowed');
       const b = await body(req);
       if (typeof b.salesUserId !== 'string' || !b.salesUserId) fail(400,'Choose a salesperson or group');
       if (b.salesUserId!==independentId && !await one("SELECT id FROM users WHERE id=$id AND role='sales'",{$id:b.salesUserId})) fail(400,'Choose a valid salesperson');
       if(b.intakeVersion!==undefined){
-        if(!['beginner','pro'].includes(b.intakeVersion) || b.variantId!==undefined || b.price!==undefined) fail(400,'Choose Pro or Beginner');
+        if(!['beginner','pro'].includes(b.intakeVersion) || b.variantId!==undefined || b.price!==undefined) fail(400,'Choose Pro or Regular');
         await run('INSERT INTO integration_settings(name,value) VALUES ($name,$value) ON CONFLICT(name) DO UPDATE SET value=$value',{$name:'INTAKE_VERSION_'+b.salesUserId,$value:b.intakeVersion});
         await audit(user,'intake-version',b.salesUserId,b.intakeVersion);
         send(res,200,{ok:true,intakeVersion:b.intakeVersion});return true;
@@ -182,13 +190,15 @@ export function createPayments({db, recomputeCase, scheduleCaseSync, send, body}
       if(typeof b.variantId!=='string'||!b.variantId) fail(400,'Choose a service');
       const selected=await one('SELECT s.slug FROM variants v JOIN services s ON s.id=v.service_id WHERE v.id=$id AND v.active=1 AND s.active=1',{$id:b.variantId});
       if(!selected) fail(404,'Service not found');
+      if(b.noReportPrice!==undefined && (selected.slug!=='income-certificate' || b.price===null || !Number.isSafeInteger(b.noReportPrice) || b.noReportPrice<1 || b.noReportPrice>100000000)) fail(400,'Enter a valid Income Certificate price without a Talathi report.');
       if (b.price === null) {
         await run('DELETE FROM salesperson_prices WHERE sales_user_id=$sales AND variant_id=$variant',{$sales:b.salesUserId,$variant:b.variantId});
       } else {
         if (!Number.isSafeInteger(b.price) || b.price < 1 || b.price > 100000000) fail(400,'Price must be positive integer paise');
         await run('INSERT INTO salesperson_prices(sales_user_id,variant_id,price,updated_by,updated_at) VALUES ($sales,$variant,$price,$actor,$at) ON CONFLICT(sales_user_id,variant_id) DO UPDATE SET price=$price,updated_by=$actor,updated_at=$at',{$sales:b.salesUserId,$variant:b.variantId,$price:b.price,$actor:user.id,$at:at()});
       }
-      await audit(user,'salesperson-price',b.variantId,JSON.stringify({salesUserId:b.salesUserId,price:b.price}));
+      if(b.noReportPrice!==undefined) await run('INSERT INTO integration_settings(name,value) VALUES ($name,$value) ON CONFLICT(name) DO UPDATE SET value=$value',{$name:noReportPrefix+b.salesUserId,$value:String(b.noReportPrice)});
+      await audit(user,'salesperson-price',b.variantId,JSON.stringify({salesUserId:b.salesUserId,price:b.price,noReportPrice:b.noReportPrice}));
       send(res,200,{ok:true});return true;
     }
     if (url.pathname === '/api/payment-settings') {

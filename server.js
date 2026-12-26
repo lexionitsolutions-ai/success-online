@@ -25,7 +25,7 @@ import { currentServiceForms, applyCurrentServiceForm } from './service-catalog-
 import { PF_PASSWORD_KEY, encryptPFPassword, decryptPFPassword, publicCaseDetails } from './pf-credentials.js';
 import { INTAKE_UPLOADS, createUploadBatch, uploadBatchState, uploadManifestEntry } from './intake-uploads.js';
 import { sheetHeaders, operationsRows } from './operations-schema.js';
-import { createPayments, paymentSchema, paymentConfig, priceAmounts } from './payments.js';
+import { createPayments, paymentSchema, paymentConfig, priceAmounts, incomeNoReportPrice } from './payments.js';
 import {ingestSmsObservation,enrollSmsDevice} from './sms-observer.js';
 import { correctionStatuses, reuploadState } from './reuploads.js';
 import {announcementSchema, createAnnouncements} from './announcements.js';
@@ -774,10 +774,10 @@ async function routeApi(req, res, url) {
     })();
   }
   if (req.method === 'GET' && url.pathname === '/api/services') {
-    const [version,serviceRows,variants,customPrices]=await Promise.all([one('SELECT value FROM integration_settings WHERE name=$name',{$name:'INTAKE_VERSION_'+customerPricingOwner(user)}),all('SELECT * FROM services WHERE active=1'),all('SELECT * FROM variants WHERE active=1'),all('SELECT variant_id,price FROM salesperson_prices WHERE sales_user_id=$id',{$id:customerPricingOwner(user)})]);
+    const [noReportPrice,version,serviceRows,variants,customPrices]=await Promise.all([incomeNoReportPrice(one,customerPricingOwner(user)),one('SELECT value FROM integration_settings WHERE name=$name',{$name:'INTAKE_VERSION_'+customerPricingOwner(user)}),all('SELECT * FROM services WHERE active=1'),all('SELECT * FROM variants WHERE active=1'),all('SELECT variant_id,price FROM salesperson_prices WHERE sales_user_id=$id',{$id:customerPricingOwner(user)})]);
     const customPriceMap=new Map(customPrices.map(p=>[p.variant_id,p.price]));
     const overrides=await checklistOverrides({all});
-    return send(res,200,{intakeVersion:version?.value==='beginner'?'beginner':'pro',demoPayments:false,directUPI:true,testPricingMode:paymentConfig().testPricingMode,cloudUploads:storageEnabled(),services:serviceRows.map(service=>({...service,name:serviceCatalog.find(current=>current.slug===service.slug)?.name || service.name,variants:variants.filter(v=>v.service_id===service.id).map(v=>({...v,fields:json(v,'fields_json',[]),documents:json(withChecklist(v,overrides),'documents_json',[]),checklistRevision:overrides.get(v.id)?.revision || 0,amounts:quotedServices.includes(service.slug) ? quoteAmounts(null) : amounts(v,service.slug,customPriceMap.get(v.id))}))}))});
+    return send(res,200,{intakeVersion:version?.value==='beginner'?'beginner':'pro',demoPayments:false,directUPI:true,testPricingMode:paymentConfig().testPricingMode,cloudUploads:storageEnabled(),services:serviceRows.map(service=>({...service,name:serviceCatalog.find(current=>current.slug===service.slug)?.name || service.name,variants:variants.filter(v=>v.service_id===service.id).map(v=>({...v,fields:json(v,'fields_json',[]),documents:json(withChecklist(v,overrides),'documents_json',[]),checklistRevision:overrides.get(v.id)?.revision || 0,amounts:quotedServices.includes(service.slug) ? quoteAmounts(null) : {...amounts(v,service.slug,customPriceMap.get(v.id)),...(service.slug==='income-certificate'?{noReportPrice}:{})}}))}))});
   }
   if(req.method==='POST' && url.pathname==='/api/payments-sync') {
     if(user.role!=='admin') return send(res,403,{error:'Admin access required'});

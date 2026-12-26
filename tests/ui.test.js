@@ -106,6 +106,14 @@ test('SMS payment evidence remains provisional and all dynamic reference text is
   assert.match(run("smsPaymentAlert({smsEvidence:{status:'amount_mismatch',rrn:'123456789012',transactionAt:'2026-11-17T10:00:00Z'}})"),/Payment alert needs review/);
 });
 
+test('Income Certificate pricing displays both configured Talathi report amounts',()=>{
+  const {run}=client();
+  run("pricingSalesId='sales';pricingData={prices:[{variant_id:'income',service_slug:'income-certificate',service_name:'Income Certificate',price:20000}],overrides:[{sales_user_id:'sales',variant_id:'income',price:21500}],noReportPrices:{sales:37550}}");
+  const card=run('renderPricingCard(pricingData.prices[0])');
+  assert.match(card,/Talathi Report Available.*215.00/);
+  assert.match(card,/Talathi Report Not Available.*375.50/);
+});
+
 test('grouped pricing keeps a separate price for each selected variant',()=>{
   const {run}=client();
   run(`me={id:'admin',role:'admin'};pricingSalesId='sales';pricingData={salespeople:[{id:'sales',name:'Sales',username:'sales',active:true}],overrides:[{sales_user_id:'sales',variant_id:'food-2',price:25000}],prices:[...[1,2,3,4,5].map(n=>({variant_id:'food-'+n,service_name:'Food License',variant_name:n===1?'1 year':n+' years',price:n*10000})),...['Job','Education','Election'].map(name=>({variant_id:name,service_name:'Caste Validity Certificate',variant_name:name,price:90000}))]}`);

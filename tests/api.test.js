@@ -247,7 +247,16 @@ test('real API: access, document gates, uploads, bundle and completion', async (
     assert.deepEqual(annualFields.map(field=>field.label),['2021-2022 income required (₹)','2022-2023 income required (₹)','2023-2024 income required (₹)']);
     // The server validates the conditional questions and computes the actual checkout amount.
     assert.equal((await request('/api/cases',{cookie:sales,body:{...payload,details:{...payload.details,'Is Talathi Report available?':''}}})).status,400);
-    for (const [available,bring,expected] of [['Yes',undefined,20000],['No','Yes',20000],['No','No',20000]]) {
+    const salesUserId=(await request('/api/me',{cookie:sales})).data.user.id;
+    const fees={salesUserId,variantId:variant.id,price:20000,noReportPrice:37550};
+    assert.equal((await request('/api/admin/pricing',{cookie:sales,body:fees})).status,403);
+    assert.equal((await request('/api/admin/pricing',{cookie:admin,body:{...fees,noReportPrice:0}})).status,400);
+    assert.equal((await request('/api/admin/pricing',{cookie:admin,body:fees})).status,200);
+    assert.equal((await request('/api/admin/pricing',{cookie:admin})).data.noReportPrices[salesUserId],37550);
+    const incomePrice=async cookie=>(await request('/api/services',{cookie})).data.services.find(s=>s.slug==='income-certificate').variants[0].amounts;
+    assert.equal((await incomePrice(sales)).noReportPrice,37550);
+    assert.equal((await incomePrice(otherSales)).noReportPrice,undefined);
+    for (const [available,bring,expected] of [['Yes',undefined,20000],['No','Yes',20000],['No','No',37550]]) {
       const details={...payload.details,'Is Talathi Report available?':available,'Will you bring a signed Talathi Report?':bring};
       const result=await request('/api/cases',{cookie:sales,body:{...payload,details}});
       assert.equal(result.status,201);

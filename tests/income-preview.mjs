@@ -7,7 +7,7 @@ import {serviceCatalog} from '../service-catalog.js';
 const executablePath=['C:/Program Files/Google/Chrome/Application/chrome.exe','C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'].find(existsSync);
 const browser=await chromium.launch({headless:true,...(executablePath?{executablePath}:{})});
 const source=serviceCatalog.find(s=>s.slug==='income-certificate');
-const service={...source,id:'income',variants:[{id:'income-variant',fields:source.fields,documents:source.documents,amounts:{serviceCharge:20000,officialFee:0,tax:0,total:20000}}]};
+const service={...source,id:'income',variants:[{id:'income-variant',fields:source.fields,documents:source.documents,amounts:{noReportPrice:37550,serviceCharge:20000,officialFee:0,tax:0,total:20000}}]};
 mkdirSync('deliverables/income-preview',{recursive:true});
 try {
   for(const width of [390,1280]) {
@@ -45,6 +45,7 @@ try {
     await page.screenshot({path:`deliverables/income-preview/download-${width}.png`,fullPage:true});
     await field('Will you bring a signed Talathi Report?').selectOption('No');
     assert.equal(await page.locator('.income-download').count(),0);
+    assert.match(await page.locator('.income-report-price').innerText(),/375\.50/);
     assert.equal(await page.locator('.income-fee-notice').count(),0);
     await page.screenshot({path:`deliverables/income-preview/surcharge-${width}.png`,fullPage:true});
     await field('Is Talathi Report available?').selectOption('Yes');
@@ -63,6 +64,22 @@ try {
     assert.equal(await page.getByRole('button',{name:'Continue',exact:true}).isDisabled(),true);
     await page.screenshot({path:`deliverables/income-preview/uploads-${width}.png`,fullPage:true});
     assert.ok(await page.locator('.panel').evaluate(el=>el.scrollWidth<=el.clientWidth+1),'No horizontal overflow');
+    await page.evaluate(()=>{
+      closeDrawer();
+      me={id:'admin',role:'admin'};view='pricing';pricingSalesId='staff';
+      pricingData={salespeople:[{id:'staff',name:'Test staff',active:1}],prices:[{variant_id:'income',service_name:'Income Certificate',service_slug:'income-certificate',price:20000}],overrides:[]};
+      api=async(path,{body})=>{window.savedFees=body;};
+      document.querySelector('#app').innerHTML=renderPricing();
+    });
+    assert.equal(await page.locator('[name="noReportPrice"]').inputValue(),'200.00');
+    await page.locator('[name="price"]').fill('215');
+    await page.locator('[name="noReportPrice"]').fill('375.50');
+    await page.getByRole('button',{name:'Update prices'}).click();
+    await page.getByText('Price updated.',{exact:true}).waitFor({timeout:3000});
+    assert.deepEqual(await page.evaluate(()=>window.savedFees),{salesUserId:'staff',variantId:'income',price:21500,noReportPrice:37550});
+    assert.equal(await page.locator('[name="price"]').inputValue(),'215.00');
+    assert.equal(await page.locator('[name="noReportPrice"]').inputValue(),'375.50');
+    await page.locator('.pricing-card').screenshot({path:'deliverables/income-preview/pricing-'+width+'.png'});
     assert.deepEqual(errors,[]);
     await page.close();
     console.log(`Income certificate browser checks passed at ${width}px`);

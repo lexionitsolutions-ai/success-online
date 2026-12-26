@@ -16,7 +16,12 @@ globalThis.IntakeRules = (() => {
     return value === undefined || String(value).trim() === '' ? includeUnknown : String(value) === String(when.equals);
   }
   function surcharge() { return 0; }
-  function withSurcharge(amounts) { return {...amounts,surcharge:0}; }
+  function withSurcharge(amounts,details={}) {
+    const withoutReport=details['Ration card area']==='City' && details[available]==='No' && details[willing]==='No';
+    if(!withoutReport || amounts.noReportPrice==null) return {...amounts,surcharge:0};
+    const total=amounts.noReportPrice;
+    return {...amounts,total,serviceCharge:total-amounts.officialFee-amounts.tax,surcharge:total-amounts.total};
+  }
   function applyComputed(fields, details) {
     for (const field of fields) {
       if (!field.computedSum) continue;
