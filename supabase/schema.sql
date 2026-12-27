@@ -106,3 +106,11 @@ ALTER TABLE public.sms_checkouts ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON TABLE public.sms_checkouts FROM anon, authenticated;
 ALTER TABLE public.announcements ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON TABLE public.announcements FROM anon, authenticated;
+
+CREATE TABLE IF NOT EXISTS app_records(id TEXT PRIMARY KEY,payload TEXT NOT NULL);
+ALTER TABLE public.app_records ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON TABLE public.app_records FROM anon, authenticated;
+
+CREATE TABLE IF NOT EXISTS customer_accounts(mobile TEXT PRIMARY KEY,user_id TEXT UNIQUE NOT NULL);
+ALTER TABLE public.customer_accounts ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON TABLE public.customer_accounts FROM anon, authenticated;

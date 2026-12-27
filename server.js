@@ -1,3 +1,5 @@
+import {sendReceipt} from './receipts.js';
+import {planRoutes} from './app-plan.js';
 import {combinedDocument,downloadGroups} from './document-downloads.js';
 import {CHECKLIST_KEY,caseChecklist,checklistOverrides,withChecklist,createChecklistAdmin} from './service-checklists.js';
 import {ensureIndependentPricing,isPublicCustomer,customerSession,publicCustomerRoute,customerContact,createCustomerDownloads,customerPricingOwner} from './public-customers.js';
@@ -89,6 +91,8 @@ const transitions = {
 async function migrate() {
   await db.exec(`
     PRAGMA journal_mode = WAL;
+    CREATE TABLE IF NOT EXISTS app_records(id TEXT PRIMARY KEY,payload TEXT NOT NULL);
+    CREATE TABLE IF NOT EXISTS customer_accounts(mobile TEXT PRIMARY KEY,user_id TEXT UNIQUE NOT NULL);
     CREATE TABLE IF NOT EXISTS users (id TEXT PRIMARY KEY, username TEXT UNIQUE, name TEXT, role TEXT, password_hash TEXT, active INTEGER, created_at TEXT);
     CREATE TABLE IF NOT EXISTS customers (id TEXT PRIMARY KEY, name TEXT, mobile TEXT, email TEXT, address TEXT, created_by TEXT, created_at TEXT);
     CREATE TABLE IF NOT EXISTS services (id TEXT PRIMARY KEY, name TEXT, slug TEXT UNIQUE, active INTEGER, description TEXT, official_url TEXT, processing_period TEXT, admin_review_required INTEGER);
@@ -442,11 +446,11 @@ async function caseRows(rows) {
     const requirements=caseChecklist(c,variant);
     const received=documents.find(doc=>doc.case_id===c.id && doc.doc_type===RECEIVED_DOCUMENT_TYPE);
     const deferred=deferredLabels(rawDetails,documents.filter(d=>d.case_id===c.id));
-    const missing=(uploads && !uploads.complete) || requirements.some(d=>d.required && !deferred.includes(d.label) && matchesIntake(d.when, details, true) && !have.get(c.id)?.has(d.label));
+    const missing=(uploads && !uploads.complete) || requirements.some(d=>d.required && !deferred.includes(d.label) && matchesIntake(d.when, details, true) && !have.get(c.id)?.has(d.label) && !documents.some(x=>x.case_id===c.id && x.id===d.sourceId));
     const cashPlan=cashAccounts.find(a=>a.case_id===c.id);
     const cashPayment=cashSummary(cashPlan,payments.filter(p=>p.case_id===c.id));
     const pendingUploads=(rawDetails[INTAKE_UPLOADS]?.finalized===false ? rawDetails[INTAKE_UPLOADS].files.filter(file=>!file.documentId || !documents.some(doc=>doc.id===file.documentId)) : []).map(({key,docType,fileName})=>({key,docType,fileName}));
-    return {...c,compiledIds:rawDetails[INTAKE_UPLOADS]?.files.filter(f=>f.docType==='Other Documents').map(f=>f.documentId),publicCustomerContact:rawDetails._intakePublicCustomer || null,governmentTrackingCapability:governmentService(serviceMap.get(c.service_id)?.slug),governmentTracking:publicTracking(rawDetails[GOVERNMENT_TRACKING_KEY]),additionalPayment:rawDetails[ADDITIONAL_PAYMENT_KEY]?.amount || 0,adminPaymentApproval:rawDetails[ADMIN_APPROVAL_KEY] || null,discount:JSON.parse(c.details_json || '{}')[DISCOUNT_KEY]?.amount || 0,syntheticTest:isAcceptanceCase(c,SESSION_SECRET),pendingUploads,quote:quotedServices.includes(serviceMap.get(c.service_id)?.slug) ? caseQuote(c) : null,deletionAllowed:c.status!=='Deleted' && !paymentBlocksDeletion(c,paymentHistory.filter(p=>p.case_id===c.id)),uploads,cashPayment,cashReceipts:cashPayment?payments.filter(p=>p.case_id===c.id && (['cash','other_qr','balance_upi'].includes(p.gateway) || p.gateway==='direct_upi' && ['PAID','verified','offline_approved','REFUNDED'].includes(p.status))).map(p=>({id:p.id,amount:p.amount,method:p.gateway==='cash'?'Cash':p.gateway==='other_qr'?'Paid to Other QR':'UPI',status:p.status,created_at:p.created_at,verified_at:p.verified_at,utr:p.transaction_id})):[],details_json:JSON.stringify(details),payment_state:cashPayment ? cashPayment.releaseAllowed?'paid':cashPayment.processingAllowed?'partially_paid':'unpaid' : payment ? ['PAID','verified','offline_approved'].includes(payment.status) ? 'paid' : payment.status : 'unpaid',document_state:missing?'missing':'complete',customer:customerMap.get(c.customer_id),service:serviceMap.get(c.service_id),variant:{...variant,fields:json(variant,'fields_json',[]),documents:requirements},details,payment,received_document:['Closed','Delivered'].includes(c.status) && received && (!cashPayment || cashPayment.releaseAllowed) ? publicDocument(received) : null,amounts:cashPlan?{serviceCharge:cashPlan.service_charge,officialFee:cashPlan.official_fee,tax:cashPlan.tax,total:cashPlan.total}:payment ? {serviceCharge:payment.service_charge,officialFee:payment.official_fee,tax:payment.tax,total:payment.amount} : discountedAmounts(caseQuote(c) ? quoteAmounts(caseQuote(c)) : amounts(variant,serviceMap.get(c.service_id)?.slug,customPriceMap.get(customerPricingOwner({id:c.sales_user_id}) + ':' + c.variant_id)),JSON.parse(c.details_json || '{}')),sales:publicUser(userMap.get(c.sales_user_id)),backoffice:publicUser(userMap.get(c.backoffice_user_id))};
+    return {...c,customerIntake:!!rawDetails._intakeCustomer,proIntake:rawDetails._intakeVersion==='pro',scanStatus:rawDetails[INTAKE_UPLOADS]?.scanStatus,compiledIds:rawDetails[INTAKE_UPLOADS]?.files.filter(f=>f.docType==='Other Documents').map(f=>f.documentId),publicCustomerContact:rawDetails._intakePublicCustomer || null,governmentTrackingCapability:governmentService(serviceMap.get(c.service_id)?.slug),governmentTracking:publicTracking(rawDetails[GOVERNMENT_TRACKING_KEY]),additionalPayment:rawDetails[ADDITIONAL_PAYMENT_KEY]?.amount || 0,adminPaymentApproval:rawDetails[ADMIN_APPROVAL_KEY] || null,discount:JSON.parse(c.details_json || '{}')[DISCOUNT_KEY]?.amount || 0,syntheticTest:isAcceptanceCase(c,SESSION_SECRET),pendingUploads,quote:quotedServices.includes(serviceMap.get(c.service_id)?.slug) ? caseQuote(c) : null,deletionAllowed:c.status!=='Deleted' && !paymentBlocksDeletion(c,paymentHistory.filter(p=>p.case_id===c.id)),uploads,cashPayment,cashReceipts:cashPayment?payments.filter(p=>p.case_id===c.id && (['cash','other_qr','balance_upi'].includes(p.gateway) || p.gateway==='direct_upi' && ['PAID','verified','offline_approved','REFUNDED'].includes(p.status))).map(p=>({id:p.id,amount:p.amount,method:p.gateway==='cash'?'Cash':p.gateway==='other_qr'?'Paid to Other QR':'UPI',status:p.status,created_at:p.created_at,verified_at:p.verified_at,utr:p.transaction_id})):[],details_json:JSON.stringify(details),payment_state:cashPayment ? cashPayment.releaseAllowed?'paid':cashPayment.processingAllowed?'partially_paid':'unpaid' : payment ? ['PAID','verified','offline_approved'].includes(payment.status) ? 'paid' : payment.status : 'unpaid',document_state:missing?'missing':'complete',customer:customerMap.get(c.customer_id),service:serviceMap.get(c.service_id),variant:{...variant,fields:json(variant,'fields_json',[]),documents:requirements},details,payment,received_document:['Closed','Delivered'].includes(c.status) && received && (!rawDetails._intakeCustomer || ['PAID','verified','offline_approved'].includes(payment?.status)) && (!cashPayment || cashPayment.releaseAllowed) ? publicDocument(received) : null,amounts:cashPlan?{serviceCharge:cashPlan.service_charge,officialFee:cashPlan.official_fee,tax:cashPlan.tax,total:cashPlan.total}:payment ? {serviceCharge:payment.service_charge,officialFee:payment.official_fee,tax:payment.tax,total:payment.amount} : discountedAmounts(caseQuote(c) ? quoteAmounts(caseQuote(c)) : amounts(variant,serviceMap.get(c.service_id)?.slug,customPriceMap.get(customerPricingOwner({id:c.sales_user_id}) + ':' + c.variant_id)),JSON.parse(c.details_json || '{}')),sales:publicUser(userMap.get(c.sales_user_id)),backoffice:publicUser(userMap.get(c.backoffice_user_id))};
   });
 }
 function amounts(v, serviceSlug, override) { const p=servicePrices.get(v.id);return priceAmounts(v,p?.price,p?.original,override,serviceSlug); }
@@ -458,7 +462,7 @@ async function caseDetailData(c, user) {
   ]);
   item.governmentTracking=publicTracking(json(c,'details_json',{})[GOVERNMENT_TRACKING_KEY],user.role==='admin' || user.role==='backoffice' && c.backoffice_user_id===user.id);
   item.reupload = reuploadState(item, documents, notes);
-  return { case:item, documents:documents.filter(d=>!(user.role==='sales' && d.doc_type===RECEIVED_DOCUMENT_TYPE && item.cashPayment && !item.cashPayment.releaseAllowed)).map(publicDocument), notes:user.role==='sales' ? notes.filter(note=>note.visibility==='sales') : notes };
+  return { case:item, documents:documents.filter(d=>!(user.role==='sales' && d.doc_type===RECEIVED_DOCUMENT_TYPE && (item.cashPayment && !item.cashPayment.releaseAllowed || isPublicCustomer(user) && (item.payment_state!=='paid'||!['Closed','Delivered'].includes(c.status))))).map(publicDocument), notes:user.role==='sales' ? notes.filter(note=>note.visibility==='sales') : notes };
 }
 function analyticsPeriod(key) {
   const valid = new Set(['week','month','quarter','year','all']);
@@ -488,18 +492,21 @@ async function recomputeCase(id, {sync=true} = {}) {
   const requiredDocs = docsReq.filter(d => d.required && matchesIntake(d.when, details, true));
   const uploads = uploadBatchState(details, docs);
   const deferred=deferredLabels(details,docs);
-  const documentState = requiredDocs.every(d => have.has(d.label) || deferred.includes(d.label)) && (!uploads || uploads.complete) ? 'complete' : 'missing';
+  const documentState = requiredDocs.every(d => have.has(d.label) || docs.some(x=>x.id===d.sourceId) || deferred.includes(d.label)) && (!uploads || uploads.complete) ? 'complete' : 'missing';
   const paid=payments.find(p=>['PAID','verified','offline_approved'].includes(p.status));
   const latest=payments.find(p=>p.gateway==='direct_upi');
   const cashState=cashSummary(cashPlan,payments);
   const paymentState = cashState ? cashState.releaseAllowed?'paid':cashState.processingAllowed?'partially_paid':'unpaid' : paid ? 'paid' : latest?.status || 'unpaid';
   let status = c.status;
   const quote=caseQuote(c);
-  if(!adminApproved(c) && quote && !quote.amount && !['Cancelled','Deleted','Correction Required'].includes(status)) status=quote.submittedAt ? 'Awaiting Back Office Review' : 'Awaiting Documents';
+  if(!adminApproved(c) && quote && !quote.amount && !['Cancelled','Deleted','Rejected','Correction Required'].includes(status)) status=quote.submittedAt ? 'Awaiting Back Office Review' : 'Awaiting Documents';
   if (!(quote && !quote.amount && !adminApproved(c)) && !['Assigned','Document Review','Correction Required','Ready to Submit','Submitted to Official Portal','Under Government Review','Customer Action Required','Document Received','Approved','Rejected','Application Resubmitted','Delivered','Closed','Cancelled'].includes(status)) {
     status = adminApproved(c) && paymentState!=='paid' ? ADMIN_PENDING_STATUS : documentState === 'complete' && (paymentState === 'paid' || cashState?.processingAllowed) ? 'Ready for Assignment' : documentState === 'missing' ? 'Awaiting Documents' : quote?.amount ? 'Awaiting Quoted Payment' : 'Awaiting Payment';
   }
   (await run('UPDATE cases SET document_state=$d,payment_state=$p,status=$s,updated_at=$u WHERE id=$id', { $d: documentState, $p: paymentState, $s: status, $u: now(), $id: id }));
+  if(['Closed','Delivered'].includes(c.status)&&paymentState==='paid'&&c.payment_state!=='paid'){
+    await run("INSERT INTO notifications VALUES ($id,$user,'Ready to download',$body,NULL,$at) ON CONFLICT(id) DO NOTHING",{$id:'release_'+id,$user:c.sales_user_id,$body:JSON.stringify({caseId:id,ref:c.ref,status:'Closed'}),$at:now()});
+  }
   if (sync) await syncCase(id);
 }
 function canSee(user, c) { return c.status!=='Deleted' && (user.role === 'admin' || user.role === 'backoffice' || c.sales_user_id === user.id); }
@@ -557,7 +564,7 @@ async function missingDocuments(c) {
   const active=await all("SELECT id,doc_type FROM documents WHERE case_id=$id AND state='uploaded'",{$id:c.id});
   const have=new Set(active.map(d=>d.doc_type));
   const deferred=deferredLabels(details,active);
-  return requirements.filter(d => d.required && !deferred.includes(d.label) && matchesIntake(d.when, details, true) && !have.has(d.label)).map(d => d.label);
+  return requirements.filter(d => d.required && !deferred.includes(d.label) && matchesIntake(d.when, details, true) && !have.has(d.label) && !active.some(x=>x.id===d.sourceId)).map(d => d.label);
 }
 async function recordIntakeUpload(c, metadata, documentId) {
   if (!metadata.uploadKey) return;
@@ -590,8 +597,11 @@ async function serveCustomerDocument(res,document) {
   res.writeHead(200,{'content-type':document.mime_type || 'application/octet-stream','content-length':content.length,'content-disposition':`attachment; filename="document${extname(document.file_name)}"; filename*=UTF-8''${encodeURIComponent(document.file_name)}`});
   res.end(content);
 }
+const plan=planRoutes({db,body,send,sessionFrom,hashPassword,verifyPassword,secret:SESSION_SECRET,origin:APP_ORIGIN,upsertSheetRow,upsertSheetRows});
 async function routeApi(req, res, url) {
-  if(await customerDownloads.handle(req,res,url)) return;
+  const accountRoute=url.pathname.match(/^\/api\/customer\/(challenge|register|login|reset|profile)$/);
+  if(accountRoute && req.method==='POST')return plan.auth(req,res,accountRoute[1]);
+  if(url.pathname.startsWith('/api/public/documents') && await customerDownloads.handle(req,res,url,await sessionFrom(req))) return;
   if(url.pathname==='/api/sms-observer/pair') {
     if(req.method!=='POST')return send(res,405,{error:'Method not allowed'});
     return send(res,200,await enrollSmsDevice(req,db));
@@ -633,6 +643,7 @@ async function routeApi(req, res, url) {
   const user = (await requireUser(req, res));
   if (!user) return;
   if (isPublicCustomer(user) && !publicCustomerRoute(req.method,url.pathname)) return send(res,403,{error:'This action is available only to staff.'});
+  if(url.pathname==='/api/visits')return plan.register(req,res,user);
   if (await checklistAdmin.handle(req,res,url,user)) return;
   if (await announcementSystem.handle(req,res,url,user)) return;
   if (req.method === 'GET' && url.pathname === '/api/notifications') {
@@ -678,7 +689,7 @@ async function routeApi(req, res, url) {
     if (!(await staffCanReadCase(user,c))) return send(res,403,{error:'Payment must be confirmed before this case is visible to back office or admin.'});
     if(user.role==='sales' && document.doc_type===RECEIVED_DOCUMENT_TYPE) {
       const cashState=await paymentSystem.cash.summary(c.id);
-      if(cashState && !cashState.releaseAllowed) return send(res,403,{error:'Pay the pending amount and wait for admin confirmation to receive the document.'});
+      if(cashState && !cashState.releaseAllowed || isPublicCustomer(user) && (await caseRow(c)).payment_state!=='paid') return send(res,403,{error:'Pay the pending amount and wait for admin confirmation to receive the document.'});
     }
     if (document.doc_type === RECEIVED_DOCUMENT_TYPE && user.role === 'sales' && !['Closed','Delivered'].includes(c.status)) {
       return send(res, 403, { error: 'The received document has not been submitted yet' });
@@ -716,7 +727,7 @@ async function routeApi(req, res, url) {
     });
     return res.end(content);
   }
-  if (req.method === 'GET' && url.pathname === '/api/me') return send(res, 200, { user: publicUser(user) });
+  if (req.method === 'GET' && url.pathname === '/api/me') return send(res, 200, { user: {...publicUser(user),...(isPublicCustomer(user)?{profile:await plan.profile(user.id)}:{})} });
   if (req.method === 'GET' && url.pathname === '/api/google/status') {
     if (user.role !== 'admin') return send(res, 403, { error: 'Admin access required' });
     const config = oauthConfig();
@@ -777,7 +788,20 @@ async function routeApi(req, res, url) {
     const [noReportPrice,version,serviceRows,variants,customPrices]=await Promise.all([incomeNoReportPrice(one,customerPricingOwner(user)),one('SELECT value FROM integration_settings WHERE name=$name',{$name:'INTAKE_VERSION_'+customerPricingOwner(user)}),all('SELECT * FROM services WHERE active=1'),all('SELECT * FROM variants WHERE active=1'),all('SELECT variant_id,price FROM salesperson_prices WHERE sales_user_id=$id',{$id:customerPricingOwner(user)})]);
     const customPriceMap=new Map(customPrices.map(p=>[p.variant_id,p.price]));
     const overrides=await checklistOverrides({all});
-    return send(res,200,{intakeVersion:version?.value==='beginner'?'beginner':'pro',demoPayments:false,directUPI:true,testPricingMode:paymentConfig().testPricingMode,cloudUploads:storageEnabled(),services:serviceRows.map(service=>({...service,name:serviceCatalog.find(current=>current.slug===service.slug)?.name || service.name,variants:variants.filter(v=>v.service_id===service.id).map(v=>({...v,fields:json(v,'fields_json',[]),documents:json(withChecklist(v,overrides),'documents_json',[]),checklistRevision:overrides.get(v.id)?.revision || 0,amounts:quotedServices.includes(service.slug) ? quoteAmounts(null) : {...amounts(v,service.slug,customPriceMap.get(v.id)),...(service.slug==='income-certificate'?{noReportPrice}:{})}}))}))});
+    const pro=version?.value!=='beginner' && !isPublicCustomer(user);
+    const catalog=(pro?serviceRows.sort((a,b)=>IntakeRules.rank(a.slug)-IntakeRules.rank(b.slug)):serviceRows).map(service=>{
+      const slug=service.slug;
+      return {...service,name:serviceCatalog.find(current=>current.slug===slug)?.name || service.name,
+        variants:variants.filter(v=>v.service_id===service.id && IntakeRules.availableVariant(slug,v.name,pro)).sort((a,b)=>pro?IntakeRules.optionRank(slug,a.name)-IntakeRules.optionRank(slug,b.name):0).map(v=>{
+          const form=IntakeRules.form(slug,v.name,json(v,'fields_json',[]),json(withChecklist(v,overrides),'documents_json',[]),pro);
+          const needsQuote=quotedServices.includes(slug) && !(pro && slug==='passport');
+          const price=pro && IntakeRules.split(slug) && !customPriceMap.has(v.id) && !servicePrices.get(v.id)?.price
+            ? {...quoteAmounts(null),unconfigured:true} : amounts(v,slug,customPriceMap.get(v.id));
+          return {...v,...form,needsQuote,pro,checklistRevision:overrides.get(v.id)?.revision || 0,
+            amounts:needsQuote?quoteAmounts(null):{...price,...(slug==='income-certificate'?{noReportPrice}:{})}};
+        })};
+    });
+    return send(res,200,{intakeVersion:version?.value==='beginner'?'beginner':'pro',demoPayments:false,directUPI:true,testPricingMode:paymentConfig().testPricingMode,cloudUploads:storageEnabled(),services:catalog});
   }
   if(req.method==='POST' && url.pathname==='/api/payments-sync') {
     if(user.role!=='admin') return send(res,403,{error:'Admin access required'});
@@ -810,16 +834,32 @@ async function routeApi(req, res, url) {
       if (existing) return existing.sales_user_id === user.id && existing.variant_id === b.variantId ? send(res,200,{case:await caseRow(existing)}) : send(res,409,{error:'Case request already exists.'});
     }
     const variant = withChecklist(await one('SELECT * FROM variants WHERE id=$id', { $id: b.variantId }) || {},await checklistOverrides({all}));
-    if (!variant.id || !variant.active) return send(res, 400, { error: 'Choose an active service request type' });
+    const enquiry=variant.id==='var_other' && isPublicCustomer(user);
+    if(enquiry && (!String(b.enquiry||'').trim() || typeof b.enquiry!=='string' || b.enquiry.length>1000 || b.uploadManifest))return send(res,400,{error:'Describe your work in up to 1000 characters.'});
+    if (!variant.id || (!variant.active && !enquiry)) return send(res, 400, { error: 'Choose an active service request type' });
     if (b.consent !== true) return send(res, 400, { error: 'Customer consent is required' });
     if (!b.customerId && (!String(b.customer?.name || '').trim() || !/^[6-9]\d{9}$/.test(b.customer?.mobile || ''))) return send(res, 400, { error: 'Customer name and a valid 10-digit Indian mobile number are required' });
     if (!b.customerId && /\p{N}/u.test(b.customer?.name || '')) return send(res, 400, { error: 'Customer name cannot contain numbers' });
     if (b.customerId && !(await one('SELECT id FROM customers WHERE id=$id AND ($admin=1 OR created_by=$user)', { $id: b.customerId, $admin: user.role === 'admin' ? 1 : 0, $user: user.id }))) return send(res, 404, { error: 'Customer not found' });
     const service=await one('SELECT slug FROM services WHERE id=$id',{$id:variant.service_id});
-    const requiresQuote=quotedServices.includes(service?.slug);
+    const owner=customerPricingOwner(user);
+    const mode=await one('SELECT value FROM integration_settings WHERE name=$name',{$name:'INTAKE_VERSION_'+owner});
+    const pro=mode?.value!=='beginner' && !isPublicCustomer(user);
+    const slug=service.slug;
+    if(!IntakeRules.availableVariant(slug,variant.name,pro))return send(res,409,{error:'Service options changed. Reopen the form.'});
+    const requiresQuote=quotedServices.includes(slug) && !(pro && slug==='passport');
     if(requiresQuote && b.cashPayment) return send(res,409,{error:'Back office must set the price before payment.'});
-    const fields = json(variant, 'fields_json', []);
+    const {fields,documents,derived}=IntakeRules.form(slug,variant.name,json(variant,'fields_json',[]),json(variant,'documents_json',[]),pro);
+    if(pro && slug==='income-certificate' && b.details?.[IntakeRules.available]==='No' && !await incomeNoReportPrice(one,owner))
+      return send(res,409,{error:'Price without Talathi Report is not configured. Contact the administrator.'});
+    if(pro && IntakeRules.split(slug)){
+      const expected=slug==='passport'?b.details?.[IntakeRules.age]:b.details?.[IntakeRules.birth]==='No'?'With affidavit charges':'Without affidavit charges';
+      if(expected!==variant.name)return send(res,400,{error:'Choose the matching service option.'});
+      const rate=await one('SELECT price FROM salesperson_prices WHERE sales_user_id=$sales AND variant_id=$variant',{$sales:owner,$variant:variant.id});
+      if(!rate?.price && !servicePrices.get(variant.id)?.price)return send(res,409,{error:'Price not configured. Contact the administrator.'});
+    }
     b.details ||= {};
+    if(pro)b.details=Object.fromEntries(fields.map(f=>[f.label,b.details[f.label]]));
     if (globalThis.IntakeRules.missingAnswerGroups(fields, b.details).length) return send(res, 400, {error:'Answer at least one ration card question to continue.'});
     globalThis.IntakeRules.applyComputed(fields, b.details);
     for (const field of fields) {
@@ -837,19 +877,37 @@ async function routeApi(req, res, url) {
       if (value && field.type === 'number' && (!Number.isFinite(Number(value)) || Number(value) < 0)) return send(res, 400, { error: `Invalid ${field.label}` });
       if (value && field.type === 'number' && ((field.min !== undefined && Number(value) < field.min) || (field.step === '1' && !Number.isInteger(Number(value))))) return send(res, 400, { error: `Invalid ${field.label}` });
     }
-    const batch = createUploadBatch(b.uploadManifest, json(variant,'documents_json',[]),b.details,matchesIntake);
+    const batch = createUploadBatch(b.uploadManifest, documents,b.details,matchesIntake);
     const allowedFields = new Set(fields.filter(field => matchesIntake(field.when, b.details) || (field.defaultWhen && b.details?.[field.defaultWhen.field] === field.defaultWhen.equals)).map(field => field.label).filter(label => !/password/i.test(label)));
     const details = Object.fromEntries(Object.entries(b.details || {}).filter(([key, value]) => allowedFields.has(key) && (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean')).map(([key, value]) => [key, String(value).slice(0, 500)]));
-    if (isPublicCustomer(user)) details._intakePublicCustomer=customerContact(b.customer);
-    details[CHECKLIST_KEY]={documents:json(variant,'documents_json',[]),revision:variant.checklist_revision};
+    if(isPublicCustomer(user)){
+      const owner=await plan.profile(user.id);
+      if(b.customerId || owner && owner.mobile!==b.customer.mobile)return send(res,400,{error:'Use your verified profile number.'});
+      if(b.customer.whatsappConsent===true)details._intakePublicCustomer=customerContact({...b.customer,whatsapp:''});
+      details._intakeCustomer=true;
+    }
+    Object.assign(details,derived);
+    if(pro)details._intakeVersion='pro';
+    if(pro && slug==='income-certificate')details._intakeProIncome=true;
+    details[CHECKLIST_KEY]={documents,revision:variant.checklist_revision};
     if (batch) details[INTAKE_UPLOADS] = batch;
     if(b.acceptanceTestToken) details[ACCEPTANCE_KEY]=b.acceptanceTestToken;
     if(requiresQuote) details[QUOTE_KEY]={state:'draft'};
+    if(enquiry){
+      details['Work requested']=b.enquiry.trim();
+      details[QUOTE_KEY]={state:'review',submittedAt:now(),custom:true};
+    }
+    if(b.paidNow!==undefined && (!pro || !cashAccount(user) || !['cash','other_qr'].includes(b.collectionMethod) || !Number.isSafeInteger(b.paidNow) || b.paidNow<1 || b.paidNow>b.finalPayment))
+      return send(res,400,{error:'Enter a positive collection up to Final Payment.'});
     if(b.finalPayment!==undefined || b.collectionMethod!==undefined) {
       if(!cashAccount(user)) return send(res,403,{error:'Only Main Branch sales can enter Final Payment.'});
       if(requiresQuote || b.cashPayment || b.discount!==undefined || b.additionalPayment!==undefined ||
-        !['cash','other_qr','online'].includes(b.collectionMethod) || !Number.isSafeInteger(b.finalPayment) || b.finalPayment<1 || b.finalPayment>100000000)
+        !['cash','other_qr','online','pending'].includes(b.collectionMethod) || !Number.isSafeInteger(b.finalPayment) || b.finalPayment<1 || b.finalPayment>100000000)
         return send(res,400,{error:'Choose a payment method and enter a valid Final Payment.'});
+      if(b.collectionMethod==='pending'){
+        if(!pro)return send(res,403,{error:'Deferral requires Main Branch Pro.'});
+        details[ADMIN_APPROVAL_KEY]={by:user.id,at:now(),reason:'Full payment pending',deferred:true};
+      }
       details._intakeFinalPayment={amount:b.finalPayment,by:user.id,at:now()};
     }
     if(b.additionalPayment !== undefined) {
@@ -874,9 +932,20 @@ async function routeApi(req, res, url) {
       { $id: caseId, $ref: (await nextCaseRef()), $customer_id: customerId, $service_id: variant.service_id, $variant_id: variant.id, $sales_user_id: user.id, $consent_at: b.consent ? now() : null, $details: JSON.stringify(details), $created_at: now(), $updated_at: now() }));
     const savedCase=await one('SELECT * FROM cases WHERE id=$id',{$id:caseId});
     const initialOrder=requiresQuote ? null : await paymentSystem.createOrder(savedCase,user);
-    if(['cash','other_qr'].includes(b.collectionMethod)) await paymentSystem.cash.enroll(savedCase,initialOrder,user,b.finalPayment,undefined,b.collectionMethod);
+    if(b.collectionMethod==='pending'){
+      await run('INSERT INTO cash_accounts VALUES ($case,$total,$service,$fee,$tax,$at)',{$case:caseId,$total:initialOrder.amount,$service:initialOrder.service_charge,$fee:initialOrder.official_fee,$tax:initialOrder.tax,$at:now()});
+      await run("UPDATE payments SET status='CANCELLED' WHERE id=$id",{$id:initialOrder.id});
+      await run("INSERT INTO audit_logs VALUES ($id,$actor,'payment.defer','case',$case,$reason,$at)",{$id:id('aud'),$actor:user.id,$case:caseId,$reason:String(b.finalPayment),$at:now()});
+    }
+    if(isPublicCustomer(user)||b.collectionMethod==='pending'){
+      const status=enquiry?'Awaiting Back Office Review':'Draft';
+      await run("INSERT INTO notes VALUES ($id,$case,$actor,'Draft',$status,$note,'sales',$action,$at)",{$id:id('note'),$case:caseId,$actor:user.id,$status:status,$note:enquiry?b.enquiry.trim():b.collectionMethod==='pending'?'Full payment pending':'Application submitted',$action:enquiry?JSON.stringify({type:'case_message'}):'',$at:now()});
+      if(enquiry)await notifyCaseUpdate(savedCase,user,'New service enquiry',status);
+    }
+    if(['cash','other_qr'].includes(b.collectionMethod)) await paymentSystem.cash.enroll(savedCase,initialOrder,user,b.paidNow ?? b.finalPayment,undefined,b.collectionMethod);
     if(b.cashPayment) await paymentSystem.cash.enroll(savedCase,initialOrder,user,b.cashPayment.amount);
-    (await recomputeCase(caseId));
+    await recomputeCase(caseId,{sync:!db.cloud});
+    if(db.cloud)await scheduleCaseSync(caseId);
     (await run('INSERT INTO audit_logs VALUES ($id,$actor,$action,$type,$entity,$reason,$at)', { $id: id('aud'), $actor: user.id, $action: 'case.create', $type: 'case', $entity: caseId, $reason: '', $at: now() }));
     send(res, 201, { case: (await caseRow((await one('SELECT * FROM cases WHERE id=$id', { $id: caseId })))) });
   });
@@ -885,6 +954,7 @@ async function routeApi(req, res, url) {
     const c = (await one('SELECT * FROM cases WHERE id=$id OR ref=$id' + (db.cloud && ['POST','DELETE'].includes(req.method) && caseMatch[2]!=='upload-url' ? ' FOR UPDATE' : ''), { $id: caseMatch[1] }));
     if(c?.status==='Deleted') return send(res,404,{error:'Case not found'});
     if (!c || c.status==='Deleted' || !canSee(user, c)) return send(res, c && c.status!=='Deleted' ? 403 : 404, { error: c && c.status!=='Deleted' ? 'Not allowed' : 'Not found' });
+    if(user.role==='backoffice' && c.backoffice_user_id && c.backoffice_user_id!==user.id && json(c,'details_json',{})._intakeCustomer)return send(res,403,{error:'Assigned to another employee.'});
     if(req.method==='POST' && caseMatch[2]==='payment-exception' && user.role!=='admin') return send(res,403,{error:'Admin access required'});
     if(req.method==='POST' && caseMatch[2]==='additional-payment') {
       const b=await body(req);
@@ -941,10 +1011,56 @@ async function routeApi(req, res, url) {
       const notes=await all('SELECT n.*,u.name actor FROM notes n JOIN users u ON u.id=n.actor_id WHERE case_id=$id ORDER BY created_at',{$id:c.id});
       return send(res,200,{notes:user.role==='sales'?notes.filter(note=>note.visibility==='sales'):notes,quote:caseQuote(c),status:c.status});
     }
+    if(req.method==='POST' && caseMatch[2]==='enquiry'){
+      const data=json(c,'details_json',{}),q=data[QUOTE_KEY],b=await body(req),at=now();
+      if(!q?.custom||['Closed','Delivered','Cancelled','Rejected'].includes(c.status))return send(res,409,{error:'Enquiry is unavailable.'});
+      const customer=isPublicCustomer(user);
+      let status=c.status,note='',checkout=false;
+      if(customer){
+        if(q.state!=='quoted'||b.version!==q.version||q.expires<=at||!['accept','decline'].includes(b.action))return send(res,409,{error:'Quote changed or expired. Reopen the enquiry.'});
+        checkout=b.action==='accept';q.state=checkout?'accepted':'declined';
+        if(!checkout)status='Cancelled';
+        note=checkout?'Quote accepted':'Quote declined';
+      }else{
+        if(!['admin','backoffice'].includes(user.role))return send(res,403,{error:'Staff only.'});
+        if(q.state==='accepted'&&b.action==='quote'&&(!Number.isSafeInteger(b.amount)||b.amount<=0||b.amount>100000000||!String(b.note||'').trim()||String(b.note).length>1000))return send(res,400,{error:'Check price and description.'});
+        if(q.state==='accepted'){
+          if(b.action!=='quote'||await one("SELECT id FROM payments WHERE case_id=$id AND status NOT IN ('PENDING','EXPIRED','CANCELLED','FAILED')",{$id:c.id}))return send(res,409,{error:'Payment is active or confirmed.'});
+          await run("UPDATE payments SET status='CANCELLED' WHERE case_id=$id AND status='PENDING'",{$id:c.id});
+        }
+        note=String(b.note||'').trim();
+        if(!note||note.length>1000)return send(res,400,{error:'Enter a short explanation.'});
+        if(b.action==='map'&&!q.amount){
+          const doc=await one("SELECT id FROM documents WHERE case_id=$case AND id=$id AND state='uploaded' AND doc_type!='Received Document'",{$case:c.id,$id:b.sourceId||''});
+          const targets=data[CHECKLIST_KEY].documents.filter(d=>Array.isArray(b.labels)&&b.labels.includes(d.label));
+          if(!doc||!targets.length)return send(res,400,{error:'Select a file and matching requirements.'});
+          for(const target of targets)target.sourceId=doc.id;
+          note='Reviewed combined document for '+targets.map(d=>d.label).join(', ');
+        }else if(b.action==='requirements'&&!q.amount){
+          const labels=[...new Set(note.split(/\r?\n/).map(x=>x.trim()).filter(Boolean))];
+          if(labels.length>30||labels.some(x=>x.length>120||/[<>'"\\]/.test(x)||['Received Document','Other Documents','__proto__','constructor'].includes(x)))return send(res,400,{error:'Check document names.'});
+          data[CHECKLIST_KEY].documents=labels.map(label=>({label,required:true,multiple:true}));
+          note='Requested documents: '+labels.join(', ');
+        }else if(b.action==='unavailable'){status='Rejected';q.state='unavailable';}
+        else if(b.action==='quote'){
+          if(!Number.isSafeInteger(b.amount)||b.amount<=0||b.amount>100000000)return send(res,400,{error:'Enter a valid price.'});
+          if(!(await documentGate(c,res)))return;
+          Object.assign(q,{state:'quoted',amount:b.amount,reason:note,reviewedAt:at,reviewedBy:user.id,version:randomUUID(),expires:new Date(Date.now()+7*86400000).toISOString()});
+          status='Awaiting Quoted Payment';note='Quote INR '+(b.amount/100).toFixed(2)+' — '+note;
+        }else return send(res,409,{error:'Invalid enquiry action.'});
+      }
+      const updated={...c,status,details_json:JSON.stringify(data)};
+      await run('UPDATE cases SET details_json=$data,status=$status,updated_at=$at WHERE id=$id',{$id:c.id,$data:updated.details_json,$status:status,$at:at});
+      await run("INSERT INTO notes VALUES ($id,$case,$actor,$old,$status,$note,'sales',$action,$at)",{$id:id('note'),$case:c.id,$actor:user.id,$old:c.status,$status:status,$note:note,$action:JSON.stringify({type:customer?'case_message':'backoffice_remark'}),$at:at});
+      if(checkout)await paymentSystem.createOrder(updated,user);
+      await recomputeCase(c.id);
+      await notifyCaseUpdate(updated,user,'Enquiry updated',status);
+      return send(res,200,{ok:true});
+    }
     if(req.method==='POST' && ['submit-review','set-quote'].includes(caseMatch[2])) {
       const service=await one('SELECT slug FROM services WHERE id=$id',{$id:c.service_id});
       const quote=quotedServices.includes(service?.slug) ? caseQuote(c) : null;
-      if(!quote || ['Cancelled','Closed','Delivered','Deleted'].includes(c.status)) return send(res,409,{error:'This case is not available for pricing review.'});
+      if(!quote || quote.custom || ['Cancelled','Closed','Delivered','Deleted'].includes(c.status)) return send(res,409,{error:'This case is not available for pricing review.'});
       if(caseMatch[2]==='submit-review' && !['sales','admin'].includes(user.role)) return send(res,403,{error:'Only sales or admin can submit documents.'});
       if(caseMatch[2]==='set-quote' && !['backoffice','admin'].includes(user.role)) return send(res,403,{error:'Only back office or admin can set the case price.'});
       if(!(await documentGate(c,res))) return;
@@ -971,11 +1087,14 @@ async function routeApi(req, res, url) {
     }
     if(req.method==='POST' && caseMatch[2]==='remark') {
       if(!['sales','backoffice','admin'].includes(user.role)) return send(res,403,{error:'Only case staff can send messages'});
-      if(!quoteVisible(c) || ['Cancelled','Rejected'].includes(c.status)) return send(res,409,{error:'Submit this case for review before adding remarks'});
+      if(!quoteVisible(c) && !json(c,'details_json',{})._intakeCustomer || user.role==='backoffice' && !await staffCanReadCase(user,c)) return send(res,409,{error:'Submit this case for review before adding remarks'});
       const b=await body(req),note=String(b.remark || '').trim();
       if(!note || note.length>2000) return send(res,400,{error:'Enter a remark up to 2000 characters'});
       const stamp=now();
-      const savedNote={id:id('note'),case_id:c.id,actor_id:user.id,actor:user.name,old_status:c.status,new_status:c.status,note,visibility:'sales',next_action:JSON.stringify({type:user.role==='sales'?'case_message':'backoffice_remark'}),created_at:stamp};
+      const messageKey=typeof b.messageId==='string' && /^[a-f0-9-]{36}$/.test(b.messageId)?'msg_'+c.id+'_'+user.id+'_'+b.messageId:id('note');
+      const previous=await one('SELECT * FROM notes WHERE id=$id',{$id:messageKey});
+      if(previous)return send(res,200,{note:{...previous,actor:user.name}});
+      const savedNote={id:messageKey,case_id:c.id,actor_id:user.id,actor:user.name,old_status:c.status,new_status:c.status,note,visibility:'sales',next_action:JSON.stringify({type:user.role==='sales'?'case_message':'backoffice_remark'}),created_at:stamp};
       await run('INSERT INTO notes VALUES ($id,$case,$actor,$old,$new,$note,$vis,$next,$at)',{$id:savedNote.id,$case:c.id,$actor:user.id,$old:c.status,$new:c.status,$note:note,$vis:'sales',$next:savedNote.next_action,$at:stamp});
       await run('UPDATE cases SET updated_at=$at WHERE id=$id',{$id:c.id,$at:stamp});
       await notifyCaseUpdate(c,user,'New case message');
@@ -995,7 +1114,9 @@ async function routeApi(req, res, url) {
       return send(res,200,{file});
     }
     if (req.method === 'POST' && caseMatch[2] === 'pf-password') {
-      if (!(user.role === 'admin' || (user.role === 'backoffice' && c.backoffice_user_id === user.id))) return send(res,403,{error:'Only the administrator or assigned back-office employee may view the PF password.'});
+      const assigned=user.role==='backoffice' && c.backoffice_user_id===user.id;
+      if(!assigned && !(user.role==='admin' && json(c,'details_json',{})._intakeVersion!=='pro'))return send(res,403,{error:'PF credential access denied.'});
+      res.setHeader('Cache-Control','no-store');
       const encrypted = json(c,'details_json',{})[PF_PASSWORD_KEY];
       if (!encrypted) return send(res,404,{error:'No PF password is saved for this case.'});
       await run('INSERT INTO audit_logs VALUES ($id,$actor,$action,$type,$entity,$reason,$at)',{$id:id('aud'),$actor:user.id,$action:'case.pf_password.view',$type:'case',$entity:c.id,$reason:'',$at:now()});
@@ -1037,10 +1158,15 @@ async function routeApi(req, res, url) {
       return res.end(content);
     }
     if (req.method === 'GET' && !caseMatch[2]) return send(res, 200, await caseDetailData(c,user));
+    if(req.method==='GET'&&caseMatch[2]==='balance-statement'){
+      const row=await caseRow(c);
+      if(!row.cashPayment||row.cashPayment.recordedPaid||!row.adminPaymentApproval?.deferred)return send(res,409,{error:'No unpaid statement available.'});
+      return sendReceipt(res,{id:c.ref,statement:true,case_ref:c.ref,customer_name:row.customer.name,customer_mobile:row.customer.mobile,service_name:row.service.name,balance:row.cashPayment,created_at:c.created_at});
+    }
     if(req.method==='POST' && caseMatch[2]==='cash-payment') return body(req).then(async b=>{
       if(b.enroll && !/^[a-f0-9-]{36}$/i.test(b.requestId || '')) return send(res,400,{error:'A cash payment request identifier is required.'});
       await paymentSystem.cash.authorize(c,user);
-      const receipt=b.enroll ? await paymentSystem.cash.enroll(c,await paymentSystem.createOrder(c,user,{individual:true}),user,b.amount,b.requestId,b.gateway) : await paymentSystem.cash.record(c,user,b);
+      const receipt=b.enroll ? await paymentSystem.cash.enroll(c,await paymentSystem.createOrder(c,user,{individual:true}),user,b.amount,b.requestId,b.gateway,b.expectedBalance) : await paymentSystem.cash.record(c,user,b);
       await recomputeCase(c.id);
       return send(res,201,{receipt,case:await caseRow(await one('SELECT * FROM cases WHERE id=$id',{$id:c.id}))});
     });
@@ -1120,8 +1246,11 @@ async function routeApi(req, res, url) {
         if (state.completed !== state.total) return send(res,409,{error:`Documents are still uploading: ${state.completed} of ${state.total} complete.`,uploads:state});
         const missing = await missingDocuments(c);
         if (missing.length) return send(res,409,{error:'Required documents are missing.',missingDocuments:missing});
-        if(!batch.finalized && batch.deferred){
-          const {suggestions={}}=await body(req);
+        if(batch.deferred){
+          const {suggestions={},scanPending,scanComplete}=await body(req);
+          const late=batch.finalized;
+          if(late && (!scanComplete || batch.scanStatus!=='pending' || ['Closed','Delivered','Cancelled'].includes(c.status)))return send(res,200,{ok:true,case:await caseRow(c)});
+          if(late && c.sales_user_id!==user.id)return send(res,403,{error:'Only the uploader may finish identification.'});
           const checklist=caseChecklist(c,await one('SELECT id,documents_json FROM variants WHERE id=$id',{$id:c.variant_id}));
           let other=0;
           const counts=new Map();
@@ -1130,8 +1259,10 @@ async function routeApi(req, res, url) {
             const label=match?.label || 'Other Documents';
             counts.set(label,(counts.get(label)||0)+1);
             const name=match?safeFileName(label).slice(0,145)+' '+counts.get(label):'Other Documents '+(++other);
-            await run('UPDATE documents SET doc_type=$label,file_name=$name WHERE id=$id AND case_id=$case',{$label:label,$name:name+({'image/jpeg':'.jpg','image/png':'.png','application/pdf':'.pdf'})[file.mimeType],$id:file.documentId,$case:c.id});
+            if(late && !match)continue;
+            await run("UPDATE documents SET doc_type=$label,file_name=$name WHERE id=$id AND case_id=$case AND doc_type='Other Documents' AND state='uploaded'",{$label:label,$name:name+({'image/jpeg':'.jpg','image/png':'.png','application/pdf':'.pdf'})[file.mimeType],$id:file.documentId,$case:c.id});
           }
+          if(details._intakeVersion==='pro')batch.scanStatus=scanPending && !late?'pending':other?'review':'complete';
         }
         batch.finalized = true;
         c.details_json = JSON.stringify(details);
@@ -1139,7 +1270,7 @@ async function routeApi(req, res, url) {
         await run('UPDATE upload_intents SET expires_at=$at WHERE case_id=$id AND completed_at IS NULL',{$at:now(),$id:c.id});
       }
       await recomputeCase(c.id);
-      await notifyCaseUpdate(await one('SELECT * FROM cases WHERE id=$id',{$id:c.id}),user,'Documents updated');
+      await notifyCaseUpdate(await one('SELECT * FROM cases WHERE id=$id',{$id:c.id}),user,batch?.scanStatus==='review'?'Compiled documents need manual review':'Documents updated');
       return send(res,200,{ok:true,case:await caseRow(await one('SELECT * FROM cases WHERE id=$id',{$id:c.id}))});
     }
     if (req.method === 'POST' && caseMatch[2] === 'upload-url') {
@@ -1179,8 +1310,12 @@ async function routeApi(req, res, url) {
       const variant = (await one('SELECT id,documents_json FROM variants WHERE id=$id', { $id: c.variant_id }));
       const allowed = caseChecklist(c,variant).map(d => d.label);
       const isReceivedDocument = b.docType === RECEIVED_DOCUMENT_TYPE;
+      if(isPublicCustomer(user)&&!manifestFile){
+        const detail=await caseDetailData(c,user);
+        if(['Rejected','Cancelled','Closed','Delivered'].includes(c.status)||detail.case.reupload?.pending&&!detail.case.reupload.requestedTypes.includes(b.docType))return send(res,403,{error:'Only requested items may be corrected.'});
+      }
       const multiple = !isReceivedDocument;
-      if (isReceivedDocument && (!['backoffice','admin'].includes(user.role) || c.status !== 'Document Received')) {
+      if (isReceivedDocument && (user.role==='backoffice' && c.backoffice_user_id!==user.id || !['backoffice','admin'].includes(user.role) || c.status !== 'Document Received')) {
         return send(res, 403, { error: 'The received document can only be uploaded by back office when the status is Document Received' });
       }
       if (!isReceivedDocument && !(manifestFile && b.docType==='Other Documents') && !allowed.includes(b.docType)) return send(res, 400, { error: 'Document type is not in this checklist' });
@@ -1205,7 +1340,7 @@ async function routeApi(req, res, url) {
       } else {
         const folder = join(DEMO_ROOT, 'documents', c.id);
         mkdirSync(folder, { recursive: true });
-        storage = join(folder, `${randomUUID()} - ${safeName}`);
+        storage = join(folder, `${randomUUID()} - ${safeFileName(safeName)}`);
         writeFileSync(storage, content);
       }
       const old = (await one('SELECT MAX(version) v FROM documents WHERE case_id=$id AND doc_type=$t', { $id: c.id, $t: b.docType }))?.v || 0;
@@ -1266,13 +1401,15 @@ async function routeApi(req, res, url) {
       if (!['backoffice','admin'].includes(user.role)) return send(res, 403, { error: 'Only back office or admin can complete cases' });
       if (!(await documentGate(c, res))) return;
       if (!(await processingGate(c,res))) return;
+      if(c.status==='Closed')return send(res,200,{case:await caseRow(c)});
       if (c.status !== 'Document Received') return send(res, 400, { error: 'Only a case with a received document can be completed' });
       const receivedDocument = (await one('SELECT id FROM documents WHERE case_id=$id AND doc_type=$type AND state!=$replaced ORDER BY created_at DESC LIMIT 1', { $id: c.id, $type: RECEIVED_DOCUMENT_TYPE, $replaced: 'replaced' }));
       if (!receivedDocument) return send(res, 400, { error: 'Upload the received document before submitting this case' });
       const at = now();
       (await run('UPDATE cases SET status=$status,completed_at=$at,updated_at=$at WHERE id=$id', { $status: 'Closed', $at: at, $id: c.id }));
       (await run('INSERT INTO notes VALUES ($id,$case,$actor,$old,$new,$note,$vis,$next,$at)', { $id: id('note'), $case: c.id, $actor: user.id, $old: c.status, $new: 'Closed', $note: 'Application complete; completed application document submitted', $vis: 'sales', $next: '', $at: at }));
-      await notifyCaseUpdate(c,user,'Application Complete - document available','Closed');
+      const balance=await paymentSystem.cash.summary(c.id);
+      if(balance?balance.releaseAllowed:c.payment_state==='paid')await notifyCaseUpdate(c,user,'Application Complete - document available','Closed');
       (await syncCase(c.id));
       return send(res, 200, { case: (await caseRow((await one('SELECT * FROM cases WHERE id=$id', { $id: c.id })))) });
     }
@@ -1442,7 +1579,7 @@ function staticFile(req, res, url) {
   const path = resolve('public', ['/','/customer','/customer/'].includes(url.pathname) ? 'index.html' : '.' + decodeURIComponent(url.pathname));
   if (!path.startsWith(resolve('public') + '/') && !path.startsWith(resolve('public') + '\\')) { res.writeHead(403).end(); return; }
   if (!existsSync(path)) { res.writeHead(404).end('Not found'); return; }
-  const types = { '.png':'image/png', '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.mjs': 'text/javascript', '.wasm': 'application/wasm', '.ttf': 'font/ttf', '.svg': 'image/svg+xml', '.pdf':'application/pdf' };
+  const types = { '.webmanifest':'application/manifest+json', '.png':'image/png', '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.mjs': 'text/javascript', '.wasm': 'application/wasm', '.ttf': 'font/ttf', '.svg': 'image/svg+xml', '.pdf':'application/pdf' };
   res.writeHead(200, { 'content-type': types[extname(path)] || 'application/octet-stream' });
   res.end(readFileSync(path));
 }
@@ -1468,8 +1605,24 @@ export async function initialize({setup = false} = {}) {
       await run("UPDATE cases SET payment_state='unpaid',status=CASE WHEN status='Ready for Assignment' THEN 'Awaiting Payment' ELSE status END WHERE payment_state='paid' AND EXISTS (SELECT 1 FROM payments WHERE payments.case_id=cases.id AND gateway='demo') AND NOT EXISTS (SELECT 1 FROM payments WHERE payments.case_id=cases.id AND status IN ('PAID','verified','offline_approved') AND gateway NOT IN ('demo','acceptance_test'))");
     });
   }
-  if(db.cloud) await ensureGazettePricingOptions(db);
+  if(db.cloud) {
+    await ensureGazettePricingOptions(db);
+    const ready=async()=> {
+      const rows=await all("SELECT s.slug,v.name FROM variants v JOIN services s ON s.id=v.service_id JOIN service_prices p ON p.variant_id=v.id WHERE v.active=1 AND s.slug IN ('passport','domicile-certificate')");
+      return rows.filter(r=>IntakeRules.availableVariant(r.slug,r.name,true)).length===5;
+    };
+    if(!await ready())await db.transaction(async()=>{
+      await one('SELECT pg_advisory_xact_lock(73194206)');
+      if(await ready())return;
+      await syncServiceOptions(db,{slugs:['passport','domicile-certificate']});
+      await preserveServicePrices();
+    });
+  }
   await ensureIndependentPricing(db);
+  await db.transaction(async()=>{
+    await run("INSERT INTO services VALUES ('svc_other','Other Services','other-services',0,'Custom enquiry','','By review',1) ON CONFLICT(id) DO NOTHING");
+    await run("INSERT INTO variants VALUES ('var_other','svc_other','Enquiry',0,0,0,'[]','[]','',1,0) ON CONFLICT(id) DO NOTHING");
+  });
   activeServiceForms = currentServiceForms(await db.all('SELECT v.id,v.name,s.slug FROM variants v JOIN services s ON s.id=v.service_id'));
   for (const setting of await all('SELECT name,value FROM integration_settings')) if(!setting.name.startsWith('SERVICE_CHECKLIST_') && !setting.name.startsWith('INTAKE_VERSION_')) process.env[setting.name] = setting.value;
   servicePrices=new Map((await all('SELECT variant_id,price,original_config FROM service_prices')).map(p=>[p.variant_id,{price:p.price,original:JSON.parse(p.original_config)}]));
@@ -1531,7 +1684,11 @@ export async function handler(req, res) {
         if (failures.length) throw new Error(`Workbook connected, but ${failures.length} case syncs failed: ${failures[0].last_error}`);
       }
     }
-    res.writeHead(response.status, response.headers); res.end(response.content);
+    if(url.pathname==='/api/visits' && req.method==='POST' && response.status===200){
+      const visit=JSON.parse(response.content).visit;
+      await plan.mirror(visit.id).catch(()=>{});
+    }
+    res.writeHead(response.status, {...response.headers,'cache-control':'no-store'}); res.end(response.content);
     if ((paymentRequest || documentRequest || workflowRequest) && (sheetsJobs.size || caseMirrorJobs.size)) {
       const work = syncWork().catch(error=>console.error('Deferred Sheets sync failed:',error.code || error.name));
       if (process.env.VERCEL) waitUntil(work);

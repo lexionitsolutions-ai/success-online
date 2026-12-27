@@ -21,7 +21,7 @@ export function publicCustomerRoute(method, path) {
     || /^\/api\/documents\/[^/]+\/(download|preview|view)$/.test(path)
     || /^\/api\/payments\/[^/]+(?:\/receipt)?$/.test(path);
   if (method === 'POST') return ['/api/cases','/api/notifications/read'].includes(path)
-    || /^\/api\/cases\/[^/]+\/(documents|upload-url|finish-uploads|resume-upload|remove-document|submit-review|submit-reupload|payment-order|remark)$/.test(path)
+    || /^\/api\/cases\/[^/]+\/(documents|upload-url|finish-uploads|resume-upload|remove-document|submit-review|submit-reupload|payment-order|remark|enquiry)$/.test(path)
     || /^\/api\/payments\/[^/]+\/(initiate|submit|cancel|check)$/.test(path);
   return method === 'DELETE' && /^\/api\/cases\/[^/]+$/.test(path);
 }
@@ -42,7 +42,7 @@ export function createCustomerDownloads({db,secret,caseRow,send,body,serveDocume
     const row=await caseRow(c);
     return row.publicCustomerContact && row.payment_state==='paid' && row.received_document ? row : null;
   }
-  async function handle(req,res,url) {
+  async function handle(req,res,url,user) {
     if(url.pathname==='/api/public/documents') {
       if(req.method!=='POST') {send(res,405,{error:'Method not allowed'});return true;}
       const b=await body(req),mobile=String(b.mobile || '').trim();
@@ -56,6 +56,7 @@ export function createCustomerDownloads({db,secret,caseRow,send,body,serveDocume
       const rows=await db.all("SELECT c.* FROM cases c JOIN customers cu ON cu.id=c.customer_id WHERE cu.mobile=$mobile AND c.status!='Deleted' AND c.details_json LIKE '%\"_intakePublicCustomer\"%' ORDER BY c.created_at DESC LIMIT 1000",{$mobile:mobile});
       const documents=[];
       for(const c of rows) {
+        if(c.sales_user_id!==user?.id)continue;
         const row=await released(c);if(!row) continue;
         const doc=row.received_document,expires=String(Date.now()+15*60*1000);
         documents.push({ref:c.ref,service:row.service.name,fileName:doc.file_name,downloadUrl:`/api/public/documents/${encodeURIComponent(doc.id)}?expires=${expires}&signature=${sign(doc.id,expires)}`});
@@ -70,7 +71,7 @@ export function createCustomerDownloads({db,secret,caseRow,send,body,serveDocume
     if(!/^\d{13}$/.test(expires) || Number(expires)<Date.now() || !equal(signature,sign(match[1],expires))) {send(res,403,{error:'This download link is invalid or expired. Search for your document again.'});return true;}
     const doc=await db.one("SELECT * FROM documents WHERE id=$id AND doc_type='Received Document' AND state='uploaded'",{$id:match[1]});
     const c=doc && await db.one('SELECT * FROM cases WHERE id=$id',{$id:doc.case_id}),row=await released(c);
-    if(!row || row.received_document.id!==doc.id) {send(res,404,{error:'This document is not available for download.'});return true;}
+    if(!row || c.sales_user_id!==user?.id || row.received_document.id!==doc.id) {send(res,404,{error:'This document is not available for download.'});return true;}
     await serveDocument(res,doc);return true;
   }
   return {handle};

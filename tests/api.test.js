@@ -52,6 +52,9 @@ test('real API: access, document gates, uploads, bundle and completion', async (
     assert.equal((await request('/api/admin/employees', { cookie:admin, body:{...employeeBody, username:'NEW.SALES'} })).status, 409);
     for (const dates of ['from=2026-02-30&to=2026-03-01','from=2026-10-12&to=2026-10-01','from=&to=']) assert.equal((await request('/api/admin/employees?period=custom&' + dates, {cookie:admin})).status, 400);
     for (const path of ['/api/me','/api/google/status','/api/google/sheets/status','/api/admin/dashboard?period=week','/api/customers?q=test','/api/cases']) assert.equal((await request(path, { cookie:admin })).status, 200, path);
+    // This journey exercises the Regular business fields and quoted Passport flow.
+    const regularOwner=(await request('/api/me',{cookie:sales})).data.user.id;
+    assert.equal((await request('/api/admin/pricing',{cookie:admin,body:{salesUserId:regularOwner,intakeVersion:'beginner'}})).status,200);
     const services = (await request('/api/services', { cookie:sales })).data.services;
     assert.equal(services.length, 16);
     assert.ok(services.filter(service=>!['shop-act','udyam-aadhaar','food-license','passport','pf-assistance'].includes(service.slug)).every(service => service.variants.every(variant => variant.fields.every(field => field.type !== 'email'))));

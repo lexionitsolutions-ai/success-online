@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {DatabaseSync} from 'node:sqlite';
-import {ensureGazettePricingOptions} from '../service-options.js';
+import {ensureGazettePricingOptions,syncServiceOptions} from '../service-options.js';
 
 test('existing Gazette Application upgrades to two priced options without changing cases or other services',async()=>{
   const sql=new DatabaseSync(':memory:');
@@ -39,4 +39,24 @@ test('existing Gazette Application upgrades to two priced options without changi
     const before=writes;assert.equal(await ensureGazettePricingOptions(db),false);assert.equal(writes,before);
     assert.equal((await db.one('SELECT price FROM salesperson_prices WHERE variant_id=$id',{$id:options[0].id})).price,70000);
   } finally {sql.close();}
+});
+
+test('Pro pricing sync is repeatable and keeps Regular applications and historical prices',async()=>{
+  const sql=new DatabaseSync(':memory:');
+  try{
+    sql.exec(`CREATE TABLE services(id TEXT PRIMARY KEY,slug TEXT);
+      CREATE TABLE variants(id TEXT PRIMARY KEY,service_id TEXT,name TEXT,service_charge INTEGER,official_fee INTEGER,tax_rate INTEGER,fields_json TEXT,documents_json TEXT,instructions TEXT,sla_days INTEGER,active INTEGER);
+      INSERT INTO services VALUES ('p','passport'),('d','domicile-certificate');
+      INSERT INTO variants VALUES ('legacy','p','Application',12000,0,0,'[]','[]','',1,1),('existing','d','Application',20000,0,0,'[]','[]','',1,1);`);
+    const db={one:async(q,p)=>sql.prepare(q).get(p),run:async(q,p)=>sql.prepare(q).run(p)};
+    const rows=()=>sql.prepare('SELECT id,name,service_charge FROM variants WHERE active=1 ORDER BY id').all();
+    await syncServiceOptions(db);
+    assert.equal(rows().length,7);
+    sql.prepare("UPDATE variants SET service_charge=35000 WHERE name='Above 60'").run();
+    const before=rows();
+    await syncServiceOptions(db);
+    assert.deepEqual(rows(),before);
+    assert.equal(rows().find(r=>r.id==='existing').service_charge,20000);
+    assert.equal(rows().find(r=>r.id==='legacy').service_charge,12000);
+  }finally{sql.close();}
 });

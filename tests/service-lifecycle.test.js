@@ -48,12 +48,32 @@ test('all services and pricing variants finish their normal or quoted lifecycle 
     const services=(await ok('/api/services',{cookie:sales})).services;
     assert.equal(services.length,16);
     const pdf=Buffer.from('%PDF-1.4\nSynthetic isolated lifecycle document\n%%EOF');
+    await t.test('Pro income, delayed page identification and retry',async()=>{
+      const v=services.find(s=>s.slug==='income-certificate').variants[0];
+      await ok('/api/admin/pricing',{cookie:admin,body:{salesUserId:salesUser.id,variantId:v.id,price:20000,noReportPrice:37550}});
+      const file={key:'compiled',docType:'Other Documents',fileName:'page.pdf',mimeType:'application/pdf',size:pdf.length};
+      for(const answer of ['No','Yes']){
+        const body={variantId:v.id,customer:{name:'Sample Intake',mobile:'9876543210'},details:{[IntakeRules.available]:answer,[IntakeRules.willing]:'Yes'},consent:true,uploadManifest:[file]};
+        const c=(await ok('/api/cases',{cookie:sales,body})).case,base='/api/cases/'+c.id;
+        assert.equal(c.payment.amount,answer==='No'?37550:20000);
+        assert.deepEqual(c.details,{[IntakeRules.available]:answer});
+        assert.equal((await request(base+'/finish-uploads',{cookie:sales,body:{scanPending:true}})).status,409);
+        await ok(base+'/documents',{cookie:sales,body:{...file,uploadKey:file.key,content:pdf.toString('base64')}});
+        const finish=async body=>(await ok(base+'/finish-uploads',{cookie:sales,body})).case;
+        const pending=await finish({scanPending:true});
+        assert.equal(pending.uploads.complete,true);assert.equal(pending.scanStatus,'pending');
+        const result=await finish({scanComplete:true,suggestions:{compiled:answer==='Yes'?'Talathi Report':''}});
+        assert.equal(result.scanStatus,answer==='Yes'?'complete':'review');
+        assert.equal((await finish({scanComplete:true})).payment.id,c.payment.id);
+      }
+    });
     let index=0;
     for(const service of services) for(const variant of service.variants) {
       await t.test(`${service.name} / ${variant.name}`,async()=>{
-        const quoted=['passport','pf-assistance','ration-card'].includes(service.slug),details=detailsFor(variant);
-        if(service.slug==='gazette') details['Do you have any evidence of the new name?']=variant.name==='With affidavit charges'?'No':'Yes';
-        if(['food-license','caste-validity','gazette'].includes(service.slug)) await ok('/api/admin/pricing',{cookie:admin,body:{salesUserId:salesUser.id,variantId:variant.id,price:15000+index*1000}});
+        const quoted=['pf-assistance','ration-card'].includes(service.slug),details=detailsFor(variant);
+        if(service.slug==='passport')details[IntakeRules.age]=variant.name;
+        if(['domicile-certificate','gazette'].includes(service.slug)) details[service.slug==='gazette'?IntakeRules.evidence:IntakeRules.birth]=variant.name==='With affidavit charges'?'No':'Yes';
+        if(['food-license','caste-validity','gazette','passport','domicile-certificate'].includes(service.slug)) await ok('/api/admin/pricing',{cookie:admin,body:{salesUserId:salesUser.id,variantId:variant.id,price:15000+index*1000}});
         const c=(await ok('/api/cases',{cookie:sales,body:{variantId:variant.id,details,customer:{name:'Synthetic Lifecycle Applicant',mobile:'9876543210'},consent:true}})).case,base='/api/cases/'+c.id;
         assert.equal((await request(base,{cookie:office})).status,403);
         const upload=docType=>ok(base+'/documents',{cookie:sales,body:{docType,fileName:'synthetic.pdf',mimeType:'application/pdf',size:pdf.length,content:pdf.toString('base64')}});
@@ -73,11 +93,15 @@ test('all services and pricing variants finish their normal or quoted lifecycle 
         }
         const order=await ok(base+'/payment-order',{cookie:sales,body:{}});
         if(quoted) assert.equal(order.amount,140000);
-        if(service.slug==='gazette') details['Do you have any evidence of the new name?']=variant.name==='With affidavit charges'?'No':'Yes';
-        if(['food-license','caste-validity','gazette'].includes(service.slug)) assert.equal(order.amount,15000+index*1000);
+        if(['food-license','caste-validity','gazette','passport','domicile-certificate'].includes(service.slug)) assert.equal(order.amount,15000+index*1000);
         await verifyTestOrder(request,admin,sales,order.id,String(810000000000+index++));
         assert.ok((await ok('/api/cases',{cookie:office})).cases.some(row=>row.id===c.id));
         await ok(base+'/claim',{cookie:office,body:{}});
+        if(service.slug==='pf-assistance'){
+          for(const cookie of [admin,sales])assert.equal((await request(base+'/pf-password',{cookie,body:{}})).status,403);
+          assert.equal((await ok(base+'/pf-password',{cookie:office,body:{}})).password,details.Password);
+        }
+        if(service.slug==='food-license')assert.equal((await ok('/api/payments/'+order.id+'/receipt',{cookie:sales})).variantName,variant.name);
         const first=variant.documents.find(d=>d.required && IntakeRules.matches(d.when,details,true));
         await ok(base+'/request-reupload',{cookie:office,body:{documentTypes:[first.label],reason:'Synthetic test: please replace this document.'}});
         await upload(first.label);await ok(base+'/submit-reupload',{cookie:sales,body:{}});
@@ -90,7 +114,7 @@ test('all services and pricing variants finish their normal or quoted lifecycle 
         assert.equal((await fetch(origin+base+'/download-all',{headers:{cookie:office}})).status,200);
       });
     }
-    assert.equal(index,23,'16 services plus 4 extra food durations, 2 extra validity purposes and 1 extra Gazette option');
+    assert.equal(index,26,'16 services plus duration, purpose, age and affidavit options');
     await t.test('private payment simulation excludes synthetic cases from finance and Sheets',async()=>{
       const before=(await ok('/api/admin/dashboard?period=all',{cookie:admin})).metrics;
       const variant=services.find(s=>s.slug==='pan').variants[0];

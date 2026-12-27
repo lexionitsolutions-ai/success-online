@@ -1,5 +1,5 @@
 export const QUOTE_KEY = '_intakeQuote';
-export const quotedServices = ['passport', 'pf-assistance', 'ration-card'];
+export const quotedServices = ['other-services', 'passport', 'pf-assistance', 'ration-card'];
 export function caseQuote(c) {
   try { return JSON.parse(c.details_json || '{}')[QUOTE_KEY] || null; } catch { return null; }
 }

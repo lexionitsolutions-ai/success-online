@@ -24,16 +24,16 @@ function client() {
 test('customer receipt omits dashboard controls and WhatsApp uses the saved recipient',()=>{
   const {run}=client();
   run("me={id:'guest_one',role:'sales',publicCustomer:true};view='cases'");
-  const html=run("publicReceiptHTML({id:'c1',ref:'SO-2026-000001',customer:{name:'Asha',mobile:'9876543210'},service:{name:'PAN'},amounts:{total:100},downloadCode:'aabbccddeeff112233445566'})");
-  assert.match(html,/Case submitted/);assert.match(html,/Download Document/);assert.doesNotMatch(html,/Private download code|private download code|aabb-ccdd|Using another device/);
+  const html=run("customerMilestones({id:'c1',ref:'SO-2026-000001',customer:{name:'Asha',mobile:'9876543210'},service:{name:'PAN'},amounts:{total:100},downloadCode:'aabbccddeeff112233445566'},[])");
+  assert.match(html,/Submitted/);assert.doesNotMatch(html,/Download certificate/);assert.doesNotMatch(html,/Private download code|private download code|aabb-ccdd|Using another device/);
   assert.doesNotMatch(html,/Active Requests|Pending Documents|Pending Payment|Case Pricing|Completed Requests|Notifications|Staff login|Employees|Business Reports/);
   run("draft={step:3,details:{},customer:{name:'Test',mobile:'9876543210'},docs:{}};const publicService={name:'PAN',slug:'pan'},publicVariant={amounts:{serviceCharge:100,officialFee:0,tax:0,total:100}}");
   const review=run('wizardBody(publicService,publicVariant)');
   assert.match(review,/>Pay<\/button>/);assert.doesNotMatch(review,/Save & create another|Save & pay later|Create & pay/);
-  const correction=run("publicReceiptHTML({id:'c1',ref:'SO',customer:{name:'Asha',mobile:'9876543210'},service:{name:'PAN'},status:'Correction Required',payment_state:'paid',amounts:{total:100}})");
-  assert.match(correction,/Upload requested documents/);
-  const awaiting=run("publicReceiptHTML({id:'c1',ref:'SO',customer:{name:'Asha',mobile:'9876543210'},service:{name:'PAN'},payment_state:'AWAITING_VERIFICATION',amounts:{total:100}})");
-  assert.match(awaiting,/verifying your payment/);assert.doesNotMatch(awaiting,/onclick="pay\(/);
+  const correction=run("customerMilestones({id:'c1',ref:'SO',customer:{name:'Asha',mobile:'9876543210'},service:{name:'PAN'},status:'Correction Required',payment_state:'paid',amounts:{total:100}},[])");
+  assert.match(correction,/Action required/);
+  const awaiting=run("customerMilestones({id:'c1',ref:'SO',customer:{name:'Asha',mobile:'9876543210'},service:{name:'PAN'},payment_state:'AWAITING_VERIFICATION',amounts:{total:100}},[])");
+  assert.match(awaiting,/Under verification/);assert.doesNotMatch(awaiting,/onclick="pay\(/);
   run("const publicItem={publicCustomerContact:{number:'919123456789'},customer:{name:'Asha & Patil'},service:{name:'PAN'},ref:'SO-2026-000001'}");
   const url=new URL(run('whatsAppChatUrl(publicItem)'));
   assert.equal(url.origin,'https://wa.me');assert.equal(url.pathname,'/919123456789');
@@ -239,6 +239,9 @@ test('caste validity form is downloadable in guidance and upload views and is re
   assert.equal(readFileSync(`public${context.form.templateUrl}`).subarray(0,5).toString(),'%PDF-');
   run("draft={step:2,details:{},docs:{}};me={role:'sales'}");
   assert.match(run('serviceGuidance(service,service,{})').split('<details')[0],/href="\/downloads\/caste-validity-information-form.pdf" download/);
+  const proDownload=run('serviceFormDownloads({...service,pro:true},{})');
+  assert.match(proDownload,/<\/a><p data-language-preserve>.*Upload the filled form.*one PDF.*भरलेला फॉर्म.*एकाच PDF/);
+  assert.doesNotMatch(run('serviceFormDownloads({...service,pro:false},{})'),/Upload the filled form/);
   for(const markup of [
     run('serviceGuidance(service,service,{})'),
     run('wizardDocumentUploads(service,service.documents)'),
@@ -934,13 +937,13 @@ test('admin Payments rows offer direct Review and Confirm, and cash confirmation
   const {run}=client();
   run(`me={role:'admin'};paymentData={payments:[{id:'cash1',gateway:'cash',cash_account:'case1',case_id:'case1',status:'AWAITING_VERIFICATION',amount:10000,customer_name:'Client',created_at:'2026-11-03T00:00:00Z'}],metrics:{}};`);
   const row=run('paymentTableRow(paymentData.payments[0])');
-  assert.match(row,/showPayment\('cash1'\)/);assert.match(row,/>Review<\/button>/);assert.match(row,/confirmPaymentFromList\('cash1',this\)/);assert.match(row,/Confirm cash received/);
+  assert.match(row,/showPayment\('cash1'\)/);assert.match(row,/>Review<\/button>/);assert.match(row,/confirmPaymentFromList\('cash1',this\)/);assert.match(row,/Confirm payment received/);
   run(`let reloads=0;let verifies=0;load=async()=>{reloads++;};refreshCaseUpdates=async()=>{};refreshPayments=async()=>{};render=()=>{};api=async()=>{verifies++;return {payment:{...paymentData.payments[0],status:'PAID'}}};`);
   await run("confirmPaymentFromList('cash1')");
   assert.equal(run('paymentData.payments[0].status'),'PAID');assert.equal(run('reloads'),0);assert.equal(run('verifies'),1);
   await run("confirmPaymentFromList('cash1')");assert.equal(run('verifies'),1,'A confirmed row cannot submit another verification');
   run("me.role='sales';paymentData.payments[0].status='AWAITING_VERIFICATION'");
-  assert.doesNotMatch(run('paymentTableRow(paymentData.payments[0])'),/Confirm cash received/);
+  assert.doesNotMatch(run('paymentTableRow(paymentData.payments[0])'),/Confirm payment received/);
 });
 
 test('backoffice has an explicit case reupload form for open cases and sales cannot request reuploads',()=>{
@@ -1022,9 +1025,9 @@ test('cash review belongs only to the enabled account and final cash documents s
   run("me={id:'admin',role:'admin'}");
   assert.doesNotMatch(run('cashCasePanel(cashCase)'),/Record cash payment/);
   const receipt="{id:'p',gateway:'cash',amount:10000,status:'AWAITING_VERIFICATION',created_at:'2026-11-03T00:00:00Z',case_id:'case1'}";
-  assert.match(run(`checkoutHTML(${receipt})`),/Confirm cash received/);
+  assert.match(run(`checkoutHTML(${receipt})`),/Confirm payment received/);
   run("me={id:'sales',role:'sales',cashPaymentsAllowed:true}");
-  assert.doesNotMatch(run(`checkoutHTML(${receipt})`),/Confirm cash received/);
+  assert.doesNotMatch(run(`checkoutHTML(${receipt})`),/Confirm payment received/);
   run('cashCase.cashPayment.releaseAllowed=true;cashCase.cashPayment.amountToPay=0');
   assert.doesNotMatch(run('cashCasePanel(cashCase)'),/Record cash payment|Pay the pending amount to receive/);
 });
@@ -1186,7 +1189,7 @@ test('admin payment approval exposes processing without presenting an unpaid cas
 test('admin pending list requires settled payment and outstanding document work',()=>{
   const {run}=client();
   run(`me={id:'admin',role:'admin'};view='pending';services=[];cases=[{id:'quoted-case',ref:'SO-QUOTE',customer:{name:'Quoted Customer',mobile:'9876543210'},service:{name:'Passport'},variant:{name:'Application'},sales:{id:'sales'},status:'Awaiting Quoted Payment',payment_state:'PENDING',document_state:'complete',quote:{submittedAt:'2026-11-20',amount:30000},amounts:{total:30000}}]`);
-  assert.equal(run('navLabels.quotes'),'Case Pricing');
+  assert.equal(run('navLabels.quotes'),'Work-based Pricing');
   for(const status of ['PENDING','CANCELLED','AWAITING_VERIFICATION','FAILED','REFUNDED']){
     run(`cases[0].payment={status:'${status}'};cases[0].adminPaymentApproval={by:'admin'};cases[0].document_state='missing'`);
     assert.doesNotMatch(run('renderPendingCases()'),/SO-QUOTE/);

@@ -1,14 +1,17 @@
+import './public/intake-rules.js';
 import {randomUUID} from 'node:crypto';
 import {serviceCatalog} from './service-catalog.js';
 
 export function serviceOptions(service) {
+  if(service.slug==='passport')return IntakeRules.bands.map(value=>({name:value,field:IntakeRules.age,value}));
+  if(service.slug==='domicile-certificate')return ['Yes','No'].map(value=>({name:value==='Yes'?'Without affidavit charges':'With affidavit charges',field:IntakeRules.birth,value}));
   if(service.slug==='gazette') return [{name:'Without affidavit charges',field:'Do you have any evidence of the new name?',value:'Yes'},{name:'With affidavit charges',field:'Do you have any evidence of the new name?',value:'No'}];
   if(service.slug==='food-license') return Array.from({length:5},(_,i)=>({name:`${i+1} year${i?'s':''}`,field:'Licence duration',value:`${i+1} year${i?'s':''}`}));
   if(service.slug==='caste-validity') return ['Job','Education','Election'].map(value=>({name:value,field:'Caste Validity Certificate required for',value}));
   return [];
 }
 export function optionFields(service, option) {
-  if(service.slug==='gazette') return service.fields;
+  if(service.slug==='gazette' || IntakeRules.split(service.slug))return service.fields;
   return service.fields.map(field=>field.label===option.field ? {...field,options:[option.value],required:true} : field);
 }
 // Keep legacy variants and case references intact; new intakes use explicit options.
@@ -20,7 +23,7 @@ export async function syncServiceOptions(db, {slugs} = {}) {
     const row=await db.one('SELECT id FROM services WHERE slug=$slug',{$slug:service.slug});
     if(!row) continue;
     const legacy=await db.one("SELECT id FROM variants WHERE service_id=$id AND name='Application'",{$id:row.id});
-    if(legacy) await db.run('UPDATE variants SET active=0 WHERE id=$id',{$id:legacy.id});
+    if(legacy && !IntakeRules.split(service.slug)) await db.run('UPDATE variants SET active=0 WHERE id=$id',{$id:legacy.id});
     for(const option of options) {
       const existing=await db.one('SELECT id FROM variants WHERE service_id=$id AND name=$name',{$id:row.id,$name:option.name});
       const values={$id:existing?.id || 'var_'+randomUUID(),$service:row.id,$name:option.name,$fields:JSON.stringify(optionFields(service,option)),$docs:JSON.stringify(service.documents),$instructions:service.instructions || ''};

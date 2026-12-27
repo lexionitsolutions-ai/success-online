@@ -1,3 +1,4 @@
+import {sendReceipt} from './receipts.js';
 import {discountedAmounts} from './case-discounts.js';
 import {caseQuote,quoteAmounts} from './case-quotes.js';
 import {independentId,customerPricingOwner} from './public-customers.js';
@@ -89,6 +90,7 @@ export function createPayments({db, recomputeCase, scheduleCaseSync, send, body}
   }
   async function createOrder(c,user,{individual=false}={}) {
     const quote=caseQuote(c);
+    if(quote?.custom && quote.state!=='accepted')fail(409,'Accept the current quote first.');
     if(quote && (!quote.submittedAt || !quote.amount)) fail(409,'Back office must review the documents and set the price before payment.');
     if (c.status === 'Cancelled') fail(409,'The service request is cancelled');
     if(await cash.account(c.id)) return cash.createBalanceOrder(c,user);
@@ -140,9 +142,12 @@ export function createPayments({db, recomputeCase, scheduleCaseSync, send, body}
       await audit(user,'expire',pid,'Checkout expired; this does not cancel a bank transfer');
       await recomputeCase(p.case_id);
     }
-    const ready = await receiverReady();
-    const otherPaid=p.gateway==='balance_upi'?null:await one("SELECT id FROM payments WHERE case_id=$case AND id!=$id AND status='PAID' AND gateway='direct_upi'",{$case:p.case_id,$id:p.id});
-    const otherClaim=await one("SELECT id FROM payments WHERE case_id=$case AND id!=$id AND status='AWAITING_VERIFICATION' AND gateway='direct_upi'",{$case:p.case_id,$id:p.id});
+    const [ready,locks,attempts]=await Promise.all([
+      receiverReady(),
+      one("SELECT MAX(CASE WHEN status='PAID' THEN 1 ELSE 0 END) paid, MAX(CASE WHEN status='AWAITING_VERIFICATION' THEN 1 ELSE 0 END) claimed FROM payments WHERE case_id=$case AND id!=$id AND gateway='direct_upi'",{$case:p.case_id,$id:p.id}),
+      all('SELECT * FROM payment_attempts WHERE payment_id=$id ORDER BY created_at',{$id:pid})
+    ]);
+    const otherPaid=p.gateway!=='balance_upi'&&Number(locks?.paid)===1,otherClaim=Number(locks?.claimed)===1;
     const config=paymentConfig(),receiverChanged=p.upi_id!==config.upiId || p.payee_name!==config.payeeName;
     const balance=p.gateway==='balance_upi'?await cash.summary(p.case_id):null;
     const cashPaymentAllowed=!p.cash_account && cashAccount(user) && p.sales_user_id===user.id && !otherPaid && !otherClaim && p.gateway!=='cash' && ['PENDING','INITIATED','EXPIRED','CANCELLED','FAILED'].includes(p.status) && !['Deleted','Cancelled','Closed','Delivered'].includes(p.case_status);
@@ -150,7 +155,7 @@ export function createPayments({db, recomputeCase, scheduleCaseSync, send, body}
     const reservation=p.sales_user_id===CASH_SALES_ID ? null : await reserveSmsCheckout(db,p,active);
     const amounts=checkoutAmounts(reservation,p.amount);
     const upiIntent = active ? generateUPIPaymentURL({upiId:p.upi_id,payeeName:p.payee_name,amount:amounts.payableAmount,orderId:p.gateway_order_id,serviceName:p.service_name,customerName:p.customer_name}) : null;
-    return {...p,...amounts,smsAutoConfirmEnabled:smsAutoConfirmEnabled(),smsObserverEnabled:Boolean(observerConfig().enabled),smsEvidence:await paymentSmsEvidence(db,p,config),cashPaymentAllowed:cashPaymentAllowed || cashAccount(user) && p.sales_user_id===user.id && p.gateway==='balance_upi' && !!balance?.amountToPay && !['Deleted','Cancelled'].includes(p.case_status) && ['PENDING','INITIATED','EXPIRED','CANCELLED','FAILED'].includes(p.status),orderId:p.gateway_order_id,receiverReady:ready,receiverChanged,otherClaimPending:!!otherClaim,otherPaymentVerified:!!otherPaid,receiverAccountType:receiverChanged ? 'previous_receiver' : config.accountType,upiIntent,qrDataUrl:upiIntent ? await QRCode.toDataURL(upiIntent,{width:360,margin:4,errorCorrectionLevel:'M'}) : null,attempts:await all('SELECT * FROM payment_attempts WHERE payment_id=$id ORDER BY created_at',{$id:pid})};
+    return {...p,...amounts,smsAutoConfirmEnabled:smsAutoConfirmEnabled(),smsObserverEnabled:Boolean(observerConfig().enabled),smsEvidence:await paymentSmsEvidence(db,p,config),cashPaymentAllowed:cashPaymentAllowed || cashAccount(user) && p.sales_user_id===user.id && p.gateway==='balance_upi' && !!balance?.amountToPay && !['Deleted','Cancelled'].includes(p.case_status) && ['PENDING','INITIATED','EXPIRED','CANCELLED','FAILED'].includes(p.status),orderId:p.gateway_order_id,receiverReady:ready,receiverChanged,otherClaimPending:!!otherClaim,otherPaymentVerified:!!otherPaid,receiverAccountType:receiverChanged ? 'previous_receiver' : config.accountType,upiIntent,qrDataUrl:upiIntent ? await QRCode.toDataURL(upiIntent,{width:360,margin:4,errorCorrectionLevel:'M'}) : null,attempts};
   }
   async function event(p,user,action,b,{touch=true}={}) {
     if(touch) await run('UPDATE upi_orders SET updated_at=$at WHERE payment_id=$id',{$at:at(),$id:p.id});
@@ -242,7 +247,7 @@ export function createPayments({db, recomputeCase, scheduleCaseSync, send, body}
       let rows=await list(null,user);
       // Unsubmitted checkouts stay with sales. Admin still needs submitted UTRs
       // to verify transfers and the payment history for reconciliation.
-      if(user.role==='admin') rows=rows.filter(p=>p.status==='PAID' || p.transaction_id || p.gateway==='cash' && p.status==='AWAITING_VERIFICATION');
+      if(user.role==='admin') rows=rows.filter(p=>p.status==='PAID' || p.transaction_id || ['cash','other_qr'].includes(p.gateway) && p.status==='AWAITING_VERIFICATION');
       const today=new Date(Date.now()+330*60000).toISOString().slice(0,10), verified=rows.filter(p=>p.status==='PAID');
       const metrics={collected:verified.reduce((n,p)=>n+p.amount,0),today:verified.filter(p=>new Date(Date.parse(p.verified_at)+330*60000).toISOString().startsWith(today)).reduce((n,p)=>n+p.amount,0),verified:new Set(verified.map(p=>p.batch_id || p.id)).size,pending:rows.filter(p=>['PENDING','INITIATED','EXPIRED'].includes(p.status)).length,awaiting:rows.filter(p=>p.status==='AWAITING_VERIFICATION').length,failed:rows.filter(p=>['FAILED','CANCELLED'].includes(p.status)).length};
       for (const [key,column] of Object.entries({utr:'transaction_id',mobile:'customer_mobile',employee:'created_by',service:'service_id',status:'status'})) { const value=url.searchParams.get(key);if(value) rows=rows.filter(p=>String(p[column]||'').includes(value)); }
@@ -270,9 +275,22 @@ export function createPayments({db, recomputeCase, scheduleCaseSync, send, body}
       // Serialize payment mutations with order creation, refunds and case processing.
       await one('SELECT id FROM cases WHERE id=(SELECT case_id FROM payments WHERE id=$id) FOR UPDATE',{$id:match[1]});
     }
-    const p=await detail(match[1],user), action=match[2];
+    const action=match[2];
+    // An unsubmitted cancellation needs the authorized order, never a new QR or SMS reservation.
+    const compact=req.method==='POST'&&action==='cancel'&&url.searchParams.get('compact')==='1';
+    const p=compact?(await list(null,user,match[1]))[0]:await detail(match[1],user);
+    if(!p)fail(404,'Payment not found');
+    if(compact&&(p.batch_id||p.expires_at<at()))fail(409,'Checkout changed. Reopen it for the current status.');
     if (req.method==='GET') {
-      if(action==='receipt' && p.status!=='PAID') fail(409,'A receipt requires verified payment');
+      if(action==='receipt' && !['PAID','REFUNDED'].includes(p.status)) fail(409,'A receipt requires verified payment');
+      if(action==='receipt' && !p.batch){
+        const record=await one('SELECT v.name,c.details_json FROM cases c JOIN variants v ON v.id=c.variant_id WHERE c.id=$id',{$id:p.case_id});
+        if(record){
+          p.variantName=record.name;
+          p.balance=await cash.summary(p.case_id);
+        }
+      }
+      if(action==='receipt' && url.searchParams.get('format')==='pdf'){await sendReceipt(res,p);return true;}
       send(res,200,p);return true;
     }
     if(req.method!=='POST' || !action || action==='receipt') fail(405,'Method not allowed');
@@ -318,12 +336,12 @@ export function createPayments({db, recomputeCase, scheduleCaseSync, send, body}
       if(p.status!=='AWAITING_VERIFICATION') fail(409,'A submitted payment is required');
       b.notes ||= 'Received payment verified by administrator.';
       if(['cash','balance_upi'].includes(p.gateway) || await cash.account(p.case_id)) await cash.assertFits(p);
-      if(p.gateway!=='cash' && !(await receiverReady())) fail(409,'Confirm the receiving account first');
-      const assigned=p.gateway==='cash'?null:await one('SELECT payment_id FROM verified_upi_refs WHERE utr=$utr',{$utr:p.transaction_id});
+      if(!['cash','other_qr'].includes(p.gateway) && !(await receiverReady())) fail(409,'Confirm the receiving account first');
+      const assigned=['cash','other_qr'].includes(p.gateway)?null:await one('SELECT payment_id FROM verified_upi_refs WHERE utr=$utr',{$utr:p.transaction_id});
       if(assigned && assigned.payment_id!==p.id) fail(409,'This UTR is already assigned to a verified payment');
       const paid=p.gateway==='direct_upi'?await one("SELECT id FROM payments WHERE case_id=$case AND gateway='direct_upi' AND status='PAID'",{$case:p.case_id}):null;
       if(paid && paid.id!==p.id) fail(409,'Another payment is already verified for this service request');
-      if(p.gateway!=='cash') await run('INSERT INTO verified_upi_refs VALUES ($utr,$id)',{$utr:normalizeUTR(p.transaction_id),$id:p.id});
+      if(!['cash','other_qr'].includes(p.gateway)) await run('INSERT INTO verified_upi_refs VALUES ($utr,$id)',{$utr:normalizeUTR(p.transaction_id),$id:p.id});
       await run("UPDATE payments SET status='PAID',verified_at=$at WHERE id=$id",{$at:at(),$id:p.id});
       await run('UPDATE upi_orders SET verified_by=$user,verification_notes=$notes,updated_at=$at WHERE payment_id=$id',{$user:user.id,$notes:b.notes,$at:at(),$id:p.id});
     } else if(action==='reject') {
@@ -338,11 +356,11 @@ export function createPayments({db, recomputeCase, scheduleCaseSync, send, body}
     }
     await event(p,user,action,b,{touch:action!=='verify'});
     if(action==='submit' && !branchReceived)await autoConfirmSms(b.utr);
-    if(p.gateway==='cash' && action==='verify' && scheduleCaseSync) {
+    if(((compact&&db.cloud)||(['cash','other_qr'].includes(p.gateway) && action==='verify')) && scheduleCaseSync) {
       await recomputeCase(p.case_id,{sync:false});
       await scheduleCaseSync(p.case_id);
     } else await recomputeCase(p.case_id);
-    send(res,200,{ok:true,payment:await detail(p.id,user)}); return true;
+    send(res,200,{ok:true,payment:compact?{id:p.id,case_id:p.case_id,status:'CANCELLED'}:await detail(p.id,user)}); return true;
   }
   return {handle,createOrder,detail,list,receiverReady,audit,cash,autoConfirmSms};
 }

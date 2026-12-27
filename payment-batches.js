@@ -1,3 +1,4 @@
+import {sendReceipt} from './receipts.js';
 import {cashAccount,CASH_SALES_ID} from './cash-payments.js';
 import {randomUUID} from 'node:crypto';
 import QRCode from 'qrcode';
@@ -101,7 +102,8 @@ export function createBatchPayments({db,send,body,createOrder,recomputeCase,rece
     if(db.cloud) await all('SELECT c.id FROM cases c JOIN payments p ON p.case_id=c.id JOIN payment_batch_items i ON i.payment_id=p.id WHERE i.batch_id=$id ORDER BY c.id FOR UPDATE OF c',{$id:member.batch_id});
     const p=await detail(member.batch_id,user), action=match[2];
     if(req.method==='GET') {
-      if(action==='receipt' && p.status!=='PAID') fail(409,'A receipt requires verified payment');
+      if(action==='receipt' && !['PAID','REFUNDED'].includes(p.status)) fail(409,'A receipt requires verified payment');
+      if(action==='receipt' && url.searchParams.get('format')==='pdf'){await sendReceipt(res,p);return true;}
       send(res,200,p);return true;
     }
     if(req.method!=='POST' || !action || action==='receipt') fail(405,'Method not allowed');

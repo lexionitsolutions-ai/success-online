@@ -21,17 +21,17 @@ export function createCashPayments({db,config}) {
     const owner=await one('SELECT id,username,role FROM users WHERE id=$id',{$id:c.sales_user_id});
     if(!cashAccount(owner) || !(user.role==='admin' || cashAccount(user) && c.sales_user_id===user.id)) fail(403,'Cash payments are available only for the Success Online Main Branch sales account.');
   }
-  async function enroll(c,order,user,amount,requestId=randomUUID(),gateway='cash') {
+  async function enroll(c,order,user,amount,requestId=randomUUID(),gateway='cash',expectedBalance) {
     await authorize(c,user);
     if(!cashAccount(user)) fail(403,'Only the Success Online Main Branch sales account can select cash.');
-    if(await account(c.id)) return record(c,user,{amount,requestId,gateway});
+    if(await account(c.id)) return record(c,user,{amount,requestId,gateway,expectedBalance});
     if(['Deleted','Cancelled','Closed','Delivered'].includes(c.status)) fail(409,'Cash cannot be selected for this closed case.');
     if(!Number.isSafeInteger(amount) || amount<1 || amount>order.amount) fail(400,'Enter a positive cash amount no greater than the total payable.');
     if((await receipts(c.id)).some(p=>confirmed(p) || p.status==='REFUNDED' || p.status==='AWAITING_VERIFICATION' || p.verified_at)) fail(409,'A payment is already confirmed or under review. Cash cannot replace that payment.');
     if(await one('SELECT batch_id FROM payment_batch_items WHERE payment_id=$id',{$id:order.id})) fail(409,'Open an individual case checkout before choosing cash.');
     await run('INSERT INTO cash_accounts VALUES ($case,$total,$service,$fee,$tax,$at)',{$case:c.id,$total:order.amount,$service:order.service_charge,$fee:order.official_fee,$tax:order.tax,$at:at()});
     await run("UPDATE payments SET status='CANCELLED' WHERE case_id=$case AND gateway='direct_upi' AND status IN ('PENDING','INITIATED')",{$case:c.id});
-    return record(c,user,{amount,requestId,gateway});
+    return record(c,user,{amount,requestId,gateway,expectedBalance});
   }
   async function insert(c,user,a,amount,gateway,requestId,status) {
     const method=gateway==='cash'?'Cash':gateway==='other_qr'?'Paid to Other QR':null;
@@ -48,9 +48,10 @@ export function createCashPayments({db,config}) {
     await run('INSERT INTO audit_logs VALUES ($id,$actor,$action,$type,$entity,$reason,$at)',{$id:randomUUID(),$actor:user.id,$action:'payment.'+action,$type:'payment',$entity:id,$reason:`${amount} paise for ${c.ref}`,$at:stamp});
     return one('SELECT * FROM payments WHERE id=$id',{$id:id});
   }
-  async function record(c,user,{amount,requestId,gateway='cash'}) {
+  async function record(c,user,{amount,requestId,gateway='cash',expectedBalance}) {
     if(gateway!=='cash' && !(gateway==='other_qr' && cashAccount(user))) fail(403,'Invalid branch collection method.');
     await authorize(c,user);
+    if(db.cloud)await one('SELECT case_id FROM cash_accounts WHERE case_id=$id FOR UPDATE',{$id:c.id});
     const a=await account(c.id);
     if(!a) fail(409,'This case uses the normal online payment flow.');
     if(!/^[a-f0-9-]{36}$/i.test(requestId || '')) fail(400,'A payment request identifier is required.');
@@ -59,11 +60,17 @@ export function createCashPayments({db,config}) {
     if(c.status==='Cancelled') fail(409,'The case is cancelled.');
     if(await one("SELECT id FROM payments WHERE case_id=$id AND gateway='balance_upi' AND status='AWAITING_VERIFICATION'",{$id:c.id})) fail(409,'Wait for admin to review the submitted UPI payment before recording more cash.');
     const state=await summary(c.id);
+    if(expectedBalance!==undefined && expectedBalance!==state.amountToPay) fail(409,'Balance changed. Refresh before collecting.');
     if(!Number.isSafeInteger(amount) || amount<1 || amount>state.amountToPay) fail(400,'Cash amount must be positive and cannot exceed the remaining unrecorded balance.');
+    if(gateway==='other_qr' && amount!==state.amountToPay){
+      const mode=await one('SELECT value FROM integration_settings WHERE name=$key',{$key:'INTAKE_VERSION_'+user.id});
+      if(mode?.value==='beginner')fail(400,'Record the full remaining payment.');
+    }
     // An active QR must never remain payable after its balance changes.
     await run("UPDATE payments SET status='CANCELLED' WHERE case_id=$id AND gateway='balance_upi' AND status IN ('PENDING','INITIATED')",{$id:c.id});
-    if(gateway==='other_qr' && amount!==state.amountToPay) fail(400,'Record the full remaining payment.');
-    return insert(c,user,a,amount,gateway,requestId,cashAccount(user)?'PAID':'AWAITING_VERIFICATION');
+
+    const reviewQR=gateway==='other_qr' && JSON.parse(c.details_json||'{}')._intakeVersion==='pro';
+    return insert(c,user,a,amount,gateway,requestId,cashAccount(user)&&!reviewQR?'PAID':'AWAITING_VERIFICATION');
   }
   async function createBalanceOrder(c,user) {
     await authorize(c,user);

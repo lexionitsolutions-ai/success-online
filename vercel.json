@@ -5,7 +5,7 @@
   "buildCommand": "npm run build",
   "outputDirectory": "public",
   "crons": [{ "path": "/api/cron/government-status", "schedule": "30 3 * * *" }],
-  "functions": { "api/index.js": { "maxDuration": 60, "includeFiles": "supabase/**" } },
+  "functions": { "api/index.js": { "maxDuration": 60, "includeFiles": "{supabase/**,node_modules/pdfkit/js/data/**,node_modules/@fontsource/noto-sans-devanagari/files/*devanagari-400-normal.woff2}" } },
   "rewrites": [{ "source": "/customer", "destination": "/index.html" }, { "source": "/api/:path*", "destination": "/api/index" }],
   "headers": [{ "source": "/downloads/Success-Online-Kotak-SMS-v0.7.apk", "headers": [
     { "key": "Content-Type", "value": "application/vnd.android.package-archive" },

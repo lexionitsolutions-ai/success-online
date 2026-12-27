@@ -76,7 +76,7 @@ Object.assign(intakeWords, {
   "Active Cases": "चालू अर्ज",
   "Operations": "कामकाज",
   "Business analytics": "व्यवसायाचा आढावा",
-  "Case Pricing": "अर्जाचे शुल्क",
+  "Work-based Pricing": "अर्जाचे शुल्क",
   "Sales Performance": "विक्रीचा आढावा",
   "Back Office Performance": "ऑफिसच्या कामाचा आढावा",
   "Pricing": "सेवांचे दर",
@@ -86,6 +86,7 @@ Object.assign(intakeWords, {
   "Back office": "बॅक ऑफिस",
   "Sales": "विक्री",
   "Administrator": "अॅडमिन",
+  "Choose a service": "सेवा निवडा",
   "Application details": "अर्जाचा तपशील",
   "Information collected for this service request.": "या सेवा अर्जासाठी गोळा केलेली माहिती.",
   "Status": "स्थिती",
@@ -111,7 +112,7 @@ Object.assign(intakeWords, {
   "Recorded status changes and internal notes.": "स्थितीतील बदल आणि अंतर्गत नोंदी.",
   "No updates yet.": "अद्याप कोणतेही बदल नाहीत.",
   "Case chat": "अर्जावरील संवाद",
-  "Messages between sales, back office and admin.": "विक्री, बॅक ऑफिस आणि अॅडमिन यांच्यातील संदेश.",
+  "Messages are visible to participants in this case.": "विक्री, बॅक ऑफिस आणि अॅडमिन यांच्यातील संदेश.",
   "Pricing remarks": "शुल्काबाबत टिप्पणी",
   "No messages yet.": "अद्याप कोणतेही संदेश नाहीत.",
   "Message": "संदेश",
@@ -204,7 +205,7 @@ Object.assign(intakeWords, {
   'New cases':'नवीन अर्ज', 'Payment confirmed':'पेमेंटची खात्री झाली',
   'View and update service prices for salespeople and independent customers.':'प्रत्येक विक्री कर्मचाऱ्यासाठी सेवांचे दर पाहा व बदला.',
   'Track document review and open the payment request after back office confirms the request price.':'कागदपत्रांच्या तपासणीचा मागोवा घ्या आणि बॅक ऑफिसने शुल्क निश्चित केल्यानंतर पेमेंटची विनंती उघडा.',
-  'Review Passport, PF Working and Ration Card documents, then send the final price to sales.':'पासपोर्ट, पीएफ आणि रेशन कार्डची कागदपत्रे तपासून अंतिम शुल्क विक्री कर्मचाऱ्यांना पाठवा.',
+  'Review Other Services, Passport, PF Working and Ration Card documents, then send the final price to sales.':'पासपोर्ट, पीएफ आणि रेशन कार्डची कागदपत्रे तपासून अंतिम शुल्क विक्री कर्मचाऱ्यांना पाठवा.',
   'No requests awaiting review or quoted payment.':'तपासणी किंवा निश्चित शुल्कासाठी कोणतेही अर्ज बाकी नाहीत.',
   'Reference':'अर्ज क्रमांक', 'Customer':'ग्राहक', 'Updated':'अद्ययावत', 'Created':'तयार केले', 'Details':'तपशील',
   'Next action':'पुढील कृती', 'Open':'उघडा', 'Filter':'फिल्टर', 'All statuses':'सर्व स्थिती', 'All services':'सर्व सेवा'
@@ -224,7 +225,7 @@ Object.assign(intakeWords, {
   "Enter your full name as shown on your documents.": "कागदपत्रांवरील आपले संपूर्ण नाव भरा.",
   "Without affidavit charges": "प्रतिज्ञापत्र शुल्काशिवाय",
   "With affidavit charges": "प्रतिज्ञापत्र शुल्कासह",
-  "Affidavit charges will increase the total payable. The price with affidavit charges applies.": "प्रतिज्ञापत्राच्या शुल्कामुळे एकूण देय रक्कम वाढेल. प्रतिज्ञापत्रासह असलेला दर लागू होईल.",
+  "An affidavit is required. Additional charges apply.": "प्रतिज्ञापत्राच्या शुल्कामुळे एकूण देय रक्कम वाढेल. प्रतिज्ञापत्रासह असलेला दर लागू होईल.",
   "Accept Case": "अर्ज स्वीकारा",
   "Discount (Rs.)": "सवलत (रु.)",
   "Discount": "सवलत",
@@ -276,9 +277,9 @@ Object.assign(intakeWords, {
   "Required documents are missing. Upload them to unlock progress.": "आवश्यक कागदपत्रे अपूर्ण आहेत. प्रक्रिया पुढे नेण्यासाठी ती अपलोड करा."
 });
 
-Object.assign(intakeWords,{'Pending Documents':'द्यायची बाकी असलेली कागदपत्रे','Pending Payment':'पैसे भरणे बाकी','Working Person':'काम करणारी व्यक्ती','Scan document':'कागदपत्र स्कॅन करा','Approve Case':'अर्ज मंजूर करा','Approval':'मंजुरी','Set case price first':'आधी अर्जाचे शुल्क निश्चित करा','Paid cases awaiting documents or corrections.':'विक्री विभागातील बाकी असलेले अर्ज तपासा आणि पैसे बाकी असताना प्रक्रियेस मंजुरी द्या.'});
+Object.assign(intakeWords,{'Pending Documents':'द्यायची बाकी असलेली कागदपत्रे','Pending Payment':'पैसे भरणे बाकी','Working Person':'काम करणारी व्यक्ती','Scan document':'कागदपत्र स्कॅन करा','Approve Case':'अर्ज मंजूर करा','Approval':'मंजुरी','Set price first':'आधी अर्जाचे शुल्क निश्चित करा','Paid cases awaiting documents or corrections.':'विक्री विभागातील बाकी असलेले अर्ज तपासा आणि पैसे बाकी असताना प्रक्रियेस मंजुरी द्या.'});
 
-Object.assign(intakeWords,{'Case Accepted':'अर्ज स्वीकारला','Documents Under Review':'कागदपत्रांची तपासणी सुरू','Documents OK':'कागदपत्रे योग्य आहेत','Documents Pending':'कागदपत्रे बाकी','Application Submitted':'अर्ज सादर केला','Application Rejected':'अर्ज नाकारला','Application Resubmitted':'अर्ज पुन्हा सादर केला','Application Complete':'अर्ज पूर्ण झाला','Completion Document Pending':'पूर्ण झालेल्या अर्जाचे कागदपत्र बाकी'});
+Object.assign(intakeWords,{'Case Accepted':'अर्ज स्वीकारला','Documents Under Review':'कागदपत्रांची तपासणी सुरू','Documents OK':'कागदपत्रे योग्य आहेत','Documents Pending':'कागदपत्रे बाकी','Application Submitted':'अर्ज सादर केला','Application Rejected':'अर्ज नाकारला','Application Resubmitted':'अर्ज पुन्हा सादर केला','Application Complete':'अर्ज पूर्ण झाला','Application Completed & Upload Documents':'पूर्ण झालेल्या अर्जाचे कागदपत्र बाकी'});
 Object.assign(intakeWords,{
   'Additional payment':'अतिरिक्त पेमेंट',
   'Additional payment (Rs.)':'अतिरिक्त पेमेंट (रु.)',
@@ -401,6 +402,19 @@ function intakeTranslationMap() {
       const parts = intakeLanguageParts(note);
       if (parts) pair(parts.en, parts.mr);
     }
+  }
+  if(proAccount() || me?.publicCustomer){
+    pair('Other Services','इतर सेवा');
+    for(const service of services)pair(service.name,IntakeRules.names[service.slug] || service.name);
+    for(const [english,marathi] of Object.entries({
+      'Customer & Service':'ग्राहक आणि सेवा','Applicant age':'अर्जदाराचे वय','Under 18':'१८ वर्षांखालील','18 to 60':'१८ ते ६०','Above 60':'६० पेक्षा जास्त',
+      'New Name Proof Available':'नवीन नावाचा पुरावा उपलब्ध आहे का?', 'Is Talathi Report available?':'तलाठी अहवाल उपलब्ध आहे का?',
+      'An affidavit is required. Additional charges apply.':'प्रतिज्ञापत्र आवश्यक आहे. अतिरिक्त शुल्क लागू आहे.',
+      'Food Licence Information':'फूड लायसन माहिती','Passport Information':'पासपोर्ट माहिती','Shop Act Information':'शॉप ॲक्ट माहिती','PCC Information':'पोलीस पडताळणी माहिती',
+      'Download this form, fill it in and upload it with the documents below.':'हा फॉर्म डाउनलोड करा, भरून खालील कागदपत्रांसह अपलोड करा.',
+      'Complete both forms and upload them with the supporting documents below.':'दोन्ही फॉर्म भरून खालील कागदपत्रांसह अपलोड करा.',
+      'Amount paid now':'आता भरलेली रक्कम','Full':'पूर्ण','Partial':'अंशतः','Balance':'बाकी'
+    }))pair(english,marathi);
   }
   return { en, mr, pair };
 }
@@ -630,6 +644,10 @@ async function boot() {
     }
     if(me.publicCustomer) {view='cases';try {publicCaseId=sessionStorage.getItem('customer-case-'+me.id);} catch {}}
     await load();
+    if(me.publicCustomer){
+      const requested=new URLSearchParams(location.search).get('case');
+      if(requested && cases.some(c=>c.id===requested))await openCase(requested);
+    }
     startCaseUpdatePolling();
     await openLinkedPayment();
     const googleResult = new URLSearchParams(location.search).get('google');
@@ -674,19 +692,16 @@ function brandMark() {
 function renderLogin() {
   if(customerRoute()){
     document.title='Customer services | Success Online';
-    app.innerHTML=`<section class="login auth-page">
-      <div class="auth-shell">
-        <aside class="auth-intro">
-          <div class="login-brand"><div class="login-logo-card"><img src="/assets/brand/success-online-logo.png" alt="Success Online" width="156" height="156"></div></div>
-          <div class="auth-story"><span class="auth-overline">Customer services</span><h2>Apply online.<br>Collect here.</h2><p>Upload your documents and pay online. Return here to download your completed document.</p></div>
-        </aside>
-        <div class="auth-access"><div class="login-form">
-          <div class="auth-welcome"><span class="auth-overline">Success Online</span><h1>Customer services</h1><p>Start a new application or collect a completed document.</p></div>
-          <button class="primary full" type="button" onclick="startPublicCase(this)">Create a Case</button>
-          <div class="auth-public-entry"><button type="button" class="quiet full public-download-button" onclick="openPublicDownloads()">Download Document</button><p>Use the mobile number on your application.</p></div>
-        </div></div>
-      </div>
-    </section>`;
+    app.innerHTML=`<main class="customer-entry"><section class="entry-card">
+      <div class="entry-brand">${brandMark()}<strong>Success Online</strong></div>
+      <h1>Customer services</h1>
+      <p>Apply for a service, track your application or download a completed document.</p>
+      <button class="entry-register" onclick="customerAccount('register')">Register <span aria-hidden="true">→</span></button>
+      <button class="entry-login" onclick="customerAccount('login')">Log in</button>
+      <button class="entry-reset" onclick="customerAccount('reset')">Forgot password?</button>
+      <div class="entry-divider">or</div>
+      <button class="entry-guest" onclick="startPublicCase(this)">Continue as guest <span aria-hidden="true">→</span></button>
+    </section></main>`;
     return;
   }
   app.innerHTML = `<section class="login auth-page">
@@ -742,45 +757,13 @@ async function startPublicCase(button) {
 }
 Object.assign(window,{startPublicCase});
 
-function renderPublicReceipt() {
-  const item=cases.find(c=>c.id===publicCaseId);
-  if(!item) return renderLogin();
-  app.innerHTML=publicReceiptHTML(item);
-  renderBackgroundUploads();
-}
-function publicReceiptHTML(item) {
-  const paid=isPaymentSettled(item),waitingQuote=item.quote && !item.quote.amount,awaitingVerification=(item.payment?.status || item.payment_state)==='AWAITING_VERIFICATION';
-  return `<section class="public-receipt"><div class="public-receipt-card"><div class="side-brand">${brandMark()}<div><strong>Success Online</strong><span>Case submitted</span></div></div><h1>${h(item.ref)}</h1><p>${h(item.customer.name)} · ${h(item.service.name)}</p><p>${paid && isCompletedCase(item)?'Your completed document is ready. Use Download Document below.':paid?'Payment confirmed. Your application is with our team.':awaitingVerification?'Payment details received. Our team is verifying your payment.':waitingQuote?'Our team is reviewing your documents. The Pay button will appear here once the final amount is confirmed.':'Pay directly to submit your case for processing. Our team will verify your payment.'}</p>${!waitingQuote && !paid && !awaitingVerification?`<button class="primary full" onclick="pay('${item.id}')">Pay ${money(item.amounts.total)}</button>`:''}<button class="quiet full" onclick="saveCustomerReceipt()">Save receipt</button><button class="quiet full" onclick="openPublicDownloads('${h(item.customer.mobile)}')">Download Document</button>${item.reupload?.pending || ['Correction Required','Customer Action Required'].includes(item.status)?`<p>${h(item.reupload?.reason || 'Our team has requested corrected documents.')}</p><button class="quiet full" onclick="openCase('${item.id}')">Upload requested documents</button>`:''}<button class="text-button" onclick="backToPublicLogin()">Back to customer services</button></div></section>`;
-}
-function saveCustomerReceipt() {
-  const item=cases.find(c=>c.id===publicCaseId);if(!item) return;
-  const text=`SUCCESS ONLINE\nCase: ${item.ref}\nName: ${item.customer.name}\nService: ${item.service.name}\nMobile: ${item.customer.mobile}\n\nUse Download Document on the login page. Enter the mobile number you gave in customer details to find your completed document. Documents are available after payment verification and completion.\n`;
-  downloadPaymentAsset(URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'})),`${item.ref}-receipt.txt`,true);
-}
-function openPublicDownloads(mobile='') {
-  document.querySelector('#publicDownloads')?.remove();
-  const dialog=document.createElement('dialog');dialog.id='publicDownloads';dialog.className='whatsapp-dialog';
-  dialog.innerHTML=`<h2>Download Document</h2><p>Enter the mobile number you gave in customer details.</p><form id="publicDownloadForm"><label>Mobile number<input name="mobile" type="tel" inputmode="numeric" pattern="[6-9][0-9]{9}" maxlength="10" required value="${h(mobile)}" placeholder="10-digit mobile number" autocomplete="tel-national"></label><button class="primary full" type="submit">Find Document</button></form><div id="publicDownloadResults" role="status" aria-live="polite"></div><button type="button" class="quiet" id="closePublicDownloads">Close</button>`;
-  document.body.append(dialog);
-  dialog.querySelector('#closePublicDownloads').onclick=()=>dialog.close();
-  dialog.addEventListener('close',()=>dialog.remove(),{once:true});
-  dialog.querySelector('form').onsubmit=findPublicDocuments;
-  dialog.showModal();dialog.querySelector('input').focus();
-}
-async function findPublicDocuments(event) {
-  event.preventDefault();const form=event.target,button=form.querySelector('button'),results=document.querySelector('#publicDownloadResults');
-  button.disabled=true;results.textContent='Checking your documents…';
-  try {
-    const data=await api('/api/public/documents',{method:'POST',body:Object.fromEntries(new FormData(form))});
-    results.innerHTML=`<p>${h(data.message)}</p>${(data.documents || []).map(d=>`<article><strong>${h(d.ref)} · ${h(d.service)}</strong><p>${h(d.fileName)}</p><a href="${h(d.downloadUrl)}" class="primary" download>Download Document</a></article>`).join('')}`;
-  } catch(error) {results.textContent=error.message;}
-  finally {button.disabled=false;}
-}
-function backToPublicLogin() {publicCaseId=null;try {sessionStorage.removeItem('customer-case-'+me?.id);} catch {}renderLogin();}
+function backToPublicLogin(){closeDrawer();render();}
+function openPublicDownloads(){customerAccount('login');}
+function saveCustomerReceipt(){const c=cases.find(c=>c.id===publicCaseId);if(c?.payment?.id)pdfReceipt(c.payment.id);}
 function finishCustomerCheckout() {closeDrawer();render();}
 Object.assign(window,{openPublicDownloads,saveCustomerReceipt,backToPublicLogin,finishCustomerCheckout});
 
-const navLabels = { services:'Services',documents:'Documents',storage:'Storage',notifications:'Notifications', dashboard: 'Live Dashboard', cases: 'Active Requests', pending: 'Pending Requests', pendingDocuments:'Pending Documents', pendingPayment:'Pending Payment', completed: 'Completed Requests', payments: 'Payments', queue: 'Work Queue', admin: 'Business Reports', employees: 'Staff', pricing: 'Service Pricing',quotes: 'Case Pricing',salesPerformance:'Sales Performance',backofficePerformance:'Back Office Performance' };
+const navLabels = { services:'Services',documents:'Documents',storage:'Storage',notifications:'Notifications', dashboard: 'Live Dashboard', cases: 'Active Requests', pending: 'Pending Requests', pendingDocuments:'Pending Documents', pendingPayment:'Pending Payment', completed: 'Completed Requests', payments: 'Payments', queue: 'Work Queue', admin: 'Business Reports', employees: 'Staff', pricing: 'Service Pricing',quotes: 'Work-based Pricing',salesPerformance:'Sales Performance',backofficePerformance:'Back Office Performance' };
 
 function shell(content) {
 
@@ -800,6 +783,7 @@ function shell(content) {
     <aside class="side">
       <div class="side-brand" data-language-preserve>${brandMark()}<div><strong>Success Online</strong><span>Digital &amp; Online Services</span></div></div>
       <nav class="nav" aria-label="Main navigation">${[['Workspace',['dashboard','cases','pending','pendingDocuments','pendingPayment','completed','quotes','documents']],['Administration',['queue','services','pricing','admin','salesPerformance','backofficePerformance','employees','payments']],['System',['storage','notifications']]].map(([label,items])=>{const visible=items.filter(item=>links.includes(item));return visible.length?`<p class="nav-group-label">${label}</p>${visible.map(item=>navButton(item)).join('')}`:'';}).join('')}</nav>
+      ${me.cashPaymentsAllowed?'<button class="primary" onclick="openRegister()">Other Services</button>':''}
       <div class="side-foot"><span class="live-dot"></span><div><strong>Workspace online</strong><small>Private assistance service</small></div></div>
     </aside>
     <div class="workspace">
@@ -807,14 +791,14 @@ function shell(content) {
         <div class="top-identity"><div class="mobile-brand">${brandMark()}<div><strong>Success Online</strong><small>${h(roleName(me.role))}</small></div></div><p class="desktop-identity">${h(me.name)} <span class="role">${h(roleName(me.role))}</span></p></div>
         <div class="top-actions"><button class="workspace-notification-button" aria-label="Open notifications" onclick="setView('notifications')">${icon('notifications')}<span data-unread-count ${caseNotifications.length?'':'hidden'}>${caseNotifications.length}</span></button>${languageToggle()}${['admin','backoffice'].includes(me.role)?`<button class="quiet track-all-progress-button" onclick="openGovernmentProgress(true)">${icon('activity')}<span>Track all progress</span></button>`:''}${canCreate?`<button class="primary new-case-button" onclick="startCase()">${icon('plus')}<span>New Case</span></button>`:''}<details class="profile"><summary class="profile-button" aria-label="Open profile menu"><span class="avatar">${h(initials)}</span></summary><div class="profile-menu"><p class="eyebrow">Your account</p><strong>${h(me.name)}</strong><small>${h(roleName(me.role))}</small><div class="profile-login"><span>Staff login</span><strong>${h(me.username)}</strong></div><button onclick="setView('dashboard')">${icon('dashboard')}Live Dashboard</button><button onclick="switchAccount()">${icon('switch')}Switch account</button><button class="profile-signout" onclick="logout()">${icon('logout')}Sign out</button></div></details></div>
       </header>
-      <main class="content">${content}</main>
+      <main class="content">${me.cashPaymentsAllowed?'<button class="register-mobile" onclick="openRegister()">Other Services</button>':''}${content}</main>
       <nav class="mobile-nav" aria-label="Mobile navigation">${primaryLinks.map(item=>navButton(item,true)).join('')}${moreLinks.length?`<details class="mobile-more"><summary class="${moreLinks.includes(view)?'active':''}">${icon('more')}<span>More</span></summary><div class="more-menu"><p class="eyebrow">Admin workspace</p>${moreLinks.map(item=>navButton(item)).join('')}</div></details>`:''}</nav>
     </div>
   </div>`;
 }
 
 function render() {
-  if(me?.publicCustomer) return renderPublicReceipt();
+  if(me?.publicCustomer) return customerHome();
   if (!me) return renderLogin();
   caseListNeedsRender = false;
   const content = view==='services' ? renderServiceCatalog() : view==='documents' ? renderDocumentLibrary() : view==='storage' ? renderDocumentLibrary(true) : view==='notifications' ? renderNotificationCenter() : view === 'quotes' ? renderQuotes() : view === 'salesPerformance' ? renderPerformance('sales') : view === 'backofficePerformance' ? renderPerformance('backoffice') : ['pending','pendingDocuments','pendingPayment'].includes(view) ? renderPendingCases() : view === 'cases' ? renderCases() : view === 'completed' ? renderCompletedCases() : view === 'payments' ? renderPayments() : view === 'queue' ? renderQueue() : view === 'admin' ? renderAdmin() : view === 'employees' ? renderEmployees() : view === 'pricing' ? renderPricing() : renderDashboard();
@@ -835,7 +819,7 @@ function statusClass(status) {
   if (/Rejected|Cancelled|failed/i.test(status)) return 'danger';
   return 'neutral';
 }
-function statusLabel(status) { return ({'Awaiting Payment':'Unpaid Payment','Assigned':'Case Accepted','Document Review':'Documents Under Review','Ready to Submit':'Documents OK','Correction Required':'Documents Pending','Awaiting Documents':'Documents Pending','Customer Action Required':'Documents Pending','Submitted to Official Portal':'Application Submitted','Under Government Review':'Application Submitted','Rejected':'Application Rejected','Document Received':'Completion Document Pending','Closed':'Application Complete','Delivered':'Application Complete'})[status] || status; }
+function statusLabel(status) { return ({'Awaiting Payment':'Unpaid Payment','Assigned':'Case Accepted','Document Review':'Documents Under Review','Ready to Submit':'Documents OK','Correction Required':'Documents Pending','Awaiting Documents':'Documents Pending','Customer Action Required':'Documents Pending','Submitted to Official Portal':'Application Submitted','Under Government Review':'Application Submitted','Rejected':'Application Rejected','Document Received':'Application Completed & Upload Documents','Closed':'Application Complete','Delivered':'Application Complete'})[status] || status; }
 function casePaymentBadge(item){
   if(!item.cashPayment)return statusBadge(item.payment?.status || item.payment_state);
   const cash=(item.cashReceipts||[]).filter(p=>p.method==='Cash' && p.status==='PAID').reduce((sum,p)=>sum+p.amount,0);
@@ -905,7 +889,7 @@ async function refreshCaseUpdates() {
     refreshGovernmentTrackingDisplay();
     caseNotifications = noticeData.notifications || [];
     lastWorkspaceRefresh=new Date();
-    if(me.publicCustomer) {if(!document.querySelector('#drawer') && !document.activeElement?.matches?.('input,select,textarea')) render();return;}
+    if(me.publicCustomer) {if(!document.querySelector('#drawer,dialog[open],#completedList[open]') && !document.activeElement?.matches?.('input,select,textarea')) render();return;}
     updateCaseIndicators();
     if(view==='notifications') render();
     const editing = document.activeElement?.matches?.('input,select,textarea');
@@ -1049,14 +1033,14 @@ function caseToolbar(rows, completed) {
 }
 
 function caseTable(rows, completed = false) {
-  return `<table class="table case-table ${me?.role==='sales'?'sales-case-table':''}"><thead><tr><th>Request ID</th><th>Customer</th><th>Service</th><th>Status</th><th>Payment</th><th>Working Person</th>${me?.role==='sales'?'':'<th>Submitted by</th>'}<th>Updated</th>${completed ? '<th>Download file</th>' : ''}${me?.role==='admin' && !completed?'<th>Approval</th>':''}${['sales','admin'].includes(me?.role)?'<th>Delete Request</th>':''}</tr></thead><tbody>${rows.map(item => `<tr onclick="openCase('${item.id}')">
+  return `<table class="table case-table ${me?.role==='sales'?'sales-case-table':''}"><thead><tr><th>Request ID</th><th>Customer</th><th>Service</th><th>Status</th><th>Payment</th><th>Working Person</th>${me?.role==='sales'?'':'<th>Submitted by</th>'}<th>Updated</th>${completed ? '<th>Download file</th>' : ''}${me?.role==='admin' && !completed?'<th>Work authorization</th>':''}${['sales','admin'].includes(me?.role)?'<th>Delete Request</th>':''}</tr></thead><tbody>${rows.map(item => `<tr onclick="openCase('${item.id}')">
     <td><strong><button class="case-link" onclick="event.stopPropagation();openCase('${item.id}')" aria-label="Open request ${h(item.ref)}"><i class="case-update-dot" data-case-update="${item.id}" ${caseNotifications.some(notice => notice.caseId === item.id) ? '' : 'hidden'} title="Unread case update" aria-hidden="true"></i>${h(item.ref)}</button></strong><small>${item.syntheticTest ? 'SYNTHETIC TEST ? No payment required' : h(item.priority)}</small></td>
     <td><strong>${h(item.customer.name)}</strong><small>${h(item.customer.mobile)}</small></td>
     <td>${h(item.service.name)}<small>${h(item.variant.name)}</small></td>
     <td>${statusBadge(item.status)}${item.governmentTracking?.status?`<small class="government-status-summary" data-language-preserve>Government: ${h(item.governmentTracking.status)}</small>`:''}${hasPendingApproval(item) && item.status!=='Admin Approved Payment Pending' ? statusBadge('Admin Approved Payment Pending') : ''}${item.quote && !item.quote.submittedAt && item.uploads ? `<small>${item.uploads.completed} / ${item.uploads.total} files saved${item.pendingUploads?.length ? ' ? Uploads need attention' : ''}</small>` : ''}</td><td>${casePaymentBadge(item)}<small>${item.quote && !item.quote.amount ? 'Price after review' : money(item.amounts.total)}</small>${item.quote?.amount && !isPaymentConfirmed(item) && ['sales','admin'].includes(me.role) ? `<a href="/?pay=${encodeURIComponent(item.id)}" onclick="event.stopPropagation();event.preventDefault();pay('${item.id}')">Pay ${money(item.amounts.total)}</a>` : ''}<small>${h(item.payment?.gateway_order_id || '')}</small></td>
     <td>${h(item.backoffice?.name || 'Unassigned')}</td>${me?.role==='sales'?'':`<td data-language-preserve>${h(item.sales?.publicCustomer?'Customer':item.sales?.username || 'Unassigned')}</td>`}<td>${dateTime(item.updated_at)}</td>
     ${completed ? `<td class="completed-download-cell">${item.received_document ? `<a class="completed-download" href="${h(item.received_document.download_url)}" download onclick="event.stopPropagation()" aria-label="Download completed document for ${h(item.ref)}">${icon('download')}<span>Download</span></a>` : item.cashPayment && !item.cashPayment.releaseAllowed ? `<button class="quiet" onclick="event.stopPropagation();openCase('${item.id}')">Pay pending amount</button>` : '<span class="muted">Not available</span>'}</td>` : ''}
-    ${me?.role==='admin' && !completed ? `<td onclick="event.stopPropagation()">${canApprovePendingCase(item) ? `<button class="primary" onclick="openCaseApproval('${item.id}')">Approve Case</button>` : hasPendingApproval(item) ? statusBadge('Admin Approved Payment Pending') : item.quote && !item.quote.amount && !isPaymentSettled(item) ? '<small>Set case price first</small>' : '<span class="muted">?</span>'}</td>` : ''}
+    ${me?.role==='admin' && !completed ? `<td onclick="event.stopPropagation()">${canApprovePendingCase(item) ? `<button class="primary" onclick="openCaseApproval('${item.id}')">Approve Case</button>` : hasPendingApproval(item) ? '<small>Work allowed - payment due</small>' : item.quote && !item.quote.amount && !isPaymentSettled(item) ? '<small>Set price first</small>' : isPaymentSettled(item)?'<small>Paid - no action</small>':'<small>Payment due</small>'}</td>` : ''}
     ${['sales','admin'].includes(me?.role)?`<td class="case-delete-cell" onclick="event.stopPropagation()"><button class="case-delete-button" onclick="deleteSalesCase('${item.id}',this)" ${item.deletionAllowed===true && item.sales?.id===me.id?'':'disabled title="Cases with recorded payments cannot be deleted"'} aria-label="Delete request ${h(item.ref)}">Delete</button></td>`:''}
   </tr>`).join('')}</tbody></table>`;
 }
@@ -1296,7 +1280,7 @@ function filterCases(completed = null) {
   const filtered = cases
     .filter(item => ['pending','pendingDocuments','pendingPayment'].includes(view) ? pendingCaseVisible(item) : completed ? isCompletedCase(item) : view === 'cases' || view === 'queue' ? isActiveCase(item) : completed === null || isCompletedCase(item) === completed)
     .filter(item => !serviceId || item.service.id === serviceId)
-    .filter(item => [item.ref,item.customer.name,item.customer.mobile,item.service.name,item.status,statusLabel(item.status)].join(' ').toLowerCase().includes(value));
+    .filter(item => [item.ref,item.customer.name,item.customer.mobile,item.service.name,serviceTerms(item.service),item.status,statusLabel(item.status)].join(' ').toLowerCase().includes(value));
   document.querySelector('#caseList').innerHTML = filtered.length ? caseTable(filtered, Boolean(completed)) : empty('No cases match this search.');
   labelTables();
   const count = document.querySelector('#caseListCount');
@@ -1316,8 +1300,11 @@ async function startCase() {
     cloudUploads = current.cloudUploads === true;
     testPricingMode = current.testPricingMode;
     closeDrawer();
-    draft = { step: 1, customer: {}, details: {}, docs: {}, intakeVersion:current.intakeVersion || 'pro' };
+    const pro=current.services.some(s=>s.variants?.some(v=>v.pro));
+    const combined=pro && !me.publicCustomer && ['sales','admin'].includes(me.role);
+    draft = { pro,combined,step: combined?2:1, customer: {...(me.profile||{}),whatsappConsent:!!me.profile?.contact}, details: {}, docs: {}, intakeVersion:current.intakeVersion || 'pro' };
     selectedCase = null;
+    if(combined)void deleteUploadJob('review:'+userId).catch(()=>{});
     drawWizard();
   } catch {
     toast('Could not load the latest service forms. Please try New Case again.');
@@ -1329,7 +1316,7 @@ async function startCase() {
 function drawWizard() {
   const service = services.find(item => item.id === draft.serviceId);
   const variant = service?.variants.find(item => item.id === draft.variantId);
-  document.body.insertAdjacentHTML('beforeend', `<div class="drawer" id="drawer" data-intake><div class="panel"><div class="drawer-head"><div><p class="eyebrow">Request Intake</p><h2>New Customer Request</h2></div><div class="intake-header-actions"><div class="intake-language-toggle" role="group" aria-label="Form language"><button type="button" lang="en" data-intake-language="en" aria-pressed="${intakeLanguage === 'en'}" onclick="setIntakeLanguage('en')">English</button><button type="button" lang="mr" data-intake-language="mr" aria-pressed="${intakeLanguage === 'mr'}" onclick="setIntakeLanguage('mr')">मराठी</button></div><button class="quiet" onclick="closeDrawer()">Close</button></div></div><div class="steps">${['Customer','Service & Documents','Review & Payment'].map((label,index) => `<div class="step ${draft.step === index + 1 ? 'on' : ''}"><span>${index + 1}</span>${label}</div>`).join('')}</div><div id="wizard">${wizardBody(service, variant)}</div></div></div>`);
+  document.body.insertAdjacentHTML('beforeend', `<div class="drawer" id="drawer" data-intake><div class="panel"><div class="drawer-head"><div><p class="eyebrow">Request Intake</p><h2>New Customer Request</h2></div><div class="intake-header-actions"><div class="intake-language-toggle" role="group" aria-label="Form language"><button type="button" lang="en" data-intake-language="en" aria-pressed="${intakeLanguage === 'en'}" onclick="setIntakeLanguage('en')">English</button><button type="button" lang="mr" data-intake-language="mr" aria-pressed="${intakeLanguage === 'mr'}" onclick="setIntakeLanguage('mr')">मराठी</button></div><button class="quiet" onclick="closeDrawer()">Close</button></div></div><div class="steps" ${draft.combined?'style="grid-template-columns:repeat(2,minmax(0,1fr))"':''}>${(draft.combined?['Customer & Service','Review & Payment']:['Customer','Service & Documents','Review & Payment']).map((label,index) => `<div class="step ${draft.step === index + (draft.combined?2:1) ? 'on' : ''}"><span>${index + 1}</span>${label}</div>`).join('')}</div><div id="wizard">${wizardBody(service, variant)}</div></div></div>`);
   bindWizard();
   refreshCompiledStatus(draft);
   const wizard = document.querySelector('#wizard');
@@ -1339,31 +1326,53 @@ function drawWizard() {
     content.append(wizard.firstElementChild);
   }
   wizard.prepend(content);
+  if(draft.combined)staffWorkspace(wizard);
   applyIntakeLanguage();
 }
 
-function cashReviewOptions() {
+function updateCollection(){
+  const input=document.querySelector('#paidNow');
+  if(!input)return;
+  const total=Math.round(Number(document.querySelector('#reviewFinalPayment').value)*100);
+  input.max=(total/100).toFixed(2);
+  draft.partial=document.querySelector('#collectionSize').value==='partial';
+  input.readOnly=!draft.partial;
+  if(input.readOnly)input.value=input.max;
+  draft.paidNow=input.value;
+  document.querySelector('#pendingNow').textContent=money(total-Math.round(Number(input.value)*100));
+}
+window.updateCollection=updateCollection;
+function proAccount(){return services.some(s=>s.variants?.some(v=>v.pro));}
+function cashReviewOptions(total) {
   if(!me?.cashPaymentsAllowed) return '';
   const method=draft.paymentMethod || 'online';
-  const options=[['online','Pay online'],['cash','Pay in cash'],['other_qr','Paid to Other QR']];
-  return `<section class="cash-review-panel"><h3>Payment method</h3><label>Choose payment method<select onchange="setCashReviewMethod(this.value)">${options.map(([value,label])=>`<option value="${value}" ${method===value?'selected':''}>${label}</option>`).join('')}</select></label><p>${method==='online'?'Scan the QR for the final amount, then enter the payment reference.':'Confirm only after collecting the full Final Payment.'}</p></section>`;
+  const options=[['online','Pay online direct'],['cash','Pay in cash'],['other_qr','Paid to Other QR']];
+  if(draft.pro)options.push(['pending','Full payment pending']);
+  if(!draft.pro)return `<section class="cash-review-panel"><h3>Payment method</h3><label>Choose payment method<select onchange="setCashReviewMethod(this.value)">${options.map(([value,label])=>`<option value="${value}" ${method===value?'selected':''}>${label}</option>`).join('')}</select></label><p>${method==='online'?'Scan the QR for the final amount, then enter the payment reference.':'Confirm only after collecting the full Final Payment.'}</p></section>`;
+  if(method==='pending')return `<section class="cash-review-panel"><label>Payment method<select onchange="setCashReviewMethod(this.value)">${options.map(([value,label])=>`<option value="${value}" ${value===method?'selected':''}>${label}</option>`).join('')}</select></label><p>No money collected. Balance due <strong id="deferredTotal">${money(total)}</strong></p><p>Work can proceed. Collect the balance before delivery.</p></section>`;
+  const partial=draft.partial;
+  const amount=(total/100).toFixed(2);
+  const now=partial?draft.paidNow??'':amount;
+  return `<section class="cash-review-panel"><h3>Payment method</h3><label>Choose payment method<select onchange="setCashReviewMethod(this.value)">${options.map(([value,label])=>`<option value="${value}" ${method===value?'selected':''}>${label}</option>`).join('')}</select></label><p>${method==='online'?'Scan the QR for the final amount, then enter the payment reference.':`</p><label>Collection<select id="collectionSize" onchange="updateCollection()"><option value="full">Full</option><option value="partial" ${partial?'selected':''}>Partial</option></select></label><label>Amount paid now<input id="paidNow" required type="number" step="0.01" min="0.01" max="${amount}" value="${h(now)}" ${partial?'':'readonly'} oninput="updateCollection()"></label><p>Balance <strong id="pendingNow">${money(total-Math.round(Number(now)*100))}</strong>`}</p></section>`;
 }
-function setCashReviewMethod(method) {draft.paymentMethod=method;rerenderWizard();}
+function setCashReviewMethod(method) {draft.paymentMethod=method;if(draft.combined)refreshStaffReview();else rerenderWizard();}
 function updateFinalPayment(value) {
-  draft.finalPayment=value;
+  draft.finalPayment=value;updateCollection();
+  const due=document.querySelector('#deferredTotal');if(due)due.textContent=money(Math.round(Number(value)*100));
   document.querySelector('#reviewTotalPayable').textContent=money(Math.round(Number(value)*100));
 }
-function wizardBody(service, variant) {
-  if (draft.step === 1) return `<div class="formgrid"><label>Full name<input id="name" oninput="removeNameNumbers(this)" autocomplete="name" value="${h(draft.customer.name || '')}"></label><label>${me?.publicCustomer?'Mobile number (WhatsApp by default)':'Mobile number'}<input id="mobile" type="tel" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,10)" autocomplete="tel-national" placeholder="10-digit mobile number" value="${h(draft.customer.mobile || '')}"></label><label>Address<input id="address" autocomplete="street-address" value="${h(draft.customer.address || '')}"></label>${me?.publicCustomer?`<label>WhatsApp number (if different)<input id="whatsapp" type="tel" inputmode="numeric" maxlength="10" pattern="[6-9][0-9]{9}" placeholder="Leave blank to use mobile number" value="${h(draft.customer.whatsapp || '')}"></label><label class="check"><input id="whatsappConsent" type="checkbox" ${draft.customer.whatsappConsent?'checked':''}><span>I agree to receive my completed documents on this WhatsApp number.</span></label>`:''}</div><div class="form-actions"><button class="primary" onclick="saveStep1()">Continue</button></div>`;
-  if (draft.step === 2) return `<div class="formgrid"><label>Services<select id="service"><option value="" disabled hidden ${!draft.serviceId ? 'selected' : ''}>Choose...</option>${services.map(item => `<option value="${item.id}" ${item.id === draft.serviceId ? 'selected' : ''}>${h(item.name)}</option>`)}</select></label></div><div id="serviceTimeline">${serviceTimeline(service)}</div><div id="serviceFields" class="formgrid"></div><div id="svcInfo" class="summary-box"></div><div id="requestDocuments">${variant?intakeDocuments(service,variant):''}</div><div class="form-actions"><button class="quiet" onclick="wizardBack(1)">Back</button><button class="primary" onclick="saveStep2()" ${variant && applicableDocuments(variant.documents || [],draft.details).some(d=>d.required&&!draft.docs[d.label])?'disabled':''}>Continue</button></div>`;
-  const needsQuote=['passport','pf-assistance','ration-card'].includes(service?.slug);
+function wizardBody(service, variant,step=draft.step) {
+  const identity=step!==1 && !draft.combined?"":`<div class="formgrid"><label>Full name<input id="name" oninput="removeNameNumbers(this)" autocomplete="name" value="${h(draft.customer.name || '')}"></label><label>${me?.publicCustomer?'Mobile number':'Mobile number'}<input id="mobile" type="tel" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,10)" autocomplete="tel-national" placeholder="10-digit mobile number" value="${h(draft.customer.mobile || '')}"></label>${draft.combined?'':`<label>Address<input id="address" autocomplete="street-address" value="${h(draft.customer.address || '')}"></label>`}${me?.publicCustomer?`<label class="check"><input id="whatsappConsent" type="checkbox" ${draft.customer.whatsappConsent?'checked':''}><span>Receive updates on this number (optional)</span></label>`:''}</div>`;
+  if(step===1)return identity+`<div class="form-actions"><button class="primary" onclick="saveStep1()">Continue</button></div>`;
+  if (step === 2) return (draft.combined?identity:"")+`<div class="formgrid" ${draft.combined?'style="margin-top:16px"':''}><label>Services<select id="service"><option value="" disabled hidden ${!draft.serviceId ? 'selected' : ''}>Choose...</option>${services.map(item => `<option value="${item.id}" ${item.id === draft.serviceId ? 'selected' : ''}>${h(item.name)}</option>`)}</select></label></div><div id="serviceTimeline">${serviceTimeline(service)}</div><div id="serviceFields" class="formgrid"></div><div id="svcInfo" class="summary-box"></div><div id="requestDocuments">${variant?intakeDocuments(service,variant):''}</div><div class="form-actions">${draft.combined?'':'<button class="quiet" onclick="wizardBack(1)">Back</button>'}<button class="primary" onclick="saveStep2()" ${variant && applicableDocuments(variant.documents || [],draft.details).some(d=>d.required&&!draft.docs[d.label])?'disabled':''}>Continue</button></div>`;
+  const needsQuote=variant?.needsQuote ?? ['passport','pf-assistance','ration-card'].includes(service?.slug);
   const baseAmount = variant?.amounts || { serviceCharge:0, officialFee:0, tax:0, total:0 };
-  const mainAmount = needsQuote ? {serviceCharge:0,officialFee:0,tax:0,total:0} : ['income-certificate','domicile-certificate'].includes(service?.slug) ? IntakeRules.withSurcharge(baseAmount, draft.details) : baseAmount;
+  const mainAmount = needsQuote ? {serviceCharge:0,officialFee:0,tax:0,total:0} : ['income-certificate','domicile-certificate'].includes(service?.slug) ? IntakeRules.withSurcharge(baseAmount, {...draft.details,_intakeProIncome:variant.pro}) : baseAmount;
   const pages = Object.values(draft.docs).reduce((count,doc) => count + (doc.pages?.length || 1), 0);
   const branch=me?.cashPaymentsAllowed && !needsQuote;
   const finalValue=draft.finalPayment ?? (mainAmount.total/100).toFixed(2);
   const amount=branch ? {...mainAmount,total:Math.round(Number(finalValue)*100)} : mainAmount;
-  return `<section class="intake-review"><header class="intake-review-heading"><span class="intake-review-icon">${icon('completed')}</span><div><p class="eyebrow">Ready to submit</p><h3>Review your application</h3><p>Check the details below before saving your request.</p></div></header>${serviceTimeline(service)}<div class="intake-review-card"><div class="intake-review-service"><span>Selected services</span><h3>${h(service.name)}</h3><span class="intake-document-count">${pages} ${pages === 1 ? 'file' : 'files'} ready</span></div><dl class="intake-review-details"><div><dt>Full name</dt><dd>${h(draft.customer.name)}</dd></div><div><dt>Mobile number</dt><dd>${h(draft.customer.mobile)}</dd></div>${Object.entries(draft.details).filter(([,value]) => value).map(([label,value]) => `<div><dt>${h(label)}</dt><dd>${h(variant?.fields?.find(field => field.label === label)?.sensitive ? '\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022' : value)}</dd></div>`).join('')}</dl>${compiledPanel()}<div class="intake-review-price">${branch ? `<label>Final Payment (Rs.)<input id="reviewFinalPayment" type="number" min="0.01" max="1000000" step="0.01" required value="${h(finalValue)}" oninput="updateFinalPayment(this.value)"></label>` : `<div><span>Service charge</span><strong>${amount.total ? money(amount.serviceCharge) : 'To be confirmed'}</strong></div>`}<div class="intake-review-total"><span>Total payable</span><strong id="reviewTotalPayable">${amount.total ? money(amount.total) : 'To be confirmed'}</strong></div></div></div>${needsQuote ? '<p>Back office will review your documents and send a payment request with the final case price.</p>' : cashReviewOptions()}<label class="check intake-review-consent"><input type="checkbox" id="consent"><span>Customer consent accepted for this private assistance service</span></label></section><div class="form-actions intake-review-actions"><button class="quiet" onclick="wizardBack(2)">Back</button>${me?.publicCustomer ? `<button class="primary" onclick="submitCase()">${needsQuote?'Submit':'Pay'}</button>` : needsQuote ? `<button class="primary" onclick="submitCase('review')">Submit to back office</button>` : branch && ['cash','other_qr'].includes(draft.paymentMethod) ? `<button class="primary" onclick="submitCase()">Confirm payment &amp; submit</button>` : `<button onclick="submitCase('another')">Save & create another</button><button onclick="submitCase('later')">Save & pay later</button><button class="primary" onclick="submitCase()">Create & pay</button>`}</div>`;
+  return `<section class="intake-review"><header class="intake-review-heading"><span class="intake-review-icon">${icon('completed')}</span><div><p class="eyebrow">Ready to submit</p><h3>Review your application</h3><p>Check the details below before saving your request.</p></div></header>${serviceTimeline(service)}<div class="intake-review-card"><div class="intake-review-service"><span>Selected services</span><h3>${h(service.name)}</h3><span class="intake-document-count">${pages} ${pages === 1 ? 'file' : 'files'} ready</span></div><dl class="intake-review-details"><div><dt>Full name</dt><dd>${h(draft.customer.name)}</dd></div><div><dt>Mobile number</dt><dd>${h(draft.customer.mobile)}</dd></div>${Object.entries({...draft.details,...variant.derived}).filter(([,value]) => value).map(([label,value]) => `<div><dt>${h(variant.pro && label===IntakeRules.evidence?'New Name Proof Available':label)}</dt><dd>${h(variant?.fields?.find(field => field.label === label)?.sensitive ? '\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022' : value)}</dd></div>`).join('')}</dl>${compiledPanel()}<div class="intake-review-price">${branch ? `<label>Final Payment (Rs.)<input id="reviewFinalPayment" type="number" min="0.01" max="1000000" step="0.01" required value="${h(finalValue)}" oninput="updateFinalPayment(this.value)"></label>` : `<div><span>Service charge</span><strong>${amount.total ? money(amount.serviceCharge) : 'To be confirmed'}</strong></div>`}<div class="intake-review-total"><span>Total payable</span><strong id="reviewTotalPayable">${amount.total ? money(amount.total) : 'To be confirmed'}</strong></div></div></div>${needsQuote ? '<p>Back office will review your documents and send a payment request with the final case price.</p>' : cashReviewOptions(amount.total)}<label class="check intake-review-consent"><input type="checkbox" id="consent"><span>Customer consent accepted for this private assistance service</span></label></section><div class="form-actions intake-review-actions"><button class="quiet" onclick="wizardBack(2)">Back</button>${me?.publicCustomer ? `<button class="primary" onclick="submitCase()">${needsQuote?'Submit':'Pay'}</button>` : needsQuote ? `<button class="primary" onclick="submitCase('review')">Submit to back office</button>` : branch && ['cash','other_qr','pending'].includes(draft.paymentMethod) ? `<button class="primary" onclick="submitCase()">${draft.paymentMethod==='pending'?'Save with full balance due':'Confirm payment &amp; submit'}</button>` : `<button onclick="submitCase('another')">Save & create another</button><button onclick="submitCase('later')">Save & pay later</button><button class="primary" onclick="submitCase()">Create & pay</button>`}</div>`;
 }
 
 function documentTemplateLink(item) {
@@ -1382,17 +1391,18 @@ function intakeDocuments(service,variant) {
   const selected=required.filter(d=>draft.docs[d.label]).length;
   const list=`<div class="upload-list">${wizardDocumentUploads(service,docs)}</div>`;
   const compiled=draft.docs['Other Documents']?.pages || [];
-  const header=compiled.length || draft.preparing ? `<h3>Documents</h3>${compiledPanel()}` : `<h3>Documents</h3><p class="muted">${selected} of ${required.length} required documents selected. Upload every required document to continue.</p>`;
+  const prepare=me?.publicCustomer&&service?.slug==='income-certificate'&&(draft.details[IntakeRules.available]==='No'||draft.details['Ration card area']==='Village')?'<button type="button" onclick="prepareTalathi()">Prepare Talathi form · तलाठी अर्ज तयार करा</button>':'';
+  const header=prepare+(compiled.length || draft.preparing ? `<h3>Documents</h3>${compiledPanel()}` : `<h3>Documents</h3><p class="muted">${selected} of ${required.length} required documents selected. Upload every required document to continue.</p>`);
   if(draft.intakeVersion==='beginner')return header+list;
   return header+`<section class="compiled-intake"><div><h3>Upload Compiled PDF</h3><p>Select PDFs and gallery photos together. Use one document per page or photo.</p><small>30 MB total · 40 pages or photos · Take live photos separately.</small></div>
     <input type="file" accept=".pdf,application/pdf,image/jpeg,image/png,image/webp" multiple id="compiledPDF" hidden onchange="addCompiledPDF(this)">
-    <button class="primary" type="button" onclick="document.getElementById('compiledPDF').click()">Choose files</button></section>
+    <button class="primary" type="button" onclick="document.getElementById('compiledPDF').click()">Choose files</button>${draft.pro?'<button type="button" onclick="scanBatch()">Scan pages</button>':''}</section>
     <details class="separate-uploads" ${draft.separateOpen?'open':''}><summary>Upload Separately</summary>${list}</details>`;
 }
 function refreshIntakeDocuments(service,variant) {
   const holder=document.querySelector('#requestDocuments');
   const docs=applicableDocuments(variant.documents || [],draft.details);
-  const signature=JSON.stringify([service.id,variant.id,docs.map(d=>d.label)]);
+  const signature=JSON.stringify([service.id,variant.id,draft.details[IntakeRules.available],docs.map(d=>d.label)]);
   if(holder.dataset.signature!==signature){
     const previous=holder.querySelector('details.separate-uploads');
     if(previous)draft.separateOpen=previous.open;
@@ -1420,8 +1430,18 @@ function wizardDocumentUploads(service, docs) {
   }).join('');
 }
 
+function toggleNewSecret(button){
+  const input=button.previousElementSibling;
+  input.type=input.type==='password'?'text':'password';
+  button.textContent=input.type==='password'?'Show password':'Hide password';
+  button.setAttribute('aria-pressed',String(input.type==='text'));
+  applyIntakeLanguage();
+}
+window.toggleNewSecret=toggleNewSecret;
+const secretButton='<button type="button" class="quiet" aria-pressed="false" onclick="toggleNewSecret(this)">Show password</button>';
 function bindWizard() {
   if (draft.step !== 2) return;
+  if(draft.combined)for(const input of document.querySelectorAll('#wizard #name,#wizard #mobile'))input.addEventListener('input',()=>draft.customer[input.id]=input.value);
   const serviceSelect = document.querySelector('#service');
   const collectFields = () => document.querySelectorAll('#serviceFields [data-field]').forEach(input => { draft.details[decodeURIComponent(input.dataset.field)] = input.value; });
   const update = () => {
@@ -1436,12 +1456,21 @@ function bindWizard() {
       return;
     }
     document.querySelector('#serviceTimeline').innerHTML=serviceTimeline(service);
-    const variant = (service.slug==='gazette' && draft.details['Do you have any evidence of the new name?'] ? service.variants.find(item=>item.name===(draft.details['Do you have any evidence of the new name?']==='No'?'With affidavit charges':'Without affidavit charges')) : null) || service.variants.find(item => item.id === draft.variantId) || service.variants[0];
+    const automaticField=service.slug==='gazette'?IntakeRules.evidence:service.variants[0]?.pro && service.slug==='domicile-certificate'?IntakeRules.birth:service.variants[0]?.pro && service.slug==='passport'?IntakeRules.age:null;
+    const answer=draft.details[automaticField];
+    const option=automaticField===IntakeRules.age?answer:answer==='No'?'With affidavit charges':'Without affidavit charges';
+    const variant=(automaticField && answer && service.variants.find(v=>v.name===option)) || service.variants.find(v=>v.id===draft.variantId) || service.variants[0];
+    if(draft.variantId!==variant.id){delete draft.finalPayment;delete draft.paidNow;}
+    if(variant.pro){
+      const labels=new Set(variant.fields.map(f=>f.label));
+      for(const key of Object.keys(draft.details))if(!labels.has(key))delete draft.details[key];
+    }
+    Object.assign(draft.details,variant.derived);
     const selector=document.querySelector('#requestVariant');
     if(selector) selector.remove();
-    if(service.variants.length>1 && service.slug!=='gazette') {
+    if(service.variants.length>1 && !automaticField) {
       serviceSelect.closest('label').insertAdjacentHTML('afterend',`<label id="requestVariant">Request type<select>${service.variants.map(v=>`<option value="${h(v.id)}" ${v.id===variant.id?'selected':''}>${h(v.name)}</option>`).join('')}</select></label>`);
-      document.querySelector('#requestVariant select').onchange=event=>{collectFields();draft.variantId=event.target.value;const selected=service.variants.find(v=>v.id===draft.variantId);for(const f of selected.fields.filter(f=>f.options?.length===1))draft.details[f.label]=f.options[0];update();};
+      document.querySelector('#requestVariant select').onchange=event=>{collectFields();delete draft.finalPayment;draft.variantId=event.target.value;const selected=service.variants.find(v=>v.id===draft.variantId);for(const f of selected.fields.filter(f=>f.options?.length===1))draft.details[f.label]=f.options[0];update();};
     }
     for(const f of variant.fields.filter(f=>f.options?.length===1)) draft.details[f.label]=f.options[0];
     draft.serviceId = service.id;
@@ -1463,7 +1492,7 @@ function bindWizard() {
       const incomeYear = service.slug === 'income-certificate' && (field.label === 'Years of Certificate Required' || field.when?.field === 'Years of Certificate Required');
       const sectionStart = field.section && visibleFields[index - 1]?.section !== field.section;
       const sectionEnd = field.section && visibleFields[index + 1]?.section !== field.section;
-      return `${sectionStart ? `<fieldset class="intake-field-section"><legend>${h(field.section)}</legend><p>${h(field.sectionNote || '')}</p><div class="formgrid">` : ''}<label${incomeYear ? ' class="income-year-field"' : field.fullWidth ? ' class="full-width-field"' : ''}>${h(field.displayLabel || field.label)}${field.marathiInput ? control.replace('<input ', '<input data-marathi-input lang="mr" spellcheck="false" autocomplete="off" ') + '<small class="marathi-preview" aria-live="polite"></small>' : control}${field.note ? `<small class="intake-field-note">${h(field.note)}</small>` : ''}</label>${sectionEnd ? '</div></fieldset>' : ''}`;
+      return `${sectionStart ? `<fieldset class="intake-field-section"><legend>${h(field.section)}</legend><p>${h(field.sectionNote || '')}</p><div class="formgrid">` : ''}<label${incomeYear ? ' class="income-year-field"' : field.fullWidth ? ' class="full-width-field"' : ''}>${h(field.displayLabel || field.label)}${field.marathiInput ? control.replace('<input ', '<input data-marathi-input lang="mr" spellcheck="false" autocomplete="off" ') + '<small class="marathi-preview" aria-live="polite"></small>' : control}${draft.pro && field.type==='password'?secretButton:''}${field.note ? `<small class="intake-field-note">${h(field.note)}</small>` : ''}</label>${sectionEnd ? '</div></fieldset>' : ''}`;
     }).join('');
     document.querySelector('#serviceFields').querySelectorAll('[data-field]').forEach(input => input.onchange = () => {
       const label = decodeURIComponent(input.dataset.field);
@@ -1474,8 +1503,9 @@ function bindWizard() {
       for (const field of variant.fields) {
         if (!IntakeRules.matches(field.when, draft.details)) delete draft.details[field.label];
       }
+      if(variant.pro && label===IntakeRules.available)delete draft.finalPayment;
       if (service.slug==='income-certificate' && label===IntakeRules.willing) updateIncomeFeeNotice(variant);
-      if (service.slug==='gazette' && label==='Do you have any evidence of the new name?' || variant.fields.some(field => conditionUsesField(field.when, label) || conditionUsesField(field.defaultWhen, label))) update();
+      if (label===automaticField || variant.fields.some(field => conditionUsesField(field.when, label) || conditionUsesField(field.defaultWhen, label))) update();
       else {
         document.querySelector('#svcInfo').innerHTML = serviceGuidance(service, variant, draft.details);
         refreshIntakeDocuments(service,variant);
@@ -1495,7 +1525,11 @@ function bindWizard() {
     refreshIntakeDocuments(service,variant);
     if (draft.validationStep === 2) validateWizardFields(document.querySelectorAll('#serviceFields [data-field]'), false);
   };
-  serviceSelect.onchange = () => { collectFields(); draft.details = {}; delete draft.preparing; draft.docs={}; draft.variantId = ''; delete draft.validationStep; update(); };
+  serviceSelect.onchange = () => {
+    if(draft.serviceId && draft.serviceId!==serviceSelect.value && (Object.keys(draft.details).length||Object.keys(draft.docs).length) && !confirm('Changing service will remove the current answers and attachments. Continue?')){serviceSelect.value=draft.serviceId;return;}
+    collectFields(); draft.details = {}; delete draft.finalPayment;delete draft.paidNow;delete draft.preparing; draft.docs={}; draft.variantId = ''; delete draft.validationStep; update();
+    if(draft.combined)serviceSelect.dispatchEvent(new Event('servicechosen',{bubbles:true}));
+  };
   update();
 }
 
@@ -1511,11 +1545,14 @@ function serviceGuidance(service, variant, details) {
   const key = service.id || service.slug;
   const current = document.querySelector('#svcInfo .intake-notices');
   const open = current?.dataset.service === key ? current.open : draft.noticeOpen?.[key];
-  return `${service.slug==='gazette' && details['Do you have any evidence of the new name?']==='No' ? '<aside class="correction-notice">Affidavit charges will increase the total payable. The price with affidavit charges applies.</aside>' : ''}${serviceFormDownloads(variant, details)}<details class="intake-notices" data-service="${h(key)}" ${open ? 'open' : ''} ontoggle="rememberNoticeState(this)"><summary><span class="notice-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7v1"/></svg></span><span class="notice-heading"><strong>Important Notices</strong><small>कागदपत्रे व महत्त्वाच्या सूचना</small></span><span class="notice-action"><span class="notice-closed">View details</span><span class="notice-open">Hide details</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span></summary><div class="notice-content">${serviceGuidanceBody(service, variant, details)}</div></details>`;
+  return `${(service.slug==='gazette' && details[IntakeRules.evidence]==='No' || variant.pro && service.slug==='domicile-certificate' && details[IntakeRules.birth]==='No') ? '<aside class="correction-notice">' + (variant.pro?'An affidavit is required. Additional charges apply.':'Affidavit charges will increase the total payable. The price with affidavit charges applies.') + '</aside>' : ''}${variant.pro && service.slug==='income-certificate'?'<p><a href="/downloads/income-certificate-form.pdf" download>Application / अर्ज</a> · <a href="/downloads/talathi-report-form.pdf" download>Report template / तलाठी अहवाल</a><br>Include years, income and purpose on the uploaded papers. / वर्षे, उत्पन्न व कारण कागदपत्रांवर लिहा.</p>':''}${variant.pro && service.slug==='gazette'?'<p>Include both old and new names on the uploaded proof or photo. / जुने आणि नवीन नाव पुराव्यावर लिहा.</p>':''}${serviceFormDownloads(variant, details)}<details class="intake-notices" data-service="${h(key)}" ${open ? 'open' : ''} ontoggle="rememberNoticeState(this)"><summary><span class="notice-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7v1"/></svg></span><span class="notice-heading"><strong>Important Notices</strong><small>कागदपत्रे व महत्त्वाच्या सूचना</small></span><span class="notice-action"><span class="notice-closed">View details</span><span class="notice-open">Hide details</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span></summary><div class="notice-content">${serviceGuidanceBody(service, variant, details)}</div></details>`;
 }
 
 function serviceFormDownloads(variant, details) {
-  return applicableDocuments(variant.documents || [], details).filter(item => item.templateUrl || item.formInstructions).map(item => `<section class="income-download"><h3>${h(item.templateTitle || item.displayLabel || item.label)}</h3><p>${h(item.formInstructions || item.note)}</p>${item.templateUrl ? `<a class="primary" href="${h(item.templateUrl)}" download>Download blank form (PDF) / कोरा फॉर्म डाउनलोड करा (PDF)</a>` : ''}</section>`).join('');
+  const compiledTip = variant.pro
+    ? '<p data-language-preserve><span lang="en"><strong>Tip:</strong> Upload the filled form and your other documents together in one PDF.</span><br><span lang="mr"><strong>टीप:</strong> भरलेला फॉर्म आणि इतर कागदपत्रे एकाच PDF मध्ये एकत्र करून अपलोड करा.</span></p>'
+    : '';
+  return applicableDocuments(variant.documents || [], details).filter(item => item.templateUrl || item.formInstructions).map(item => `<section class="income-download"><h3>${h(item.templateTitle || item.displayLabel || item.label)}</h3><p>${h(item.formInstructions || item.note)}</p>${item.templateUrl ? `<a class="primary" href="${h(item.templateUrl)}" download>Download blank form (PDF) / कोरा फॉर्म डाउनलोड करा (PDF)</a>` : ''}${item.templateUrl === '/downloads/caste-validity-information-form.pdf' ? compiledTip : ''}</section>`).join('');
 }
 
 function rememberNoticeState(disclosure) {
@@ -1551,14 +1588,26 @@ function updateIncomeFeeNotice(variant) {
 function incomeGuidance(variant, details) {
   const docs = applicableDocuments(variant.documents, details);
   const withoutFee=money(variant.amounts?.noReportPrice ?? variant.amounts?.total);
-  const reportNote=variant.amounts?.total ? `<li class="income-report-price">शहरी भागात तलाठी अहवाल उपलब्ध नसल्यास आणि तुम्ही सही केलेला अहवाल आणणार नसल्यास, उत्पन्न प्रमाणपत्राचे एकूण शुल्क ${withoutFee} आहे.<small>For city applications, if the Talathi report is unavailable and you won’t bring a signed report, the total Income Certificate charge is ${withoutFee}.</small></li>` : '';
-  const bringReport = details['Ration card area'] === 'City' && details[IntakeRules.available] === 'No' && details[IntakeRules.willing] === 'Yes';
+  const reportNote=!variant.pro && variant.amounts?.total ? `<li class="income-report-price">शहरी भागात तलाठी अहवाल उपलब्ध नसल्यास आणि तुम्ही सही केलेला अहवाल आणणार नसल्यास, उत्पन्न प्रमाणपत्राचे एकूण शुल्क ${withoutFee} आहे.<small>For city applications, if the Talathi report is unavailable and you won’t bring a signed report, the total Income Certificate charge is ${withoutFee}.</small></li>` : '';
+  const bringReport = !variant.pro && details['Ration card area'] === 'City' && details[IntakeRules.available] === 'No' && details[IntakeRules.willing] === 'Yes';
   return `<section class="income-guidance"><header><h3>आवश्यक कागदपत्रे</h3><p>Required documents based on your selections / निवडलेल्या माहितीनुसार कागदपत्रांची यादी</p></header><ul class="income-checklist">${docs.map(doc => `<li><span aria-hidden="true">✓</span><div>${h(doc.marathiLabel || doc.displayLabel || doc.label)}${documentTemplateLink(doc)}</div></li>`).join('')}</ul><aside class="income-notes" aria-label="Important notes"><h4>महत्त्वाच्या सूचना / Important notes</h4><ul><li>पांढऱ्या रेशन कार्डधारकांसाठी फॉर्म १६ किंवा आयकर विवरणपत्र (ITR) आवश्यक आहे.<small>For white ration card holders, Form 16 or ITR is required.</small></li><li>कोणत्याही निवडलेल्या वर्षाचे उत्पन्न ₹१ लाखापेक्षा जास्त असल्यास वेतन पावती, आयकर विवरणपत्र (ITR) किंवा फॉर्म १६ यापैकी कोणताही एक पुरावा अपलोड करणे आवश्यक आहे.<small>If income exceeds ₹1 lakh in any selected year, upload any ONE: Salary/Pay Slip, ITR (Income Tax Return), or Form 16.</small></li><li>ग्रामीण रेशन कार्डधारकांसाठी तलाठी अहवाल आवश्यक आहे.<small>A Talathi report is required for rural ration card holders.</small></li>${reportNote}</ul></aside>${bringReport ? `<section class="income-download"><h4>तलाठी अहवाल मिळवा / Obtain your Talathi report</h4><a class="primary" href="/downloads/income-certificate-form.pdf" download>अर्ज डाउनलोड करा / Download application form (PDF)</a><a href="/downloads/talathi-report-form.pdf" download>तलाठी अहवाल नमुना / Download report template (PDF)</a><ol><li>अर्ज डाउनलोड करून प्रिंट काढा व संपूर्ण माहिती भरा.<small>Download, print and complete the application form.</small></li><li>भरलेला अर्ज तलाठ्यांकडे घेऊन जा आणि अहवालावर त्यांची सही व शिक्का घ्या.<small>Take the completed form to the Talathi and obtain their signature and stamp on the report.</small></li><li>सही व शिक्का असलेला संपूर्ण अहवाल कागदपत्रे विभागात अपलोड करा.<small>Upload every page of the signed and stamped report in the Documents section.</small></li></ol></section>` : ''}</section>`;
 }
 
 function rerenderWizard({keepScroll=false}={}) {
   const separate=document.querySelector('#requestDocuments details.separate-uploads');
   if(separate) draft.separateOpen=separate.open;
+  if(keepScroll && draft.combined){
+    const holder=document.querySelector('#requestDocuments');
+    const service=services.find(s=>s.id===draft.serviceId);
+    const variant=service?.variants.find(v=>v.id===draft.variantId);
+    if(holder && variant){
+      holder.innerHTML=intakeDocuments(service,variant);
+      refreshCompiledStatus(draft);
+      refreshStaffReview();
+      applyIntakeLanguage();
+    }
+    return;
+  }
   const scroller = () => document.querySelector(window.matchMedia('(max-width:900px)').matches ? '#wizard .wizard-content' : '#drawer .panel');
   const scroll = keepScroll ? (scroller()?.scrollTop || 0) : 0;
   closeDrawer();
@@ -1617,16 +1666,18 @@ function saveStep1() {
   draft.customer = { mobile: document.querySelector('#mobile').value, name: document.querySelector('#name').value, address: document.querySelector('#address').value };
   if (!validateWizardFields([document.querySelector('#name'), document.querySelector('#mobile')])) return;
   if(me?.publicCustomer) {
-    const whatsapp=document.querySelector('#whatsapp');
-    if(whatsapp.value && !/^[6-9]\d{9}$/.test(whatsapp.value)) return toast('Enter a valid 10-digit WhatsApp number.');
-    if(!document.querySelector('#whatsappConsent').checked) return toast('Agree to receive your documents on WhatsApp to continue.');
-    draft.customer.whatsapp=whatsapp.value;
-    draft.customer.whatsappConsent=true;
+    draft.customer.whatsappConsent=document.querySelector('#whatsappConsent').checked;
   }
   draft.step = 2; rerenderWizard();
 }
-function saveStep2() {
+async function saveStep2() {
   if(drawerBusy || documentSelectionBusy)return;
+  if(draft.preparing)return toast('Wait for page preparation to finish.');
+  if(draft.combined){
+    const inputs=[document.querySelector('#name'),document.querySelector('#mobile')];
+    if(!validateWizardFields(inputs))return;
+    draft.customer={name:inputs[0].value,mobile:inputs[1].value};
+  }
   draft.validationStep = 2;
   if (!validateWizardFields([document.querySelector('#service')])) return;
   const variant = services.find(service => service.id === draft.serviceId)?.variants.find(variant => variant.id === draft.variantId);
@@ -1638,6 +1689,11 @@ function saveStep2() {
   if(draftMissing().length)return toast('Upload all required documents to continue');
   const allowed=new Set(applicableDocuments(variant.documents || [],answers).map(d=>d.label));
   draft.docs=Object.fromEntries(Object.entries(draft.docs).filter(([label])=>allowed.has(label)||label==='Other Documents'));
+  if(variant.amounts?.unconfigured || variant.pro && answers[IntakeRules.available]==='No' && variant.amounts?.noReportPrice==null)return toast('Price not configured. Contact the administrator.');
+  if(draft.combined){
+    draft.clientRequestId ||= crypto.randomUUID();
+    return true;
+  }
   draft.step = 3;
   rerenderWizard();
 }
@@ -1657,25 +1713,28 @@ function wizardBack(step) {
   draft.step = step;
   rerenderWizard();
 }
+function scannerAvailable(caseId){
+  return me?.publicCustomer||(caseId?selectedCase?.case?.proIntake:draft?.pro);
+}
 function uploadControls(encodedType, caseId = '', multiple = decodeURIComponent(encodedType) !== 'Received Document') {
+  encodedType=encodedType.replaceAll("’","%E2%80%99").replaceAll("'","%27");
   const handler = `prepareDocumentSelection('${encodedType}','${caseId}',${multiple},this)`;
-  return `<span class="upload-options"><label class="file-action">Upload document<input type="file" ${multiple ? 'multiple' : ''} accept="image/jpeg,image/png,application/pdf" onchange="${handler}"></label></span>`;
+  return `<span class="upload-options"><label class="file-action">Upload document<input type="file" ${multiple ? 'multiple' : ''} accept="image/jpeg,image/png,application/pdf" onchange="${handler}"></label>${scannerAvailable(caseId)?`<button type="button" onclick="prepareDocumentSelection('${encodedType}','${caseId}',${multiple},{camera:true,files:[],closest:s=>this.closest(s)})">Scan</button>`:''}</span>`;
 }
 function validateFile(file) {
   if (!['image/jpeg','image/png','application/pdf'].includes(file.type) || !file.size || file.size > 10_000_000) throw new Error('Choose JPG, PNG, or PDF up to 10 MB');
 }
 let documentSelectionBusy = false;
 async function prepareDocumentSelection(encodedType, caseId, multiple, input) {
-  if (drawerBusy || documentSelectionBusy || !input.files?.length) return;
+  if (drawerBusy || documentSelectionBusy || (!input.camera && !input.files?.length)) return;
   const files = Array.from(input.files);
   documentSelectionBusy = true;
   try {
     files.forEach(validateFile);
-    const prepared = [];
-    for (const file of files) {
-      const result = file.type.startsWith('image/') ? await cropDocumentImage(file) : file;
-      if (!result) return;
-      prepared.push(result);
+    const prepared = (input.camera||((scannerAvailable(caseId))&&files.some(f=>f.type.startsWith('image/')))) ? await (await import('/scanner.js')).review(files,cropDocumentImage,multiple,input.camera) : files;
+    if(!prepared)return;
+    if(!scannerAvailable(caseId))for(let i=0;i<prepared.length;i++)if(prepared[i].type.startsWith('image/')){
+      prepared[i]=await cropDocumentImage(prepared[i]);if(!prepared[i])return;
     }
     if (caseId) await uploadCaseDocument(caseId, encodedType, {files:prepared, value:'', closest:selector=>input.closest(selector)});
     else if (multiple) await pickDocs(encodedType, prepared);
@@ -1683,7 +1742,7 @@ async function prepareDocumentSelection(encodedType, caseId, multiple, input) {
   } catch (error) { toast(error.message); }
   finally { documentSelectionBusy = false; input.value = ''; }
 }
-function cropDocumentImage(file) {
+function cropDocumentImage(file,selectionBox=null) {
   return new Promise((resolve, reject) => {
     const url = URL.createObjectURL(file);
     const dialog = document.createElement('dialog');
@@ -1727,7 +1786,7 @@ function cropDocumentImage(file) {
         const result=new File([blob],file.name,{type:file.type,lastModified:Date.now()});validateFile(result);finish(result);
       } catch(error) {dialog.querySelector('.document-crop-error').textContent=error.message;button.disabled=false;}
     };
-    image.onload=()=>{document.body.append(dialog);dialog.showModal();draw();};
+    image.onload=()=>{document.body.append(dialog);dialog.showModal();if(selectionBox){box=selectionBox;rectangle();}else draw();};
     image.onerror=()=>{URL.revokeObjectURL(url);dialog.remove();reject(Error('Could not open this image. Choose another JPG or PNG.'));};
     image.src=url;
   });
@@ -1777,13 +1836,15 @@ function compiledSummary(intake){
   const pages=intake.docs?.['Other Documents']?.pages || [];
   const counts=new Map();
   const rows=pages.map(page=>{
-    const pending=page.scan && !page.suggestion;
+    const pending=!intake.pro && page.scan && !page.suggestion;
     const label=page.suggestion || 'Other Documents';
     if(!pending)counts.set(label,(counts.get(label)||0)+1);
+    if(intake.pro)return {name:page.suggestion || page.fileName,pending:false};
     return {name:pending?'Scanning…':label+' '+counts.get(label),pending};
   });
   const done=rows.filter(row=>!row.pending).length;
   const other=counts.get('Other Documents') || 0;
+  if(intake.pro && !intake.preparing)return {rows,counts,busy:false,message:pages.length+' files ready'};
   const busy=!!intake.preparing || done<pages.length;
   const message=intake.preparing?'Preparing page '+intake.preparing.page+'…':busy?
     'Scanning and sorting · '+done+' of '+pages.length:
@@ -1836,8 +1897,13 @@ function sortDraftScans(intake,docs,pages,backgroundReader){
   });
   for(const page of scans)pageTasks.set(page,task);
 }
+window.scanBatch=async()=>{
+  const files=await (await import('/scanner.js')).review([],cropDocumentImage,true,true);
+  if(files)await addCompiledPDF({files,reviewed:true});
+};
 async function addCompiledPDF(input) {
-  const files=Array.from(input.files||[]);
+  let files=Array.from(input.files||[]);
+  if(draft.pro&&!input.reviewed&&files.some(f=>f.type.startsWith('image/')))files=await (await import('/scanner.js')).review(files,cropDocumentImage)||[];
   input.value='';
   if(draft.intakeVersion==='beginner'||!files.length || drawerBusy || documentSelectionBusy || draft.preparing)return;
   const current=draft;
@@ -1870,7 +1936,7 @@ async function addCompiledPDF(input) {
       pages.push(page);
     }
     current.docs['Other Documents']={pages};
-    sortDraftScans(current,docs,additions,backgroundReader);
+    if(!current.pro)sortDraftScans(current,docs,additions,backgroundReader);
   } catch(error){toast(error.message);}
   finally {
     if(current===draft && current.preparing===progress){
@@ -1972,7 +2038,58 @@ async function uploadJobStorage(mode, action) {
 }
 const saveUploadJob = job => uploadJobStorage('readwrite',store=>store.put(job));
 const deleteUploadJob = id => uploadJobStorage('readwrite',store=>store.delete(id));
+const submissions=new Map();
+function renderSubmissions(){
+  document.querySelector('#submissionStatus')?.remove();
+  const mine=[...submissions.values()].filter(x=>x.ownerId===me?.id);
+  if(!mine.length)return;
+  document.body.insertAdjacentHTML('beforeend',`<aside id="submissionStatus" aria-live="polite">${mine.map(x=>`<div>${h(x.label)} · ${x.error?h(x.error):'Saving case…'}${x.error?` <button onclick="retrySubmission('${x.id}')">Retry</button> <button onclick="discardSubmission('${x.id}')">Dismiss</button>`:''}</div>`).join('')}</aside>`);
+}
+window.retrySubmission=id=>{const entry=submissions.get(id);if(entry?.error)void deliverSubmission(entry,true);};
+window.discardSubmission=async id=>{
+  const entry=submissions.get(id);
+  if(!entry?.error||entry.ownerId!==me?.id||!confirm('Remove this failed submission from this browser? Check Saved Cases first. This will not delete a case on the server.'))return;
+  if(!entry.private)await deleteUploadJob(id);
+  submissions.delete(id);renderSubmissions();
+};
+async function deliverSubmission(entry,follow=false){
+  if(entry.ownerId!==me?.id||entry.running)return;
+  entry.running=true;delete entry.error;
+  submissions.set(entry.id,entry);renderSubmissions();
+  const {ownerId,files,checklist,cloud,submitReview,body,nextAction}=entry;
+  const page=view;
+  try{
+    const created=(await api('/api/cases',{method:'POST',body})).case;
+    const job={id:created.id,ref:created.ref,files,ownerId,checklist,cloud,submitReview,state:'queued',backgroundScan:files.some(f=>f.document.scan&&!f.document.suggestion)};
+    await uploadJobStorage('readwrite',store=>{
+      store.delete(entry.id);
+      return store.put(job);
+    });
+    submissions.delete(entry.id);
+    if(me?.id!==ownerId)return;
+    cases=[created,...cases.filter(c=>c.id!==created.id)];
+    uploadJobs.set(job.id,job);
+    void runUploadJob(job.id);
+    toast('Saved '+created.ref+'. Documents are uploading.');
+    const idle=follow&&view===page&&!document.querySelector('#drawer,dialog[open]')&&!drawerBusy&&!startingCase;
+    if(idle&&nextAction==='review')void setView('quotes');
+    else if(idle&&nextAction==='later')void setView('payments');
+    else if(idle&&nextAction!=='another'){
+      if(created.cashPayment)void openCase(created.id);
+      else void pay(created.id);
+    }else if(!document.querySelector('#drawer')&&view==='payments')void refreshPayments();
+    else caseListNeedsRender=true;
+    void refreshCaseUpdates();
+  }catch(error){
+    if(submissions.has(entry.id))entry.error=error.message||'Save not confirmed';
+    else if(me?.id===ownerId)toast(error.message);
+  }finally{entry.running=false;renderSubmissions();}
+}
+window.addEventListener?.('beforeunload',event=>{
+  if([...submissions.values()].some(x=>x.private)){event.preventDefault();event.returnValue='';}
+});
 function renderBackgroundUploads() {
+  renderSubmissions();
   document.querySelector('#backgroundUploads')?.remove();
   const jobs = [...uploadJobs.values()].filter(job=>job.ownerId===me?.id);
   if (!jobs.length) return;
@@ -1985,9 +2102,45 @@ async function restoreUploadJobs() {
   try {
     const saved=await uploadJobStorage('readonly',store=>store.getAll());
     if(me?.id!==ownerId) return;
-    for(const savedJob of saved.filter(job=>job.ownerId===ownerId)) {const job=uploadJobs.get(savedJob.id)||savedJob;if(!runningUploadJobs.has(job.id))job.state='queued';uploadJobs.set(job.id,job);void runUploadJob(job.id);}
+    for(const entry of saved.filter(job=>job.review && job.expires<Date.now()))await deleteUploadJob(entry.id);
+    for(const pending of saved.filter(job=>job.ownerId===ownerId && job.scanOnly))void finishScan(pending);
+    for(const entry of saved.filter(job=>job.ownerId===ownerId && job.submission)){
+      if(!submissions.has(entry.id))void deliverSubmission(entry);
+    }
+    for(const savedJob of saved.filter(job=>job.ownerId===ownerId && !job.scanOnly && !job.submission)) {const job=uploadJobs.get(savedJob.id)||savedJob;if(!runningUploadJobs.has(job.id))job.state='queued';uploadJobs.set(job.id,job);void runUploadJob(job.id);}
     renderBackgroundUploads();
   } catch(error) {restoredUploadOwner=null;}
+}
+// OCR uses only the immutable, already linked pages. An OCR retry never resubmits a payment or upload.
+const scanningJobs=new Set();
+async function finishScan(job){
+  if(scanningJobs.has(job.id))return;
+  scanningJobs.add(job.id);
+  try{
+    for(let attempt=0;attempt<2;attempt++){
+      let reader;
+      try{
+        reader=(await import('/compiled-pdf.js')).backgroundReader(job.checklist);
+        for(const {document:page} of job.files){
+          if(me?.id!==job.ownerId)return;
+          if(page.scan && !page.suggestion)page.suggestion=await reader.identify(page.file);
+        }
+        if(job.files.every(f=>f.document.suggestion))break;
+      }catch{ /* The case remains available for manual classification. */ }
+      finally{reader?.close();}
+    }
+    if(me?.id!==job.ownerId)return;
+    const suggestions=Object.fromEntries(job.files.map(f=>[f.key,f.document.suggestion]));
+    for(let attempt=0;attempt<3;attempt++){
+      try{
+        await api('/api/cases/'+job.id+'/finish-uploads',{method:'POST',body:{scanComplete:true,suggestions}});
+        await deleteUploadJob(job.id);
+        return;
+      }catch(error){
+        if(attempt<2)await waitForUploadRetry(attempt);
+      }
+    }
+  }finally{scanningJobs.delete(job.id);}
 }
 async function runUploadJob(id) {
   const job=uploadJobs.get(id);
@@ -2045,14 +2198,18 @@ async function runUploadJob(id) {
         try {await transfer;} catch(error){failure ||= error;}
       }
     };
-    await Promise.all([recognize(),...Array.from({length:Math.min(3,job.files.length)},worker)]);
+    await Promise.all([job.backgroundScan?null:recognize(),...Array.from({length:Math.min(3,job.files.length)},worker)]);
     if(job.cancelled) return;
     if(me?.id!==job.ownerId)throw new Error('Sign in to the original account to resume these uploads.');
     if(failure)throw failure;
-    const result=await api(`/api/cases/${job.id}/finish-uploads`,{method:'POST',body:{suggestions:Object.fromEntries(job.files.map(f=>[f.key,f.document.suggestion]))}});
+    const result=await api(`/api/cases/${job.id}/finish-uploads`,{method:'POST',body:{scanPending:job.backgroundScan,suggestions:Object.fromEntries(job.files.map(f=>[f.key,f.document.suggestion]))}});
     if(!result.case?.uploads?.complete)throw new Error('Uploads have not been confirmed. Retry to finish this case.');
     if(job.submitReview) await api(`/api/cases/${job.id}/submit-review`,{method:'POST',body:{}});
-    await deleteUploadJob(job.id);
+    if(job.backgroundScan){
+      const scan={id:job.id,ownerId:job.ownerId,scanOnly:true,checklist:job.checklist,files:job.files.filter(f=>f.docType==='Other Documents')};
+      await saveUploadJob(scan);
+      void finishScan(scan);
+    }else await deleteUploadJob(job.id);
     uploadJobs.delete(job.id);
     toast(job.submitReview ? `Documents for ${job.ref} submitted to back office for pricing.` : `All Documents uploaded for ${job.ref}. The case reaches operations once payment requirements are met.`);
     void refreshCaseUpdates();
@@ -2073,17 +2230,20 @@ Object.assign(window,{retryUploadJob});
 if(typeof window.addEventListener==='function')window.addEventListener('online',()=>{for(const job of uploadJobs.values())if(job.ownerId===me?.id)void runUploadJob(job.id);});
 
 async function submitCase(nextAction='pay') {
+  if(draft.combined && !await saveStep2())return;
   if (drawerBusy || draft.submitting) return;
   if(draft.preparing)return toast('Finishing page preparation. You can submit as soon as all pages are ready.');
   if (!document.querySelector('#consent').checked) return toast('Please confirm customer consent');
   if (draftMissing().length) return toast('Upload all required documents to continue');
   const finalInput=document.querySelector('#reviewFinalPayment');
   if(finalInput && !finalInput.reportValidity()) return;
+  const paidInput=document.querySelector('#paidNow');
+  if(paidInput && !paidInput.reportValidity())return;
   const intake = draft;
-  const needsQuote=['passport','pf-assistance','ration-card'].includes(services.find(s=>s.id===intake.serviceId)?.slug);
+  const needsQuote=services.find(s=>s.id===intake.serviceId)?.variants.find(v=>v.id===intake.variantId)?.needsQuote;
   if(needsQuote) {intake.paymentMethod='online';nextAction='review';}
   intake.submitting = true;
-  setDrawerBusy('Saving case...');
+  setDrawerBusy(intake.combined?'Preparing files…':'Saving case...');
   try {
     const allowed = new Set(applicableDocuments(services.find(s=>s.id===intake.serviceId)?.variants.find(v=>v.id===intake.variantId)?.documents || [], intake.details).map(doc=>doc.label));
     intake.clientRequestId ||= crypto.randomUUID();
@@ -2091,9 +2251,21 @@ async function submitCase(nextAction='pay') {
     const uploadManifest = files.map(({key,docType,document})=>({key,docType,fileName:document.fileName,mimeType:document.mimeType,size:document.size}));
     // Confirm durable browser storage before creating a case or closing its form.
     await openUploadQueueDB();
-    const created = intake.createdCase || (await api('/api/cases',{method:'POST',body:{...(finalInput?{finalPayment:Math.round(Number(finalInput.value)*100),collectionMethod:intake.paymentMethod || 'online'}:{}),customer:intake.customer,variantId:intake.variantId,details:intake.details,consent:true,clientRequestId:intake.clientRequestId,uploadManifest}})).case;
+    const body={...(finalInput?{finalPayment:Math.round(Number(finalInput.value)*100),collectionMethod:intake.paymentMethod || 'online',paidNow:paidInput?Math.round(Number(paidInput.value)*100):undefined}:{}),customer:intake.customer,variantId:intake.variantId,details:intake.details,consent:true,clientRequestId:intake.clientRequestId,uploadManifest};
+    if(intake.combined){
+      const entry={submission:true,id:'submit:'+intake.clientRequestId,ownerId:me.id,body,files,nextAction,submitReview:needsQuote,cloud:cloudUploads,
+        label:intake.customer.name,checklist:applicableDocuments(services.find(s=>s.id===intake.serviceId)?.variants.find(v=>v.id===intake.variantId)?.documents||[],intake.details),
+        private:Object.keys(intake.details).some(k=>/password/i.test(k))};
+      // Only submitted work is queued. Never persist a PF password in browser storage.
+      if(!entry.private)await saveUploadJob(entry);
+      setDrawerBusy();closeDrawer();
+      void deliverSubmission(entry,true);
+      if(nextAction==='another')void startCase();
+      return;
+    }
+    const created=intake.createdCase||(await api('/api/cases',{method:'POST',body})).case;
     intake.createdCase = created;
-    const job = {id:created.id,ref:created.ref,ownerId:me.id,files,checklist:applicableDocuments(created.variant?.documents || [],intake.details),submitReview:needsQuote,cloud:cloudUploads,state:'queued'};
+    const job = {id:created.id,ref:created.ref,ownerId:me.id,files,backgroundScan:intake.pro && files.some(f=>f.document.scan && !f.document.suggestion),checklist:applicableDocuments(created.variant?.documents || [],intake.details),submitReview:needsQuote,cloud:cloudUploads,state:'queued'};
     await saveUploadJob(job);
     uploadJobs.set(job.id,job);
     setDrawerBusy(); closeDrawer();
@@ -2117,15 +2289,27 @@ async function submitCase(nextAction='pay') {
   } finally {intake.submitting=false;setDrawerBusy();}
 }
 
+// Paint the known reference immediately. Only server-confirmed data enables actions.
+function openingPanel(title,reference){
+  closeDrawer();
+  document.body.insertAdjacentHTML('beforeend',`<div class="drawer" id="drawer"><div class="panel"><header class="drawer-head"><h2>${h(title)}</h2><button class="quiet" onclick="closeDrawer()">Close</button></header><p>${h(reference||'')}</p><p role="status">Loading latest details…</p></div></div>`);
+  return document.querySelector('#drawer');
+}
 async function openCase(caseId) {
   if (drawerBusy) return;
+  const row=cases.find(c=>c.id===caseId);
+  const panel=openingPanel(row?.service?.name||'Application',row?.ref);
   try {
     const data = await api(`/api/cases/${caseId}`);
+    if(!panel.isConnected)return;
+    closeDrawer();
     selectedCase = data;
     void markCaseUpdatesRead(caseId);
     document.body.insertAdjacentHTML('beforeend', `<div class="drawer" id="drawer"><div class="panel case-panel">${caseDetail(data.case, data.documents, data.notes)}</div></div>`);
+    if(me.publicCustomer)history.replaceState(null,'','/customer?case='+encodeURIComponent(caseId));
+    else expandWorkspace(document.querySelector('#drawer'));
     startChatPolling();
-  } catch (error) { toast(error.message); }
+  } catch (error) { if(panel?.isConnected)closeDrawer();toast(error.message); }
 }
 
 function groupedDocumentCards(requirements, card) {
@@ -2157,13 +2341,15 @@ function documentChecklist(item, documents) {
   const reupload = item.reupload || {};
   const targets=applicableDocuments(item.variant.documents || [],item.details || {});
   const groups=active.some(d=>d.doc_type==='Other Documents')?[{label:'Other Documents'},...targets]:targets;
-  return groupedDocumentCards(groups, requirement => {
-    const uploaded = active.filter(document => document.doc_type === requirement.label);
+  const scanNotice=['admin','backoffice'].includes(me?.role) && ['pending','review'].includes(item.scanStatus)
+    ? '<p role="status">Check the compiled pages against the checklist. '+(item.scanStatus==='pending'?'Document identification is pending.':'Some pages need manual identification.')+'</p>':'';
+  return scanNotice+groupedDocumentCards(groups, requirement => {
+    const uploaded = active.filter(document => document.doc_type === requirement.label || document.id===requirement.sourceId);
     const combined=uploaded.length>1 && !['Other Documents','Received Document'].includes(requirement.label);
     const requested = reupload.pending && reupload.requestedTypes?.includes(requirement.label);
     const pending = uploaded.some(doc => reupload.pendingDocumentIds?.includes(doc.id));
     const submitted = uploaded.some(doc => reupload.submittedDocumentIds?.includes(doc.id) || (!reupload.pending && doc.version > 1 && !item.compiledIds?.includes(doc.id)));
-    const editable = requirement.label!=='Other Documents' && !['Closed','Delivered','Cancelled'].includes(item.status);
+    const editable = (!me?.publicCustomer || (!item.reupload?.pending && !uploaded.length || requested)) && requirement.label!=='Other Documents' && !['Closed','Delivered','Cancelled'].includes(item.status);
     const highlight = pending ? 'doc-reuploaded-pending' : requested ? 'doc-reupload-requested' : submitted ? 'doc-reuploaded-submitted' : '';
     return `<div class="doc ${highlight}"><span><strong>${h(requirement.displayLabel || requirement.label)}</strong>${requirement.note ? `<small>${h(requirement.note)}</small>` : ''}${documentTemplateLink(requirement)}${highlightedDocumentNotes(requirement)}<small>${uploaded.length ? `${uploaded.length} files uploaded` : requirement.required ? 'Required document missing' : 'Optional supporting document'}</small>${requested && !pending ? '<span class="reupload-tag is-requested">Reupload requested</span>' : ''}${statusBadge(uploaded.length ? 'Uploaded' : requirement.required ? 'Missing' : 'Optional')}${combined?`<span class="doc-actions"><a href="${h(uploaded[0].download_url)}?combined=1" target="_blank" rel="noopener">Download combined PDF</a></span>`:''}${uploaded.map((doc,index) => {
       const isPending = reupload.pendingDocumentIds?.includes(doc.id);
@@ -2388,17 +2574,24 @@ function receivedDocumentPanel(item, documents) {
   const submitted = isCompletedCase(item);
   if (document && !isOperations && !submitted) return '';
   if (!document && !canUpload) return '';
-  return `<section class="detail-section received-document"><div class="panel-title"><div><h3>Completed ${h(item.service.name)} application document</h3><p>Upload the completed document received for this request.</p></div></div>
+  return `<section class="detail-section received-document"><div class="panel-title"><div><h3>${canUpload?'Application Completed &amp; Upload Documents':'Completed '+h(item.service.name)+' application document'}</h3><small>${h(item.ref)} · ${h(item.service.name)}</small><p>Upload the completed document received for this request.</p></div></div>
     <div class="doc"><span><strong>${h(document?.file_name || 'No received document uploaded')}</strong><small>${document ? `Uploaded version ${document.version}` : 'Upload the received PDF, JPG, or PNG.'}</small>${document ? statusBadge(submitted ? 'Submitted' : 'Uploaded') + documentActions(item, document) : statusBadge('Pending')}</span>
-    ${submitted && isOperations && item.publicCustomerContact && item.received_document ? `<span class="file-action"><button class="primary" onclick="prepareWhatsAppDocument('${item.id}',this)">Send via WhatsApp</button><small>To +${h(item.publicCustomerContact.number)}. Confirm sending in WhatsApp.</small></span>` : ''}${canUpload ? `<span class="file-action">${document ? 'Replace received document' : 'Upload received document'}${uploadControls(encodeURIComponent('Received Document'), item.id)}${document ? `<button class="primary complete-case" onclick="submitReceivedDocument('${item.id}',this)">Complete application</button>` : ''}</span>` : ''}</div></section>`;
+    ${submitted && isOperations && item.publicCustomerContact && item.received_document ? `<span class="file-action"><button class="primary" onclick="prepareWhatsAppDocument('${item.id}',this)">Send via WhatsApp</button><small>To +${h(item.publicCustomerContact.number)}. Confirm sending in WhatsApp.</small></span>` : ''}${canUpload ? `<span class="file-action">${document ? 'Replace received document' : 'Upload received document'}${uploadControls(encodeURIComponent('Received Document'), item.id)}${document ? `<button class="primary complete-case" onclick="submitReceivedDocument('${item.id}',this)">Confirm upload</button>` : ''}</span>` : ''}</div></section>`;
 }
 
+function collectionFields(total){
+  const value=(total/100).toFixed(2);
+  return `<label>Payment method<select name="gateway"><option value="cash">Pay in cash</option><option value="other_qr">Paid to Other QR</option></select></label>
+    <label>Collection<select name="sizeChoice" onchange="chooseSize(this.form)"><option value="full">Full</option><option value="partial">Partial</option></select></label>
+    <label>Amount paid now<input readonly name="amount" type="number" required min="0.01" step="0.01" max="${value}" value="${value}" oninput="this.form.querySelector('output').value=(Number(this.max)-Number(this.value)).toFixed(2)"></label>
+    Balance ₹<output>0.00</output><button class="primary">Record payment</button>`;
+}
 function cashCasePanel(item) {
   const state=item.cashPayment,canRecord=me.cashPaymentsAllowed && me.id===item.sales?.id;
   const completed=isCompletedCase(item);
-  return `<section class="detail-section cash-case-panel"><h3>Cash and balance payments</h3><dl class="cash-payment-totals"><div><dt>Total payable</dt><dd>${money(state.total)}</dd></div><div><dt>Amount paid / recorded</dt><dd>${money(state.recordedPaid)}</dd></div><div><dt>Confirmed amount</dt><dd>${money(state.confirmedPaid)}</dd></div>${state.awaitingVerification?`<div><dt>Awaiting admin confirmation</dt><dd>${money(state.awaitingVerification)}</dd></div>`:''}<div><dt>Pending amount to confirm</dt><dd>${money(state.pendingAmount)}</dd></div><div><dt>Remaining amount to pay</dt><dd>${money(state.amountToPay)}</dd></div></dl>
+  return `<section class="detail-section cash-case-panel"><h3>Cash and balance payments</h3>${item.adminPaymentApproval?.deferred&&!state.recordedPaid?`<p>Full payment pending · Balance due ${money(state.total)}</p><a href="/api/cases/${item.id}/balance-statement">Balance statement (PDF)</a>`:''}<dl class="cash-payment-totals"><div><dt>Total payable</dt><dd>${money(state.total)}</dd></div><div><dt>Amount paid / recorded</dt><dd>${money(state.recordedPaid)}</dd></div><div><dt>Confirmed amount</dt><dd>${money(state.confirmedPaid)}</dd></div>${state.awaitingVerification?`<div><dt>Awaiting admin confirmation</dt><dd>${money(state.awaitingVerification)}</dd></div>`:''}<div><dt>Pending amount to confirm</dt><dd>${money(state.pendingAmount)}</dd></div><div><dt>Remaining amount to pay</dt><dd>${money(state.amountToPay)}</dd></div></dl>
     ${!state.releaseAllowed?`<div class="cash-document-lock" role="status"><strong>${completed?'Pay the pending amount to receive the document':'Completed document remains locked until full payment'}</strong><p>${state.amountToPay?`Pay ${money(state.amountToPay)} by cash or UPI. `:''}${state.awaitingVerification?`${money(state.awaitingVerification)} is awaiting admin confirmation. `:''}The document becomes available after full payment.</p></div>`:'<p class="cash-payment-success">Full payment confirmed. Completed documents are available once submitted by backoffice.</p>'}
-    ${canRecord && state.amountToPay>0 && item.status!=='Cancelled'?`<form class="cash-balance-form" data-request-id="${crypto.randomUUID()}" onsubmit="recordCashBalance(event,'${item.id}')"><label>Cash amount paid (₹)<input name="amount" type="number" required min="0.01" step="0.01" max="${(state.amountToPay/100).toFixed(2)}" value="${(state.amountToPay/100).toFixed(2)}"></label><button class="primary">Record cash payment</button></form><button class="cash-upi-button" onclick="pay('${item.id}')">Pay ${money(state.amountToPay)} online with UPI</button>`:''}
+    ${canRecord && state.amountToPay>0 && item.status!=='Cancelled'?`<form class="cash-balance-form" data-request-id="${crypto.randomUUID()}" onsubmit="recordCashBalance(event,'${item.id}')">${proAccount()?collectionFields(state.amountToPay):`<label>Cash amount paid (₹)<input name="amount" type="number" required min="0.01" step="0.01" max="${(state.amountToPay/100).toFixed(2)}" value="${(state.amountToPay/100).toFixed(2)}"></label><button class="primary">Record cash payment</button>`}</form><button class="cash-upi-button" onclick="pay('${item.id}')">Pay ${money(state.amountToPay)} online with UPI</button>`:''}
     <h4>Payment history</h4><div class="cash-receipts">${(item.cashReceipts || []).map(p=>`<div><span><strong>${h(p.method)} · ${money(p.amount)}</strong><small>${dateTime(p.created_at)} · ${h(p.status==='PAID'?(p.method==='Cash'?'Paid in cash':'Confirmed'):p.status==='AWAITING_VERIFICATION'?'Awaiting admin confirmation':p.status)}</small></span>${['admin','sales'].includes(me.role)?`<button class="quiet" onclick="showPayment('${p.id}')">${me.role==='admin' && p.status==='AWAITING_VERIFICATION'?'Review / confirm':'View'}</button>`:''}</div>`).join('') || '<p>No payments recorded.</p>'}</div></section>`;
 }
 async function recordCashBalance(event,caseId) {
@@ -2406,20 +2599,20 @@ async function recordCashBalance(event,caseId) {
   const form=event.target,amount=Math.round(Number(form.elements.amount.value)*100),requestId=form.dataset.requestId;
   setDrawerBusy('Recording payment…');
   try {
-    await api(`/api/cases/${caseId}/cash-payment`,{method:'POST',body:{amount,requestId}});
+    await api(`/api/cases/${caseId}/cash-payment`,{method:'POST',body:{amount,requestId,expectedBalance:Math.round(Number(form.elements.amount.max)*100),gateway:form.elements.gateway?.value || 'cash'}});
     setDrawerBusy();closeDrawer();await openCase(caseId);void refreshCaseUpdates();
     toast('Cash payment recorded. Admin confirmation is required to release the final document.');
   } catch(error) {toast(error.message);} finally {setDrawerBusy();}
 }
 function cashReceiptHTML(p) {
   const otherQR=p.gateway==='other_qr';
-  return `<div class="cash-receipt-layout"><div class="drawer-head"><div><p class="eyebrow">${otherQR?'Paid to Other QR':'Cash payment'}</p><h2>${money(p.amount)}</h2><p>${h(p.customer_name)} · ${h(p.case_ref)}</p></div><button class="quiet" onclick="closeDrawer()">Close</button></div><section class="detail-section"><h3>${p.status==='PAID'?(otherQR?'Paid to Other QR':'Paid in cash'):p.status==='AWAITING_VERIFICATION'?'Awaiting admin confirmation':h(p.status)}</h3><p>Payment recorded for ${h(p.service_name)}. Confirm only money actually received. The completed document is released after the entire balance is confirmed.</p><p>Recorded: ${dateTime(p.created_at)}</p>${p.verified_at?`<p>Confirmed: ${dateTime(p.verified_at)}</p>`:''}${me.role==='admin' && p.status==='AWAITING_VERIFICATION'?`<button class="primary" onclick="paymentAction('verify',{})">Confirm cash received</button><form class="cash-balance-form" onsubmit="rejectCashReceipt(event)"><label>Reason to reject<input name="notes" required maxlength="1000"></label><button>Reject cash entry</button></form>`:''}${p.status==='PAID'?'<button onclick="downloadReceipt()">Download receipt</button>':''}<button class="quiet" onclick="closeDrawer();openCase('${p.case_id}')">Return to case / balance</button></section></div>`;
+  return `<div class="cash-receipt-layout"><div class="drawer-head"><div><p class="eyebrow">${otherQR?'Paid to Other QR':'Cash payment'}</p><h2>${money(p.amount)}</h2><p>${h(p.customer_name)} · ${h(p.case_ref)}</p></div><button class="quiet" onclick="closeDrawer()">Close</button></div><section class="detail-section"><h3>${p.status==='PAID'?(otherQR?'Paid to Other QR':'Paid in cash'):p.status==='AWAITING_VERIFICATION'?'Awaiting admin confirmation':h(p.status)}</h3><p>Payment recorded for ${h(p.service_name)}. Confirm only money actually received. The completed document is released after the entire balance is confirmed.</p><p>Recorded: ${dateTime(p.created_at)}</p>${p.verified_at?`<p>Confirmed: ${dateTime(p.verified_at)}</p>`:''}${me.role==='admin' && p.status==='AWAITING_VERIFICATION'?`<button class="primary" onclick="paymentAction('verify',{})">Confirm payment received</button><form class="cash-balance-form" onsubmit="rejectCashReceipt(event)"><label>Reason to reject<input name="notes" required maxlength="1000"></label><button>Reject collection</button></form>`:''}${p.status==='PAID'?'<button onclick="downloadReceipt()">Download receipt</button>':''}<button class="quiet" onclick="closeDrawer();openCase('${p.case_id}')">Return to case / balance</button></section></div>`;
 }
 function rejectCashReceipt(event) {event.preventDefault();return paymentAction('reject',{notes:event.target.elements.notes.value});}
-const isQuoteService=item=>['passport','pf-assistance','ration-card'].includes(item.service?.slug) || ['Passport','PF Working (Provident Fund)','Ration Card'].includes(item.service?.name);
+const isQuoteService=item=>['other-services','passport','pf-assistance','ration-card'].includes(item.service?.slug) || ['Passport','PF Working (Provident Fund)','Ration Card'].includes(item.service?.name);
 function renderQuotes() {
   const rows=cases.filter(item=>isQuoteService(item) && item.quote && !canProcessCase(item) && !['Cancelled','Deleted'].includes(item.status));
-  return `${pageHead(navLabels.quotes,me.role==='sales' ? 'Track document review and open the payment request after back office confirms the request price.' : 'Review Passport, PF Working and Ration Card documents, then send the final price to sales.')}<div class="table-shell">${rows.length ? caseTable(rows) : empty('No requests awaiting review or quoted payment.')}</div>`;
+  return `${pageHead(navLabels.quotes,me.role==='sales' ? 'Track document review and open the payment request after back office confirms the request price.' : 'Review Other Services, Passport, PF Working and Ration Card documents, then send the final price to sales.')}<div class="table-shell">${rows.length ? caseTable(rows) : empty('No requests awaiting review or quoted payment.')}</div>`;
 }
 function intakeRecoveryPanel(item) {
   if(!['sales','admin'].includes(me.role) || !item.uploads || item.uploads.complete) return '';
@@ -2453,13 +2646,13 @@ let chatSending = false;
 let chatRevision = 0;
 function caseChatMessages(item,notes) {
   const remarks=notes.filter(note=>{try{return ['backoffice_remark','case_message'].includes(JSON.parse(note.next_action || '{}').type);}catch{return false;}});
-  const messages=remarks.map(note=>({...note}));
+  const messages=notes.filter(n=>remarks.includes(n)||n.new_status==='Correction Required'&&n.old_status!==n.new_status).map(note=>({...note}));
   if(item.quote?.reason) messages.push({note:item.quote.reason,actor_id:item.quote.reviewedBy,actor:notes.find(note=>note.actor_id===item.quote.reviewedBy)?.actor || 'Back office',created_at:item.quote.reviewedAt || item.quote.submittedAt,pricing:true});
   messages.sort((a,b)=>String(a.created_at || '').localeCompare(String(b.created_at || '')));
   return messages.map(note=>`<article class="chat-message ${note.actor_id && note.actor_id===me.id?'chat-outgoing':'chat-incoming'}"><strong data-language-preserve>${h(note.actor)}</strong>${note.pricing?'<small>Pricing remarks</small>':''}<p class="chat-message-text" dir="auto">${h(note.note)}</p><small data-language-preserve>${dateTime(note.created_at)}</small></article>`).join('') || '<p class="muted">No messages yet.</p>';
 }
 function backofficeRemarks(item,notes) {
-  return `<section class="detail-section backoffice-remarks"><h3>Case chat</h3><p>Messages between sales, back office and admin.</p><div class="case-chat" role="log" aria-live="polite" aria-relevant="additions" aria-label="Case messages">${caseChatMessages(item,notes)}</div>${['admin','backoffice','sales'].includes(me.role) && item.quote?.submittedAt && !['Cancelled','Rejected'].includes(item.status) ? `<form class="quote-review-form chat-compose" onsubmit="saveBackofficeRemark(event,'${item.id}')"><label>Message<textarea name="remark" required maxlength="2000" rows="2" placeholder="Type a message"></textarea></label><button class="primary">Send message</button><p class="chat-compose-result" role="status" aria-live="polite"></p></form>` : ''}</section>`;
+  return `<section class="detail-section backoffice-remarks"><h3>Case chat</h3><p>Messages are visible to participants in this case.</p><div class="case-chat" role="log" aria-live="polite" aria-relevant="additions" aria-label="Case messages">${caseChatMessages(item,notes)}</div>${['admin','backoffice','sales'].includes(me.role) && (item.customerIntake || item.quote?.submittedAt) && item.status!=='Cancelled' ? `<form class="quote-review-form chat-compose" onsubmit="saveBackofficeRemark(event,'${item.id}')"><label>Message<textarea name="remark" required maxlength="2000" rows="2" placeholder="Type a message"></textarea></label><button class="primary">Send message</button><p class="chat-compose-result" role="status" aria-live="polite"></p></form>` : ''}</section>`;
 }
 function updateChatMessages(scrollToLatest=false) {
   const log=document.querySelector('#drawer .case-chat');
@@ -2496,12 +2689,12 @@ async function saveBackofficeRemark(event,caseId) {
   const userId=me?.id,button=form.querySelector('button'),result=form.querySelector('.chat-compose-result');
   chatSending=true;button.disabled=true;input.readOnly=true;result.textContent='Sending...';
   try {
-    const saved=await api(`/api/cases/${caseId}/remark`,{method:'POST',body:{remark,chatOnly:true}});
+    const saved=await api(`/api/cases/${caseId}/remark`,{method:'POST',body:{remark,chatOnly:true,messageId:form.messageKey ||= crypto.randomUUID()}});
     if(me?.id!==userId || selectedCase?.case.id!==caseId) return;
     chatRevision++;
     if(!selectedCase.notes.some(note=>note.id===saved.note.id)) selectedCase.notes.push(saved.note);
     updateChatMessages(true);
-    input.value='';result.textContent='Message sent.';
+    delete form.messageKey;input.value='';result.textContent='Message sent.';
   } catch(error) {result.textContent=error.message;}
   finally {chatSending=false;button.disabled=false;input.readOnly=false;if(form.isConnected) input.focus();}
 }
@@ -2525,6 +2718,7 @@ async function sendCaseQuote(event,caseId) {
 }
 Object.assign(window,{submitQuoteReview,sendCaseQuote});
 function casePaymentCard(item) {
+  if(item.quote?.custom && item.quote.state!=='accepted')return '';
   if(item.quote && !item.quote.amount) return quoteReviewPanel(item);
 
   if(item.cashPayment) return cashCasePanel(item);
@@ -2640,6 +2834,7 @@ function governmentTrackingPanel(item) {
   if(provider==='aaplesarkar')fields=`<label>Application portal<select name="trackingMethod" onchange="switchGovernmentTrackingMethod(this)"><option value="aaplesarkar" ${manual?'':'selected'}>Aaple Sarkar application</option><option value="manual" ${manual?'selected':''}>Other portal / manual check</option></select></label><div class="form-grid" data-tracking-fields="aaplesarkar" ${manual?'hidden':''}><label>Aaple Sarkar service<select name="portalServiceId" ${manual?'disabled':''}>${(capability.portalServices || []).map(option=>`<option value="${h(option.id)}" ${tracking?.portalServiceId===option.id?'selected':''}>${h(option.label)}</option>`).join('')}</select></label><label>Application ID<input name="applicationId" required maxlength="80" value="${h(tracking?.applicationId || '')}" ${manual?'disabled':''}></label></div><div data-tracking-fields="manual" ${manual?'':'hidden'}>${referenceField.replace('name="applicationReference"',`name="applicationReference" ${manual?'':'disabled'}`)}</div>`;
   const verifiedAt=tracking?.lastVerifiedAt || tracking?.lastCheckedAt;
   return `<section class="detail-section government-tracking"><div class="panel-title government-tracking-heading"><div><h3>Government application status</h3>${trackingAvailability(capability,manual)}</div>${portal?`<a class="official-tracker-link" href="${h(portal)}" target="_blank" rel="noopener noreferrer">Official tracker <span aria-hidden="true">↗</span></a>`:''}</div>
+    <p>${h(item.official_reference||tracking?.applicationReference||'Awaiting application number')}</p>
     <div class="government-tracking-overview"><div class="review"><div><span>Latest confirmed status</span><strong data-language-preserve>${h(tracking?.status || 'Not checked yet')}</strong></div><div><span>Last confirmed check</span><strong>${verifiedAt?dateTime(verifiedAt):'Not checked yet'}</strong></div><div><span>Automatic checks</span><strong>${manual?'Manual check required':tracking?.enabled?(tracking.lastError?.code==='manual_required'?'Staff attention needed':tracking.automaticChecksConfigured?'Enabled':'Awaiting activation'):'Paused'}</strong></div></div>
     ${tracking?.statusSource==='staff'?'<p class="muted">This status was recorded by staff after a manual portal check.</p>':''}
     ${tracking?.enabled && !tracking.automaticChecksConfigured?`<p class="muted">Automatic checks need server setup.${editable?' Staff can use Check now in the meantime.':''}</p>`:''}
@@ -2697,20 +2892,22 @@ async function checkGovernmentTracking(caseId,button) {
 }
 Object.assign(window,{saveGovernmentTracking,checkGovernmentTracking});
 function caseDetail(item, documents, notes) {
-  const intakeDetails = Object.entries(item.details || {}).filter(([, value]) => value).map(([label, value]) => `<div><span>${h(label)}</span><strong${label === 'Password' ? ' class="pf-password-value"' : ''}>${h(value)}</strong>${label === 'Password' && (me.role === 'admin' || (me.role === 'backoffice' && item.backoffice?.id === me.id)) ? `<button type="button" class="quiet" onclick="togglePFPassword('${item.id}',this)">Show password</button>` : ''}</div>`).join('');
+  const intakeDetails = Object.entries(item.details || {}).filter(([, value]) => value).map(([label, value]) => `<div><span>${h(label)}</span><strong${label === 'Password' ? ' class="pf-password-value"' : ''}>${h(value)}</strong>${label === 'Password' && (me.role === 'admin' && !item.proIntake || (me.role === 'backoffice' && item.backoffice?.id === me.id)) ? `<button type="button" class="quiet" onclick="togglePFPassword('${item.id}',this)">Show password</button>` : ''}</div>`).join('');
   const priced = item.amounts.total > 0;
   return `<div class="drawer-head"><div><p class="eyebrow">${h(item.ref)}</p><h2 data-language-preserve>${h(item.customer.name)}</h2><p>${h(item.service.name)} · ${h(item.variant.name)}</p></div><div class="intake-header-actions">${languageToggle()}<button class="quiet" onclick="closeDrawer()">Close</button></div></div>
     ${item.publicCustomerContact ? '<p class="badge neutral">Customer</p>' : ''}${item.syntheticTest ? '<aside class="correction-notice"><strong>Synthetic acceptance test</strong><p>No real money has been received. Do not pay or submit this test case to a government portal.</p></aside>' : ''}
     <div class="case-summary"><div><span>Status</span>${statusBadge(item.status)}</div><div><span>Payment</span>${casePaymentBadge(item)}</div><div><span>${priced ? 'Total' : 'Price'}</span><strong>${priced ? money(item.amounts.total) : 'To be confirmed'}</strong></div><div><span>Working Person</span><strong data-language-preserve>${h(item.backoffice?.name || 'Unassigned')}</strong></div></div>
+    ${me.publicCustomer?customerMilestones(item,notes):''}
+    ${enquiryPanel(item)}
     ${serviceTimeline(item.service)}
     ${governmentTrackingPanel(item)}
     ${adminApprovalPanel(item)}
     ${intakeDetails ? `<section class="detail-section"><div class="panel-title"><div><h3>Application details</h3><p>Information collected for this service request.</p></div></div><div class="review">${intakeDetails}</div></section>` : ''}
     ${item.status === 'Correction Required' ? `<section class="correction-notice"><strong>Documents Pending - returned to sales for correction</strong><p>${h(notes.filter(note => note.new_status === 'Correction Required').at(-1)?.note || 'Review the case timeline and update the requested documents.')}</p></section>` : ''}
     ${item.status === 'Rejected' ? `<section class="correction-notice"><strong>Application Rejected</strong><p>${h(notes.filter(note=>note.new_status==='Rejected').at(-1)?.note || 'Review the rejection reason in the case timeline.')}</p></section>` : ''}
-    ${item.quote?.amount ? `<section class="detail-section"><h3><span>Back-office quote</span>: ${money(item.quote.amount)}</h3>${['sales','admin'].includes(me.role) && !isPaymentSettled(item) ? `<a href="/?pay=${encodeURIComponent(item.id)}">Open payment link</a>` : ''}</section>` : ''}
+    ${item.quote?.amount && !item.quote.custom ? `<section class="detail-section"><h3><span>Back-office quote</span>: ${money(item.quote.amount)}</h3>${['sales','admin'].includes(me.role) && !isPaymentSettled(item) ? `<a href="/?pay=${encodeURIComponent(item.id)}">Open payment link</a>` : ''}</section>` : ''}
     ${casePaymentCard(item)}
-    ${item.quote ? backofficeRemarks(item,notes) : ''}
+    ${item.quote || item.customerIntake ? backofficeRemarks(item,notes) : ''}
     <section class="detail-section"><div class="panel-title"><div><h3>Documents</h3><p>Upload every required document before moving the case forward.</p></div><div class="document-section-actions">${canRequestReupload(item)?'<button type="button" class="request-reupload-button" onclick="showCaseReuploadRequest()">Request reupload</button>':''}${['backoffice','admin'].includes(me.role) ? `<button onclick="downloadCaseFiles('${item.id}',this)">Download all files</button>` : ''}</div></div>${caseReuploadForm(item)}<div class="upload-list">${documentChecklist(item, documents)}</div>${reuploadSubmissionPanel(item)}</section>
     ${receivedDocumentPanel(item, documents)}
     <section class="detail-section"><div class="panel-title"><div><h3>Timeline</h3><p>Recorded status changes and internal notes.</p></div></div><div class="timeline">${notes.length ? notes.map(note => `<div><i></i><span><strong>${h(statusLabel(note.new_status))}</strong><p>${h(note.note || 'Status updated')}</p><small>${h(note.actor)} · ${dateTime(note.created_at)}</small></span></div>`).join('') : empty('No updates yet.')}</div></section>
@@ -2854,7 +3051,7 @@ async function uploadCaseDocument(caseId, encodedType, input) {
 }
 
 async function claim(caseId) { try { await api(`/api/cases/${caseId}/claim`, { method:'POST' }); closeDrawer(); await load(); openCase(caseId); toast('Case accepted. Your name is now visible to sales.'); } catch (error) { toast(error.message); } }
-async function submitReceivedDocument(caseId, button) { try { button.disabled = true; button.textContent = 'Submitting...'; await api(`/api/cases/${caseId}/submit-received-document`, { method:'POST' }); closeDrawer(); await load(); setView('completed'); toast('Application complete. The document is ready.'); const item=cases.find(c=>c.id===caseId);if(item?.publicCustomerContact) await openCase(caseId); } catch (error) { button.disabled = false; button.textContent = 'Submit'; toast(error.message); } }
+async function submitReceivedDocument(caseId, button) { if(!confirm('Confirm this final document belongs to '+selectedCase.case.ref+' — '+selectedCase.case.customer.name+'?'))return; try { button.disabled = true; button.textContent = 'Submitting...'; await api(`/api/cases/${caseId}/submit-received-document`, { method:'POST' }); closeDrawer(); await load(); setView('completed'); toast('Application complete. The document is ready.'); const item=cases.find(c=>c.id===caseId);if(item?.publicCustomerContact) await openCase(caseId); } catch (error) { button.disabled = false; button.textContent = 'Submit'; toast(error.message); } }
 function renderSavedCase(result) {
   if (!result.case.reupload && selectedCase?.case.id===result.case.id && !selectedCase.case.reupload?.pending && selectedCase.case.reupload) result.case={...result.case,reupload:selectedCase.case.reupload};
   cases=cases.map(item=>item.id===result.case.id?result.case:item);
@@ -2894,7 +3091,13 @@ function closeDrawer() {
   clearTimeout(paymentStatusTimer);paymentStatusGeneration++;
   intakeLanguageObserver?.disconnect();
   closeDocumentPreview();
-  document.querySelector('#drawer')?.remove();
+  const active=document.querySelector('#drawer');
+  if(active?.classList?.contains('plan-work')){
+    active.parentElement.classList.remove('working');
+    window.scrollTo(0,Number(active.dataset.returnY||0));
+  }
+  if(active?.querySelector?.('.case-panel') && me?.publicCustomer)history.replaceState(null,'','/customer');
+  active?.remove();
   document.body?.classList?.remove('payment-open');
 }
 async function connectGoogleSheets() { try { location.href = (await api('/api/google/oauth/start')).authorizationUrl; } catch (error) { toast(error.message); } }
@@ -2965,27 +3168,51 @@ async function saveIntakeVersion(event){
   finally{version.disabled=button.disabled=false;}
 }
 window.saveIntakeVersion=saveIntakeVersion;
+function rateRows(person){
+  const pro=person.intakeVersion!=='beginner' && person.id!=='pricing_independent';
+  const rows=pricingData.prices.filter(p=>IntakeRules.availableVariant(p.service_slug,p.variant_name,pro));
+  return pro?rows
+    .sort((a,b)=>IntakeRules.rank(a.service_slug)-IntakeRules.rank(b.service_slug) ||
+      IntakeRules.optionRank(a.service_slug,a.variant_name)-IntakeRules.optionRank(b.service_slug,b.variant_name)):rows;
+}
+window.printRates=()=>{
+  const person=pricingData.salespeople.find(p=>p.id===pricingSalesId);
+  if(me?.role!=='admin' || !person || person.intakeVersion!=='pro' || person.id==='pricing_independent')return;
+  const rows=rateRows(person).map(p=>{
+    const custom=pricingData.overrides.find(o=>o.sales_user_id===person.id && o.variant_id===p.variant_id);
+    const value=custom?.price ?? p.price;
+    const quoted=['pf-assistance','ration-card'].includes(p.service_slug) || p.service_slug==='passport' && p.variant_name==='Application';
+    const row=(label,amount)=>`<tr><td>${h(p.service_name)}<br>${h(IntakeRules.names[p.service_slug])}</td><td>${h(label)}</td><td>${quoted?'Back office quote':amount>0?'₹ '+(amount/100).toFixed(2):'Not configured'}</td></tr>`;
+    return p.service_slug==='income-certificate'?row('With Talathi Report',value)+row('Without Talathi Report',pricingData.noReportPrices?.[person.id]):row(p.variant_name,value);
+  }).join('');
+  const win=window.open('','_blank');
+  if(!win)return toast('Allow pop-ups to print the rate card.');
+  win.document.write(`<!doctype html><meta charset="utf-8"><title>Success Online Rate Card</title><style>body{font:14px system-ui;color:#142e42}table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:6px;border-bottom:1px solid #bbc9cf}tr{break-inside:avoid}td:last-child{white-space:nowrap}thead{display:table-header-group}</style><h1>Success Online Rate Card</h1><h2>${h(person.name)}</h2><table><thead><tr><th>Service</th><th>Variant</th><th>Price (INR)</th></tr></thead><tbody>${rows}</tbody></table>`);
+  win.document.close();
+  win.document.fonts.ready.then(()=>win.print());
+};
 function renderPricing() {
   if (me.role !== 'admin') return empty('Admin access required.');
   const head = pageHead(navLabels.pricing,'View and update service prices for salespeople and independent customers.');
   if (pricingError) return `${head}<section class="analytics-panel"><p role="alert">Could not load pricing: ${h(pricingError)}</p><button class="primary" onclick="loadPricing()">Retry</button></section>`;
   if (!pricingData) return head + empty('Loading pricing...');
   const selected = pricingData.salespeople.find(person => person.id === pricingSalesId);
-  return `${head}<section class="analytics-panel pricing-panel"><label class="pricing-salesperson">Salesperson or customer group<select id="pricingSalesperson" onchange="selectPricingSalesperson(this.value)"><option value="">Choose a salesperson or customer group...</option>${pricingData.salespeople.map(person=>`<option value="${h(person.id)}" ${person.id===pricingSalesId?'selected':''}>${h(person.name)}${person.username?' ('+h(person.username)+')':''}${person.active?'':' - Inactive'}</option>`).join('')}</select></label>${selected?versionPicker(selected):''}</section>${selected?`<section class="pricing-grid" aria-label="Service prices for ${h(selected.name)}">${pricingData.prices.filter(price=>!['Passport','PF Working (Provident Fund)','Ration Card'].includes(price.service_name)).filter((price,index,prices)=>!['Food License','Caste Validity Certificate','Gazette'].includes(price.service_name) || prices.findIndex(other=>other.service_name===price.service_name)===index).map(price=>renderPricingCard(price)).join('')}</section>`:empty(pricingData.salespeople.length?'Choose a salesperson or customer group to edit their service prices.':'Create a sales employee in Employees to set their prices.')}`;
+  return `${head}<section class="analytics-panel pricing-panel"><label class="pricing-salesperson">Salesperson or customer group<select id="pricingSalesperson" onchange="selectPricingSalesperson(this.value)"><option value="">Choose a salesperson or customer group...</option>${pricingData.salespeople.map(person=>`<option value="${h(person.id)}" ${person.id===pricingSalesId?'selected':''}>${h(person.name)}${person.username?' ('+h(person.username)+')':''}${person.active?'':' - Inactive'}</option>`).join('')}</select></label>${selected?versionPicker(selected)+(selected.intakeVersion==='beginner'||selected.id==='pricing_independent'?'':'<button class="primary" onclick="printRates()">Download rate card</button>'):''}</section>${selected?`<section class="pricing-grid" aria-label="Service prices for ${h(selected.name)}">${rateRows(selected).filter(price=>!['pf-assistance','ration-card'].includes(price.service_slug) && !(price.service_slug==='passport' && price.variant_name==='Application')).filter((price,index,prices)=>!['Food License','Caste Validity Certificate','Gazette'].includes(price.service_name) || prices.findIndex(other=>other.service_name===price.service_name)===index).map(price=>renderPricingCard(price)).join('')}</section>`:empty(pricingData.salespeople.length?'Choose a salesperson or customer group to edit their service prices.':'Create a sales employee in Employees to set their prices.')}`;
 }
 const pricingVariants = new Map();
 function renderPricingCard(initial) {
   const grouped=['Food License','Caste Validity Certificate','Gazette'].includes(initial.service_name);
-  const options=pricingData.prices.filter(price=>price.service_name===initial.service_name);
+  const options=grouped?rateRows(pricingData.salespeople.find(p=>p.id===pricingSalesId)).filter(price=>price.service_name===initial.service_name):[];
   const price=grouped ? options.find(price=>price.variant_id===pricingVariants.get(initial.service_name)) || initial : initial;
   const custom=pricingData.overrides.find(item=>item.sales_user_id===pricingSalesId && item.variant_id===price.variant_id);
   if(price.service_slug==='income-certificate') {
     const standard=custom?.price ?? price.price;
-    const without=pricingData.noReportPrices?.[pricingSalesId] ?? standard;
+    const pro=pricingData.salespeople?.find(p=>p.id===pricingSalesId)?.intakeVersion==='pro' && pricingSalesId!=='pricing_independent';
+    const without=pricingData.noReportPrices?.[pricingSalesId] ?? (pro?0:standard);
     const field=(name,label,value)=>`<label>${label} (Rs.)<input type="number" name="${name}" required min="0.01" max="1000000" step="0.01" value="${(value/100).toFixed(2)}"></label>`;
     return `<form class="analytics-panel pricing-card" onsubmit="saveSalespersonPrice(event,'${h(price.variant_id)}')"><h2>Income Certificate Charges</h2>${field('price','Talathi Report Available',standard)}${field('noReportPrice','Talathi Report Not Available',without)}<div class="pricing-actions"><button class="primary" type="submit">Update prices</button></div><small class="pricing-result" role="status"></small></form>`;
   }
-  return `<form class="analytics-panel pricing-card" onsubmit="saveSalespersonPrice(event,'${h(price.variant_id)}')"><h2>${h(price.service_name)}</h2>${grouped?`<label>${price.service_name==='Food License'?'Duration':price.service_name==='Gazette'?'Affidavit charges':'Purpose'}<select name="variant" onchange="selectPricingVariant(this)">${options.map(option=>`<option value="${h(option.variant_id)}" ${option.variant_id===price.variant_id?'selected':''}>${h(option.variant_name)}</option>`).join('')}</select></label>`:`<small>${h(price.variant_name)}</small>`}<label>Current price (Rs.)<input name="price" aria-label="${h(price.service_name)}${grouped?' '+h(price.variant_name):''} price" type="number" min="0.01" max="1000000" step="0.01" value="${((custom?.price ?? price.price)/100).toFixed(2)}" required></label><div class="pricing-actions"><button class="primary" type="submit">Update price</button></div><small class="pricing-result" role="status"></small></form>`;
+  return `<form class="analytics-panel pricing-card" onsubmit="saveSalespersonPrice(event,'${h(price.variant_id)}')"><h2>${h(price.service_name)}</h2>${pricingData.salespeople.find(p=>p.id===pricingSalesId)?.intakeVersion==='pro' && pricingSalesId!=='pricing_independent'?`<small>${h(IntakeRules.names[price.service_slug])}</small>`:''}${grouped?`<label>${price.service_name==='Food License'?'Duration':price.service_name==='Gazette'?'Affidavit charges':'Purpose'}<select name="variant" onchange="selectPricingVariant(this)">${options.map(option=>`<option value="${h(option.variant_id)}" ${option.variant_id===price.variant_id?'selected':''}>${h(option.variant_name)}</option>`).join('')}</select></label>`:`<small>${h(price.variant_name)}</small>`}<label>Current price (Rs.)<input name="price" aria-label="${h(price.service_name)}${grouped?' '+h(price.variant_name):''} price" type="number" min="0.01" max="1000000" step="0.01" value="${((custom?.price ?? price.price)/100).toFixed(2)}" required></label><div class="pricing-actions"><button class="primary" type="submit">Update price</button></div><small class="pricing-result" role="status"></small></form>`;
 }
 function selectPricingVariant(select) {
   const price=pricingData.prices.find(price=>price.variant_id===select.value);
@@ -3063,7 +3290,7 @@ function cashPendingTable() {
   const query=cashPendingSearch.trim().toLowerCase();
   const rows=(cashPendingData?.cases || []).filter(c=>[c.ref,c.customer_name,c.customer_mobile,c.service_name,c.employee_name].join(' ').toLowerCase().includes(query));
   if(!rows.length) return empty(query?'No cash balances match this search.':'No pending cash-plan balances.');
-  return `<table class="table cash-pending-table"><thead><tr><th>Customer / case</th><th>Service</th><th>Total</th><th>Confirmed paid</th><th>Pending amount</th><th>Awaiting confirmation</th><th>Actions</th></tr></thead><tbody>${rows.map(c=>`<tr><td><strong>${h(c.customer_name)}</strong><small>${h(c.ref)}</small><small>${h(c.employee_name)}</small></td><td>${h(c.service_name)}<small>${h(c.case_status)}</small></td><td>${money(c.total)}</td><td>${money(c.confirmed_paid)}</td><td><strong>${money(c.pending_amount)}</strong><small>${money(c.amount_to_pay)} remaining to pay</small></td><td>${money(c.awaiting_verification)}</td><td><div class="cash-pending-actions"><button class="quiet" onclick="openCase('${c.case_id}')">View case / balance</button>${me.role==='admin' && c.review_payment_id?`<button class="primary" onclick="showPayment('${c.review_payment_id}')">Review payment</button>`:''}${me.cashPaymentsAllowed && me.id===c.sales_user_id && c.amount_to_pay>0?`<button onclick="document.querySelector('#pendingCash-${c.case_id}').hidden=false">Pay in cash</button><button class="primary" onclick="pay('${c.case_id}')">Pay ${money(c.amount_to_pay)} with UPI</button><form id="pendingCash-${c.case_id}" class="pending-cash-form" hidden data-request-id="${crypto.randomUUID()}" onsubmit="recordCashFromPending(event,'${c.case_id}')"><label>Cash amount paid (₹)<input name="amount" type="number" required min="0.01" step="0.01" max="${(c.amount_to_pay/100).toFixed(2)}" value="${(c.amount_to_pay/100).toFixed(2)}"></label><button class="primary">Record cash payment</button></form>`:c.amount_to_pay===0?'<small>Waiting for admin confirmation</small>':''}</div></td></tr>`).join('')}</tbody></table>`;
+  return `<table class="table cash-pending-table"><thead><tr><th>Customer / case</th><th>Service</th><th>Total</th><th>Confirmed paid</th><th>Pending amount</th><th>Awaiting confirmation</th><th>Actions</th></tr></thead><tbody>${rows.map(c=>`<tr><td><strong>${h(c.customer_name)}</strong><small>${h(c.ref)}</small><small>${h(c.employee_name)}</small></td><td>${h(c.service_name)}<small>${h(c.case_status)}</small></td><td>${money(c.total)}</td><td>${money(c.confirmed_paid)}</td><td><strong>${money(c.pending_amount)}</strong><small>${money(c.amount_to_pay)} remaining to pay</small></td><td>${money(c.awaiting_verification)}</td><td><div class="cash-pending-actions"><button class="quiet" onclick="openCase('${c.case_id}')">View case / balance</button>${me.role==='admin' && c.review_payment_id?`<button class="primary" onclick="showPayment('${c.review_payment_id}')">Review payment</button>`:''}${me.cashPaymentsAllowed && me.id===c.sales_user_id && c.amount_to_pay>0?`<button onclick="document.querySelector('#pendingCash-${c.case_id}').hidden=false">Pay in cash</button><button class="primary" onclick="pay('${c.case_id}')">Pay ${money(c.amount_to_pay)} with UPI</button><form id="pendingCash-${c.case_id}" class="pending-cash-form" hidden data-request-id="${crypto.randomUUID()}" onsubmit="recordCashFromPending(event,'${c.case_id}')">${proAccount()?collectionFields(c.amount_to_pay):`<label>Cash amount paid (₹)<input name="amount" type="number" required min="0.01" step="0.01" max="${(c.amount_to_pay/100).toFixed(2)}" value="${(c.amount_to_pay/100).toFixed(2)}"></label><button class="primary">Record cash payment</button>`}</form>`:c.amount_to_pay===0?'<small>Waiting for admin confirmation</small>':''}</div></td></tr>`).join('')}</tbody></table>`;
 }
 function filterCashPending(value) {cashPendingSearch=value;document.querySelector('#cashPendingList').innerHTML=cashPendingTable();labelTables();}
 function renderCashPending() {
@@ -3077,7 +3304,7 @@ async function recordCashFromPending(event,caseId) {
   event.preventDefault();if(drawerBusy) return;
   const form=event.target,button=form.querySelector('button');button.disabled=true;
   try {
-    await api(`/api/cases/${caseId}/cash-payment`,{method:'POST',body:{amount:Math.round(Number(form.elements.amount.value)*100),requestId:form.dataset.requestId}});
+    await api(`/api/cases/${caseId}/cash-payment`,{method:'POST',body:{amount:Math.round(Number(form.elements.amount.value)*100),requestId:form.dataset.requestId,gateway:form.elements.gateway?.value || 'cash',expectedBalance:Math.round(Number(form.elements.amount.max)*100)}});
     await loadCashPending();if(view==='payments')render();
     toast('Paid in cash.');
   } catch(error) {toast(error.message);button.disabled=false;}
@@ -3094,9 +3321,10 @@ function paymentCaseRows() {
   return [...cases.values()];
 }
 function paymentTableRow(p) {
-  const payable = batchEligible(p);
+  const cancellingNow=cancelling.has(p.id)||cancelling.has(p.batch_id);
+  const payable = !cancellingNow && batchEligible(p);
   const review = me.role === 'admin' && p.status === 'AWAITING_VERIFICATION' && !p.smsAutoConfirmEnabled;
-  const status = ({PENDING:'Unpaid',INITIATED:'Unpaid',AWAITING_VERIFICATION:'Under review',PAID:p.gateway==='cash'?'Paid in cash':p.gateway==='other_qr'?'Paid to Other QR':'Verified',CANCELLED:'Cancelled checkout',EXPIRED:'Expired checkout',FAILED:'Claim rejected',REFUNDED:'Refunded'})[p.status] || p.status;
+  const status = cancellingNow?'Cancelling…':({PENDING:'Unpaid',INITIATED:'Unpaid',AWAITING_VERIFICATION:'Under review',PAID:p.gateway==='cash'?'Paid in cash':p.gateway==='other_qr'?'Paid to Other QR':'Verified',CANCELLED:'Cancelled checkout',EXPIRED:'Expired checkout',FAILED:'Claim rejected',REFUNDED:'Refunded'})[p.status] || p.status;
   const tone = p.status === 'PAID' ? 'success' : ['PENDING','INITIATED','AWAITING_VERIFICATION','FAILED'].includes(p.status) ? 'warning' : 'neutral';
   return `<tr class="${selectedPaymentCases.has(p.case_id) && payable ? 'payment-row-selected' : ''}">
     <td class="payment-select-cell">${payable ? `<input type="checkbox" data-payment-case="${h(p.case_id)}" aria-label="Select ${h(p.customer_name)} ${h(p.case_ref)}" onchange="selectPaymentCase('${p.case_id}',this.checked)" ${selectedPaymentCases.has(p.case_id)?'checked':''}>` : '<span class="payment-selection-unavailable" aria-label="Selection unavailable">&mdash;</span>'}</td>
@@ -3106,7 +3334,7 @@ function paymentTableRow(p) {
     <td class="payment-method-cell"><span>${h(p.payment_method || 'Not recorded')}</span>${p.transaction_id ? `<small title="UPI transaction reference">${h(p.transaction_id)}</small>` : ''}</td>
     <td class="payment-status-cell"><span class="badge ${tone}">${h(status)}</span></td>
     <td class="payment-owner-cell"><span>${h(p.employee_name)}</span><small>${dateTime(p.created_at)}</small></td>
-    <td class="payment-actions-cell"><div class="payment-row-actions ${review?'has-confirm':''}"><button type="button" class="quiet payment-view-button" onclick="${p.cash_account && !review?`openCase('${p.case_id}')`:`showPayment('${p.id}')`}">${review?'Review':p.cash_account?'Payments / balance':'View'}</button>${review?`<button type="button" class="primary payment-confirm-button" onclick="confirmPaymentFromList('${p.id}',this)" ${confirmingPayments.has(p.id)?'disabled':''}>${confirmingPayments.has(p.id)?'Confirming…':p.gateway==='cash'?'Confirm cash received':'Confirm received'}</button>`:''}${payable ? `<button type="button" class="primary payment-pay-button" onclick="pay('${p.case_id}')">Pay <span aria-hidden="true">&rarr;</span></button>` : ''}</div></td>
+    <td class="payment-actions-cell"><div class="payment-row-actions ${review?'has-confirm':''}"><button type="button" class="quiet payment-view-button" onclick="${p.cash_account && !review?`openCase('${p.case_id}')`:`showPayment('${p.id}')`}">${review?'Review':p.cash_account?'Payments / balance':'View'}</button>${review?`<button type="button" class="primary payment-confirm-button" onclick="confirmPaymentFromList('${p.id}',this)" ${confirmingPayments.has(p.id)?'disabled':''}>${confirmingPayments.has(p.id)?'Confirming…':p.gateway==='cash'?'Confirm payment received':'Confirm received'}</button>`:''}${payable ? `<button type="button" class="primary payment-pay-button" onclick="pay('${p.case_id}')">Pay <span aria-hidden="true">&rarr;</span></button>` : ''}</div></td>
   </tr>`;
 }
 function applyConfirmedPayment(payment) {
@@ -3128,7 +3356,7 @@ async function confirmPaymentFromList(paymentId,button) {
     applyConfirmedPayment(result.payment);
     render();toast('Payment received and confirmed.');
     void refreshCaseUpdates();void refreshPayments();
-  } catch(error) {toast(error.message);if(button?.isConnected) {button.disabled=false;button.textContent=row.gateway==='cash'?'Confirm cash received':'Confirm received';}}
+  } catch(error) {toast(error.message);if(button?.isConnected) {button.disabled=false;button.textContent=row.gateway==='cash'?'Confirm payment received':'Confirm received';}}
   finally {confirmingPayments.delete(paymentId);}
 }
 function renderPayments() {
@@ -3181,17 +3409,29 @@ function downloadPaymentAsset(url,name,revoke=false) {const a=document.createEle
 async function copyPayment(kind) {try {await navigator.clipboard.writeText(kind==='id' ? checkout.upi_id : kind==='amount' ? ((checkout.payableAmount ?? checkout.amount)/100).toFixed(2) : kind==='order' ? checkout.gateway_order_id : checkout.upiIntent);toast('Copied');} catch {toast('Copy unavailable. Select the displayed payment details manually.');}}
 async function pay(caseId) {
   if(drawerBusy) return;
-  setDrawerBusy('Opening checkout…');
+  if([...cancelling.values()].some(p=>p.case_id===caseId||p.items?.some(item=>item.case_id===caseId)))return toast('Cancellation in progress.');
+  const row=cases.find(c=>c.id===caseId);
+  const panel=openingPanel(row?.service?.name||'Checkout',row?.ref);
   try {
     const p=await api(`/api/cases/${caseId}/payment-order`,{method:'POST',body:{individual:true}});
-    setDrawerBusy();await showPayment(p.id,p);
-  } catch(e) {toast(e.message);} finally {setDrawerBusy();}
+    if(panel.isConnected)await showPayment(p.id,p);
+  }catch(e){
+    if(panel.isConnected){closeDrawer();toast(e.message);}
+  }
 }
 let paymentStatusTimer=null,paymentStatusGeneration=0;
 async function showPayment(pid,payment=null) {
   if(drawerBusy) return;
   try {
-    checkout=payment || await api(`/api/payments/${pid}`);closeDrawer();
+    if(!payment){
+      const row=paymentData?.payments.find(p=>p.id===pid);
+      if(cancelling.has(pid))return toast('Cancellation in progress.');
+      const panel=openingPanel(row?.service_name||'Payment',row?.case_ref);
+      try{payment=await api(`/api/payments/${pid}`);}
+      catch(error){if(panel.isConnected)closeDrawer();throw error;}
+      if(!panel.isConnected)return;
+    }
+    checkout=payment;closeDrawer();
     document.body.insertAdjacentHTML('beforeend',`<div class="drawer payment-overlay" id="drawer"><div class="panel case-panel payment-checkout" role="dialog" aria-modal="true" aria-label="Payment checkout">${checkoutHTML(checkout)}</div></div>`);
     document.body.classList.add('payment-open');
     const dialog=document.querySelector('.payment-checkout');
@@ -3207,16 +3447,31 @@ async function showPayment(pid,payment=null) {
     });
   } catch(e) {toast(e.message);}
 }
+window.showCollection=other=>{
+  const form=document.querySelector('#checkoutCashForm');
+  form.hidden=false;
+  form.dataset.other=String(other);
+  form.querySelector('button').textContent=other?'Record other QR payment':'Record cash payment';
+  form.elements.sizeChoice.focus();
+};
+window.chooseSize=form=>{
+  const input=form.elements.amount;
+  input.readOnly=form.elements.sizeChoice.value==='full';
+  if(input.readOnly)input.value=input.max;
+  input.dispatchEvent(new Event('input'));
+};
 function cashCheckoutOptions(p) {
   if(!p.cashPaymentAllowed || !me?.cashPaymentsAllowed || p.batch) return '';
-  return `<section class="checkout-cash-choice"><h3>Choose payment method</h3><div class="checkout-cash-buttons"><button type="button" class="checkout-secondary" onclick="document.querySelector('#checkoutCashForm').hidden=true;document.querySelector('.upi-layout')?.scrollIntoView({block:'center',behavior:'smooth'})">Pay online</button><button type="button" class="checkout-primary" onclick="document.querySelector('#checkoutCashForm').hidden=false;document.querySelector('#checkoutCashForm input').focus()">Pay in cash</button><button type="button" class="checkout-secondary" onclick="recordCheckoutCash(event,true)">Paid to Other QR</button></div><form id="checkoutCashForm" class="checkout-cash-form" hidden data-request-id="${crypto.randomUUID()}" onsubmit="recordCheckoutCash(event)"><label>Cash amount paid (₹)<input name="amount" type="number" required min="0.01" max="${(p.amount/100).toFixed(2)}" step="0.01" value="${(p.amount/100).toFixed(2)}" oninput="updateCheckoutCash(this.value,${p.amount})"></label><dl class="cash-payment-totals"><div><dt>Pending amount after this cash entry</dt><dd id="checkoutCashPending">${money(0)}</dd></div><div><dt>${p.cash_account?'Remaining balance':'Total payable'}</dt><dd>${money(p.amount)}</dd></div></dl><p>Cash counts immediately. Partial cash permits case processing; the completed document stays locked until the full payment is confirmed.</p><button class="checkout-primary">Record cash payment</button></form></section>`;
+  if(!proAccount())return `<section class="checkout-cash-choice"><h3>Choose payment method</h3><div class="checkout-cash-buttons"><button type="button" class="checkout-secondary" onclick="document.querySelector('#checkoutCashForm').hidden=true;document.querySelector('.upi-layout')?.scrollIntoView({block:'center',behavior:'smooth'})">Pay online</button><button type="button" class="checkout-primary" onclick="document.querySelector('#checkoutCashForm').hidden=false;document.querySelector('#checkoutCashForm input').focus()">Pay in cash</button><button type="button" class="checkout-secondary" onclick="recordCheckoutCash(event,true)">Paid to Other QR</button></div><form id="checkoutCashForm" class="checkout-cash-form" hidden data-request-id="${crypto.randomUUID()}" onsubmit="recordCheckoutCash(event)"><label>Cash amount paid (₹)<input name="amount" type="number" required min="0.01" max="${(p.amount/100).toFixed(2)}" step="0.01" value="${(p.amount/100).toFixed(2)}" oninput="updateCheckoutCash(this.value,${p.amount})"></label><dl class="cash-payment-totals"><div><dt>Pending amount after this cash entry</dt><dd id="checkoutCashPending">${money(0)}</dd></div><div><dt>${p.cash_account?'Remaining balance':'Total payable'}</dt><dd>${money(p.amount)}</dd></div></dl><p>Cash counts immediately. Partial cash permits case processing; the completed document stays locked until the full payment is confirmed.</p><button class="checkout-primary">Record cash payment</button></form></section>`;
+  return `<section class="checkout-cash-choice"><h3>Choose payment method</h3><div class="checkout-cash-buttons"><button type="button" class="checkout-secondary" onclick="document.querySelector('#checkoutCashForm').hidden=true;document.querySelector('.upi-layout')?.scrollIntoView({block:'center',behavior:'smooth'})">Pay online</button><button type="button" class="checkout-primary" onclick="showCollection(false)">Pay in cash</button><button type="button" class="checkout-secondary" onclick="showCollection(true)">Paid to Other QR</button></div><form id="checkoutCashForm" class="checkout-cash-form" hidden data-request-id="${crypto.randomUUID()}" onsubmit="recordCheckoutCash(event,this.dataset.other==='true')"><label>Collection<select name="sizeChoice" onchange="chooseSize(this.form)"><option value="full">Full</option><option value="partial">Partial</option></select></label><label>Amount paid now<input readonly name="amount" type="number" required min="0.01" max="${(p.amount/100).toFixed(2)}" step="0.01" value="${(p.amount/100).toFixed(2)}" oninput="updateCheckoutCash(this.value,${p.amount})"></label><dl class="cash-payment-totals"><div><dt>Balance after this payment</dt><dd id="checkoutCashPending">${money(0)}</dd></div><div><dt>${p.cash_account?'Remaining balance':'Total payable'}</dt><dd>${money(p.amount)}</dd></div></dl><p>Cash counts immediately. Partial cash permits case processing; the completed document stays locked until the full payment is confirmed.</p><button class="checkout-primary">Record cash payment</button></form></section>`;
 }
 function updateCheckoutCash(value,total) {document.querySelector('#checkoutCashPending').textContent=money(Math.max(0,total-Math.round(Number(value)*100)));}
 async function recordCheckoutCash(event,otherQR=false) {
   event.preventDefault();if(drawerBusy || !checkout?.cashPaymentAllowed) return;
-  if(otherQR && !confirm('Confirm receipt of '+money(checkout.amount)+' on another QR?')) return;
+
   const form=document.querySelector('#checkoutCashForm'),caseId=checkout.case_id;
-  const body={gateway:otherQR?'other_qr':'cash',amount:otherQR?checkout.amount:Math.round(Number(form.elements.amount.value)*100),requestId:form.dataset.requestId,enroll:!checkout.cash_account};
+  const body={gateway:otherQR?'other_qr':'cash',expectedBalance:checkout.amount,amount:otherQR && !proAccount()?checkout.amount:Math.round(Number(form.elements.amount.value)*100),requestId:form.dataset.requestId,enroll:!checkout.cash_account};
+  if(otherQR && !confirm('Confirm receipt of '+money(body.amount)+' on another QR?'))return;
   setDrawerBusy('Recording cash payment…');
   try {
     await api(`/api/cases/${caseId}/cash-payment`,{method:'POST',body});
@@ -3326,8 +3581,36 @@ async function startManualUPI(selectedApp='Other UPI App') {
     const panel=document.querySelector('#manualUPI');if(panel) {panel.closest('details').open=true;panel.hidden=false;panel.scrollIntoView({block:'start'});}
   } catch(e) {toast(e.message);} finally {setDrawerBusy();}
 }
+const cancelling=new Map();
+async function cancelInBackground(order){
+  if(cancelling.has(order.id))return;
+  const owner=me.id;
+  cancelling.set(order.id,order);
+  closeDrawer();
+  if(view==='payments')render();
+  toast('Cancelling checkout…');
+  try{
+    const result=await api('/api/payments/'+order.id+'/cancel'+(order.batch?'':'?compact=1'),{method:'POST',body:{}});
+    if(me?.id!==owner)return;
+    applyConfirmedPayment(result.payment);
+    if(checkout?.id===order.id)checkout=null;
+    toast('Checkout cancelled.');
+  }catch(error){
+    if(me?.id===owner){
+      toast('Cancellation not confirmed. '+error.message);
+      if(view==='payments')void refreshPayments();
+    }
+  }finally{
+    cancelling.delete(order.id);
+    if(me?.id===owner){
+      if(view==='payments'&&!document.querySelector('#drawer'))render();
+      void refreshCaseUpdates();
+    }
+  }
+}
 async function paymentAction(action,body) {
   if(drawerBusy) return;
+  if(action==='cancel')return cancelInBackground(checkout);
   setDrawerBusy('Saving payment details…');
   try {
     const r=await api(`/api/payments/${checkout.id}/${action}`,{method:'POST',body});
@@ -3343,7 +3626,14 @@ async function paymentAction(action,body) {
 }
 async function submitUTR(event) {event.preventDefault();await paymentAction('submit',{utr:event.target.utr.value});}
 async function verifyUPIPayment() {await paymentAction('verify',{});}
-async function downloadReceipt() {try {const p=await api(`/api/payments/${checkout.id}/receipt`);const text=`SUCCESS ONLINE SERVICES\nVerified payment receipt (${p.gateway==='cash'?'Cash':p.gateway==='other_qr'?'Paid to Other QR':'UPI'})\nOrder: ${p.gateway_order_id}\nCustomer: ${p.customer_name}\nService: ${p.service_name}\n${p.batch ? p.items.map(item=>`Work order: ${item.ref} | ${item.customer_name} | ${item.service_name} | INR ${(item.amount/100).toFixed(2)}`).join('\n')+'\n' : ''}Amount: INR ${((p.payableAmount ?? p.amount)/100).toFixed(2)}\nService total: INR ${(p.amount/100).toFixed(2)}\nPayment matching amount: INR ${((p.matchingAdjustment || 0)/100).toFixed(2)}\nUTR: ${p.transaction_id || 'N/A'}\nVerified at: ${p.verified_at}\nVerified by: ${p.verified_by || p.created_by}\n`;downloadPaymentAsset(URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'})),'payment-receipt.txt',true);} catch(e) {toast(e.message);}}
+window.pdfReceipt=async paymentId=>{
+  try{
+    const response=await fetch('/api/payments/'+encodeURIComponent(paymentId)+'/receipt?format=pdf',{cache:'no-store'});
+    if(!response.ok||!response.headers.get('content-type')?.includes('application/pdf'))throw Error('A receipt is available only for verified payments.');
+    downloadPaymentAsset(URL.createObjectURL(await response.blob()),'Success-Online-'+paymentId+'.pdf',true);
+  }catch(error){toast(error.message);}
+};
+async function downloadReceipt(){await window.pdfReceipt(checkout.id);}
 Object.assign(window,{setPaymentTab,filterCashPending,recordCashFromPending,showCaseReuploadRequest,requestCaseReupload,confirmPaymentFromList,updateCheckoutCash,recordCheckoutCash,setCashReviewMethod,updateFinalPayment,recordCashBalance,rejectCashReceipt,showPayment,pay,launchUPI,startManualUPI,revealPaymentUTR,paymentAction,submitUTR,verifyUPIPayment,filterPayments,resetPaymentFilters,updatePaymentSearch,exportPayments,confirmReceiver,setTestPricing,saveServicePrice,retryPaymentSync,downloadPaymentAsset,copyPayment,downloadReceipt,selectPaymentCase,paySelectedCases,reopenPayment});
 
 
@@ -3427,7 +3717,8 @@ function renderServiceCatalog() {
   return `${head}<section class="metric-grid catalog-metrics">${metricCard('Available services',number(list.length),'Your Success Online service catalogue','blue')}${metricCard('Document requirements',number(docs),'Across service checklists','green')}${metricCard('Request types',number(list.reduce((n,s)=>n+s.variants.length,0)),'Includes pricing and purpose options')}${metricCard('Checklist control','Admin','Changes apply to new cases','amber')}</section><div class="catalog-toolbar"><label class="catalog-search">${icon('search')}<input id="serviceCatalogSearch" type="search" placeholder="Search services or documents..." aria-label="Search services" value="${h(serviceCatalogSearch)}" oninput="filterServiceCatalog()"></label><label><span class="sr-only">Service category</span><select id="serviceCatalogCategory" aria-label="Service category" onchange="filterServiceCatalog()"><option value="">All categories</option>${['Certificates & records','Identity','Business & finance'].map(c=>`<option ${serviceCatalogCategory===c?'selected':''}>${h(c)}</option>`).join('')}</select></label><span class="catalog-tip">${icon('shield')}Admin managed checklists</span></div><div id="serviceCatalogList">${serviceCatalogCards()}</div>`;
 }
 function serviceCatalogCards() {
-  const list=(serviceCatalogData?.services || []).filter(s=>(!serviceCatalogCategory || serviceCategory(s)===serviceCatalogCategory) && [s.name,s.description,...s.variants.flatMap(v=>v.documents.map(d=>d.label))].join(' ').toLowerCase().includes(serviceCatalogSearch.toLowerCase()));
+  const list=(serviceCatalogData?.services || []).filter(s=>(!serviceCatalogCategory || serviceCategory(s)===serviceCatalogCategory) && [s.name,proAccount()?IntakeRules.names[s.slug]:null,s.description,...s.variants.flatMap(v=>v.documents.map(d=>d.label))].join(' ').toLowerCase().includes(serviceCatalogSearch.toLowerCase()));
+  if(proAccount())list.sort((a,b)=>IntakeRules.rank(a.slug)-IntakeRules.rank(b.slug));
   return `<p class="catalog-count">${number(list.length)} of ${number(serviceCatalogData?.services.length || 0)} services shown</p><div class="service-catalog">${list.map(s=>{
     const docs=s.variants[0]?.documents || [];
     return `<article class="service-card"><div class="service-card-main"><span class="service-symbol">${icon('services')}</span><div class="service-card-copy"><div class="service-card-title"><h2>${h(s.name)}</h2><span class="catalog-active">Active</span></div><p>${h(s.description || 'Application assistance and document collection.')}</p><div class="service-card-meta"><span>${icon('documents')}${docs.length} documents &middot; ${docs.filter(d=>d.required).length} required</span><span>${h(serviceCategory(s))}</span>${s.variants.length>1?`<span>${s.variants.length} request types</span>`:''}</div></div><button class="checklist-button" onclick="openServiceChecklist('${s.id}')">${icon('checklist')}<span>Edit checklist</span></button></div><details class="service-document-preview"><summary>View document requirements</summary><div>${docs.map(d=>`<span>${h(d.displayLabel || d.label)}<small>${d.when?'Conditional':d.required?'Required':'Optional'}</small></span>`).join('') || '<p>No document requirements configured.</p>'}</div></details></article>`;
@@ -3529,4 +3820,351 @@ function initMobileViewport() {
   syncMobileViewport();
 }
 
+// Customer account and self-service workspace
+let installRequest;
+window.addEventListener?.('beforeinstallprompt',event=>{if(customerRoute()){event.preventDefault();installRequest=event;}});
+window.installPortal=async()=>{
+  if(!installRequest)return toast('Open your browser menu or Share, then choose Add to Home Screen.');
+  await installRequest.prompt();installRequest=null;
+};
+function planDialog(title,content){
+  const dialog=document.createElement('dialog');
+  dialog.className='plan-modal';
+  dialog.innerHTML=`<header><h2>${h(title)}</h2><button type="button" class="quiet" onclick="this.closest('dialog').close()">Close</button></header>${content}<p role="alert"></p>`;
+  dialog.onclose=()=>dialog.remove();
+  document.body.append(dialog);dialog.showModal();return dialog;
+}
+const postPlan=(path,body)=>api(path,{method:'POST',body});
+function registerMember(){
+  const box=planDialog('Register',`<p>Enter your name and mobile number to get started.</p>
+    <form>
+      <label>Full name<input required name="name" maxlength="150" autocomplete="name" placeholder="Enter your full name"></label>
+      <label>Mobile number<div class="member-phone"><span>+91</span><input required name="mobile" type="tel" inputmode="numeric" autocomplete="tel-national" pattern="[6-9][0-9]{9}" maxlength="10" placeholder="10-digit mobile number"></div></label>
+      <button class="primary">Register <span aria-hidden="true">→</span></button>
+    </form>`);
+  box.classList.add('member-dialog');
+  const form=box.querySelector('form'),button=form.querySelector('button'),close=box.querySelector('header button');
+  form.elements.mobile.oninput=e=>e.target.value=e.target.value.replace(/[^0-9]/g,'');
+  box.oncancel=e=>{if(button.disabled)e.preventDefault();};
+  form.onsubmit=async e=>{
+    e.preventDefault();
+    if(button.disabled)return;
+    close.disabled=button.disabled=true;
+    const alert=box.querySelector('[role=alert]');alert.textContent='';
+    try{
+      const {loginPassword}=await postPlan('/api/customer/register',Object.fromEntries(new FormData(form)));
+      box.innerHTML=`<h2>You're registered</h2><p>Save your password now. Use it with your mobile number to log in on another device.</p>
+        <div class="member-key"><code>${h(loginPassword)}</code><button type="button">Copy</button></div>
+        <button class="primary">Go to my applications</button>`;
+      box.querySelector('.member-key button').onclick=async e=>{
+        try{await navigator.clipboard.writeText(loginPassword);e.target.textContent='Copied';}
+        catch{e.target.textContent='Select to copy';}
+      };
+      box.querySelector('.primary').onclick=()=>location.reload();
+    }catch(error){alert.textContent=error.message;close.disabled=button.disabled=false;}
+  };
+}
+window.customerAccount=mode=>{
+  if(mode==='register')return registerMember();
+  const p=me?.profile||{},edit=mode==='profile',details=edit,verify=mode!=='login';
+  const title={login:'Log in',reset:'Reset password',register:'Register',profile:'Edit profile'}[mode];
+  const box=planDialog(title,`<form>
+    <label>Mobile number<input name="mobile" required type="tel" autocomplete="tel" pattern="[6-9][0-9]{9}" maxlength="10" value="${h(p.mobile)}"></label>
+    ${details?`<label>Full name<input name="name" required maxlength="150" value="${h(p.name)}"></label>
+    <label>Address<textarea name="address" maxlength="500">${h(p.address)}</textarea></label>
+    <label>Occupation<select name="occupation"><option value="">Select occupation (optional)</option>${['Education','Job','Business','Other'].map(o=>`<option value="${o}" ${p.occupation===o?'selected':''}>${o}</option>`).join('')}</select></label>
+    <label data-other>Other occupation<input name="other" value="${h(p.other)}"></label>
+    <label class="check"><input type="checkbox" name="contact" ${p.contact?'checked':''}> I agree to receive updates on this number (optional)</label>`:''}
+    ${verify?`<section data-verify><button type="button" class="quiet">Send verification code</button><label>Mobile code<input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6"></label></section>`:''}
+    <label data-pass>${edit?'Current password':verify?'Set password (10+ characters)':'Password'}<input type="password" name="password" autocomplete="${details&&!edit||mode==='reset'?'new-password':'current-password'}" maxlength="128"></label>
+    <button class="primary">${title}</button></form>`);
+  box.classList.add('member-dialog');
+  const form=box.querySelector('form'),f=form.elements,alert=box.querySelector('[role=alert]');
+  function update(){
+    if(details){box.querySelector('[data-other]').hidden=f.occupation.value!=='Other';f.other.required=f.occupation.value==='Other';}
+    const changed=!edit||p.mobile!==f.mobile.value;
+    if(verify){box.querySelector('[data-verify]').hidden=!changed;f.code.required=changed;}
+    f.password.required=changed;box.querySelector('[data-pass]').hidden=!changed;
+  }
+  form.oninput=update;update();
+  if(verify)box.querySelector('[data-verify] button').onclick=async()=>{
+    try{await postPlan('/api/customer/challenge',{mobile:f.mobile.value});alert.textContent='Code sent. Enter it within five minutes.';}
+    catch(e){alert.textContent=e.message;}
+  };
+  form.onsubmit=async event=>{
+    event.preventDefault();const button=event.submitter;button.disabled=true;
+    try{
+      await postPlan('/api/customer/'+mode,{...Object.fromEntries(new FormData(form)),contact:!!f.contact?.checked});
+      location.reload();
+    }catch(e){alert.textContent=e.message;button.disabled=false;}
+  };
+};
+function serviceTerms(s){
+  return [s.name,IntakeRules.names[s.slug],{'caste-validity':'जात पडताळणी प्रमाणपत्र','ews-certificate':'EWS प्रमाणपत्र','domicile-certificate':'रहिवासी दाखला डोमेशियल दाखला'}[s.slug]].join(' ').toLowerCase();
+}
+function serviceChoices(){
+  const ordered=[...services].sort((a,b)=>IntakeRules.rank(a.slug)-IntakeRules.rank(b.slug));
+  return `<label>Find a service / सेवा शोधा<input type="search" oninput="filterChoices(this)"></label><div class="service-choices">${ordered.map(s=>`<button type="button" data-terms="${h(serviceTerms(s))}" onclick="chooseService('${s.id}')">${h(s.name)}<small data-language-preserve>${h(IntakeRules.names[s.slug])}</small></button>`).join('')}
+  ${me.publicCustomer||me.cashPaymentsAllowed?`<button type="button" data-terms="other services इतर सेवा" onclick="${me.publicCustomer?'newEnquiry()':'openRegister()'}">Other Services<small>इतर सेवा</small></button>`:''}</div>`;
+}
+window.filterChoices=input=>{for(const b of input.parentElement.nextElementSibling.children)b.hidden=!b.dataset.terms.includes(input.value.trim().toLowerCase());};
+window.chooseService=async id=>{
+  if(!document.querySelector('#wizard'))await startCase();
+  const select=document.querySelector('#service');
+  if(select){
+    if(select.value===id && draft.combined){
+      select.dispatchEvent(new Event('servicechosen',{bubbles:true}));
+      return;
+    }
+    select.value=id;
+    select.dispatchEvent(new Event('change',{bubbles:true}));
+    if(!draft.combined)select.focus();
+  }
+  else if(document.querySelector('#wizard'))draft.serviceId=id;
+};
+function customerStage(c){
+  if(c.payment_state==='AWAITING_VERIFICATION')return 'Under verification';
+  if(c.received_document)return 'Ready to download';
+  if(isCompletedCase(c))return 'Final document being prepared';
+  if(['Cancelled','Rejected'].includes(c.status))return c.status;
+  if(c.quote?.state==='quoted')return 'Review quote';
+  if(c.quote?.state==='review')return 'Price after review';
+  return ({'Ready for Assignment':'Submitted','Assigned':'Accepted by Success Online','Ready to Submit':'Documents checked','Correction Required':'Action required','Customer Action Required':'Action required','Submitted to Official Portal':'Submitted to department','Document Received':'Final document being prepared','Rejected':'Rejected'})[c.status]||statusLabel(c.status);
+}
+function customerHome(){
+  const p=me.profile,search=document.querySelector('#mySearch')?.value||'';
+  const row=c=>{
+    const unread=caseNotifications.filter(n=>n.caseId===c.id).length;
+    const action=c.received_document?'Download certificate':c.status==='Correction Required'?'Replace document':c.quote?.state==='quoted'?'Review quote':!isPaymentSettled(c)&&c.amounts.total&&c.payment_state!=='AWAITING_VERIFICATION'&&!['Cancelled','Rejected'].includes(c.status)?'Pay balance':'View application';
+    return `<article class="my-case" data-case-term="${h(c.ref.toLowerCase()+' '+serviceTerms(c.service))}"><div><strong>${h(c.ref)} · ${h(c.service.name)}</strong><p>${h(customerStage(c))} · ${dateTime(c.updated_at)}</p>${unread?`<small>${unread} unread updates</small>`:''}</div><button class="primary" onclick="openCase('${c.id}')">${action}</button></article>`;
+  };
+  app.innerHTML=`<main class="my-home"><header>${brandMark()}<strong>Success Online</strong>${languageToggle()}<button onclick="customerAccount('${p?'profile':'register'}')">${p?'Profile':'Register'}</button><button onclick="logout()">Log out</button></header>
+  <section class="plan-card member-summary"><p class="eyebrow">${h(p?.name||'Customer')}</p><h1>My applications</h1>
+  <button class="primary" onclick="document.querySelector('#choices').scrollIntoView()">Start application</button>
+  <button onclick="installPortal()">Add to home screen</button>
+  <details><summary>Notifications (${caseNotifications.length})</summary>${caseNotifications.map(n=>`<button onclick="openCase('${n.caseId}')">${h(n.ref)} · ${h(n.title)}</button>`).join('')}</details>
+  ${cases.length?`<label>Search applications<input id="mySearch" value="${h(search)}" type="search" oninput="searchMine(this)"></label>${cases.filter(c=>!isCompletedCase(c)).sort((a,b)=>Number(b.status==='Correction Required')-Number(a.status==='Correction Required')).map(row).join('')}<details id="completedList"><summary>Completed</summary>${cases.filter(isCompletedCase).map(row).join('')}</details>`:'<p>Choose a service, upload your documents and return here to track progress.</p>'}</section>
+  <section id="choices" class="plan-card"><h2>Choose a service</h2>${serviceChoices()}</section></main>`;
+  if(search)searchMine(document.querySelector('#mySearch'));
+  applyIntakeLanguage();renderBackgroundUploads();
+}
+window.searchMine=input=>{
+  document.querySelector('#completedList').open=!!input.value;
+  for(const row of document.querySelectorAll('[data-case-term]'))row.hidden=!row.dataset.caseTerm.includes(input.value.trim().toLowerCase());
+};
+window.newEnquiry=()=>{
+  const p=me.profile||{},key=crypto.randomUUID();
+  const dlg=planDialog('Other Services',`<form><label>Full name<input name="name" required value="${h(p.name)}"></label><label>Mobile number<input name="mobile" required pattern="[6-9][0-9]{9}" value="${h(p.mobile)}"></label><label>What work do you need help with?<textarea name="work" required maxlength="1000"></textarea></label><label class="check"><input type="checkbox" required> I agree to submit this enquiry</label><button class="primary">Send enquiry</button></form>`);
+  dlg.querySelector('form').onsubmit=async e=>{
+    e.preventDefault();const f=e.target.elements;e.submitter.disabled=true;
+    try{
+      const {case:c}=await postPlan('/api/cases',{variantId:'var_other',customer:{name:f.name.value,mobile:f.mobile.value},clientRequestId:key,enquiry:f.work.value,consent:true});
+      dlg.close();await load();await openCase(c.id);
+    }catch(error){dlg.querySelector('[role=alert]').textContent=error.message;e.submitter.disabled=false;}
+  };
+};
+function enquiryPanel(item){
+  const q=item.quote;
+  if(!q?.custom)return '';
+  const staff=['admin','backoffice'].includes(me.role),closed=['Cancelled','Rejected','Closed','Delivered'].includes(item.status);
+  const files=(selectedCase?.documents||[]).filter(d=>d.state==='uploaded'&&d.doc_type!=='Received Document');
+  const mapping=staff&&!closed&&!q.amount&&files.length&&item.variant.documents.length?`<form onsubmit="answerEnquiry(event)"><input type="hidden" name="action" value="map"><input type="hidden" name="note" value="Reviewed"><label>Reviewed file<select name="sourceId">${files.map(d=>`<option value="${h(d.id)}">${h(d.doc_type)} · ${h(d.file_name||d.id)}</option>`).join('')}</select></label>${item.variant.documents.map(d=>`<label><input type="checkbox" name="labels" value="${h(d.label)}"> ${h(d.label)}</label>`).join('')}<button>Match combined file</button></form>`:'';
+  return `<section class="detail-section">${mapping}<h3>${q.state==='unavailable'?'Unable to provide':q.amount?'Review quote':'Price after review'}</h3>
+    ${q.amount?`<p>${money(q.amount)} · ${h(q.reason)}</p><p>Issued ${dateTime(q.reviewedAt)} · Valid until ${dateTime(q.expires)}</p>`:'<p>Use Messages to discuss the work and documents.</p>'}
+    ${closed||isPaymentConfirmed(item)?'':staff?`<form onsubmit="answerEnquiry(event)"><label>Response<select name="action">${!q.amount?'<option value="requirements">Send requirements (one per line)</option>':''}<option value="quote">Send quote</option><option value="unavailable">Unable to provide</option></select></label><label>Requirements, included work or explanation<textarea name="note" maxlength="1000" required></textarea></label><label>Quote in INR<input type="number" min="0.01" step="0.01" name="amount"></label><button class="primary">Send</button></form>`:q.state==='quoted'?`<button class="primary" onclick="answerEnquiry(event,'accept')" ${Date.parse(q.expires)<=Date.now()?'disabled':''}>Accept and pay</button><button onclick="answerEnquiry(event,'decline')">Decline</button>`:''}</section>`;
+}
+window.answerEnquiry=async(event,action)=>{
+  event.preventDefault();const c=selectedCase.case;
+  const data=action?{action,version:c.quote.version}:Object.fromEntries(new FormData(event.target));
+  if(data.action==='map')data.labels=new FormData(event.target).getAll('labels');
+  if(!action)data.amount=Math.round(Number(data.amount)*100);
+  try{await postPlan('/api/cases/'+c.id+'/enquiry',data);closeDrawer();await load();if(action==='accept')await pay(c.id);else await openCase(c.id);}
+  catch(error){toast(error.message);}
+};
+function customerMilestones(c,notes){
+  const history=new Set(notes.map(n=>n.new_status));
+  const stages=[['Submitted',true],['Accepted by Success Online',!!c.backoffice],['Documents checked',history.has('Ready to Submit')],['Submitted to department',history.has('Submitted to Official Portal')],['Ready to download',!!c.received_document]];
+  return `<section class="detail-section"><h3>${h(customerStage(c))}</h3><ol class="milestones">${stages.map(([label,done])=>`<li class="${done?'passed':''}">${done?'✓ ':''}${label}</li>`).join('')}</ol>
+    ${c.received_document?`<a class="primary" href="${h(c.received_document.download_url)}" download>Download certificate</a>`:''}
+    ${c.payment?.status==='PAID'?`<button onclick="pdfReceipt('${c.payment.id}')">Download receipt (PDF)</button>`:''}</section>`;
+}
+function expandWorkspace(drawer){
+  const host=document.querySelector('.workspace');
+  if(!host||!drawer)return;
+  drawer.dataset.returnY=String(window.scrollY);
+  host.classList.add('working');drawer.classList.add('plan-work');host.append(drawer);window.scrollTo(0,0);
+  if(drawer.querySelector('.case-panel')){
+    const head=drawer.querySelector('.drawer-head');
+    head.insertAdjacentHTML('afterend','<nav class="section-links"></nav>');
+    for(const [selector,name] of [['.case-summary','Application'],['.document-section-actions','Documents'],['.case-payment,.cash-case-panel','Payment'],['.backoffice-remarks','Messages'],['.timeline','Timeline']]){
+      const target=drawer.querySelector(selector);if(!target)continue;
+      const b=document.createElement('button');b.textContent=name;b.onclick=()=>target.scrollIntoView({block:'center'});
+      drawer.querySelector('.section-links').append(b);
+    }
+  }
+}
+function staffWorkspace(wizard){
+  const drawer=wizard.closest('#drawer');
+  expandWorkspace(drawer);
+  drawer.querySelector('.steps').hidden=true;
+  const actions=wizard.querySelector('.form-actions');
+  actions.hidden=true;
+  wizard.insertAdjacentHTML('beforebegin',`<nav class="section-links"><button onclick="document.querySelector('#name').focus()">Application details</button><button onclick="document.querySelector('#requestDocuments').scrollIntoView()">Documents</button><button onclick="document.querySelector('#inlineReview').scrollIntoView()">Review & Payment</button></nav>`);
+  wizard.querySelector('.wizard-content').insertAdjacentHTML('afterbegin',`<details class="plan-card" id="serviceGrid" ${draft.serviceId?'':'open'}><summary>Choose a service</summary>${serviceChoices()}</details>`);
+  const grid=wizard.querySelector('#serviceGrid');
+  const documents=wizard.querySelector('#requestDocuments');
+  const application=document.createElement('section');
+  application.className='intake-block intake-application';
+  application.innerHTML='<h3>Application details</h3>';
+  while(grid.nextElementSibling && grid.nextElementSibling!==documents)application.append(grid.nextElementSibling);
+  grid.after(application);
+  documents.classList.add('intake-block','intake-documents');
+  let advanced=false, pending;
+  function scrollSection(section){
+    cancelAnimationFrame(pending);
+    pending=requestAnimationFrame(()=>{
+      if(!section.isConnected)return;
+      section.tabIndex=-1;
+      section.focus({preventScroll:true});
+      section.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+    });
+  }
+  application.addEventListener('servicechosen',()=>{
+    grid.open=false;
+    advanced=false;
+    scrollSection(application);
+  });
+  function advanceIfComplete(){
+    if(advanced||!application.isConnected||grid.open||!documents.firstElementChild)return;
+    const variant=services.find(s=>s.id===draft.serviceId)?.variants.find(v=>v.id===draft.variantId);
+    const fields=[...application.querySelectorAll('#serviceFields [data-field]')];
+    if(!variant||[application.querySelector('#name'),application.querySelector('#mobile'),...fields].some(input=>fieldWarning(input)))return;
+    const answers=Object.fromEntries(fields.map(input=>[decodeURIComponent(input.dataset.field),input.value]));
+    if(IntakeRules.missingAnswerGroups(variant.fields||[],answers).length)return;
+    advanced=true;
+    scrollSection(documents);
+  }
+  application.addEventListener('change',e=>{
+    if(e.target.matches('#name,#mobile,[data-field],#requestVariant select'))advanceIfComplete();
+  });
+  application.addEventListener('input',e=>{
+    if(e.target.id==='mobile'&&e.target.value.length===10&&!e.isComposing)advanceIfComplete();
+  });
+  application.addEventListener('keydown',e=>{
+    if(e.key==='Enter'&&!e.isComposing&&e.target.matches('input'))e.target.blur();
+  });
+  wizard.insertAdjacentHTML('beforeend','<section id="inlineReview" class="intake-block intake-payment"></section>');
+  wizard.addEventListener('input',e=>{
+    if(!e.target.closest('#inlineReview,#serviceGrid'))refreshStaffReview();
+  });
+  wizard.addEventListener('change',e=>{
+    if(e.target.closest('#inlineReview,#serviceGrid'))return;
+
+    refreshStaffReview();
+  });
+  refreshStaffReview();
+}
+function refreshStaffReview(){
+  const target=document.querySelector('#inlineReview');
+  if(!target)return;
+  const service=services.find(s=>s.id===draft.serviceId),variant=service?.variants.find(v=>v.id===draft.variantId);
+  if(!variant){target.innerHTML='';return;}
+  const checked=target.querySelector('#consent')?.checked;
+  const missing=draftMissing();
+  const unpriced=variant.amounts?.unconfigured||variant.pro && draft.details[IntakeRules.available]==='No' && variant.amounts?.noReportPrice==null;
+  target.innerHTML=`<h3>Review & Payment</h3>${unpriced?'<p role="alert">Price required. Contact the administrator.</p>':''}${missing.length?`<p role="status">Missing documents · ${missing.map(d=>h(d.label)).join(', ')}</p>`:''}`+wizardBody(service,variant,3);
+  target.querySelector('#consent').checked=!!checked;
+  const back=target.querySelector('.intake-review-actions .quiet');
+  if(back){back.textContent='Edit details';back.onclick=()=>document.querySelector('#name').focus();}
+  target.querySelectorAll('.intake-review-actions button:not(.quiet)').forEach(b=>b.disabled=!!missing.length||!!unpriced);
+  applyIntakeLanguage();
+}
+
+let branchVisits=[];
+window.openRegister=async()=>{
+  if(!me.cashPaymentsAllowed)return;
+  try{
+    const data=await api('/api/visits');if(!me?.cashPaymentsAllowed)return;
+    branchVisits=data.visits;closeDrawer();
+    document.body.insertAdjacentHTML('beforeend',`<div class="drawer" id="drawer"><div class="panel"><header class="drawer-head"><h2>Other Services</h2><button onclick="closeDrawer()">Back</button></header><div id="visitEditor"></div>
+      <section class="plan-card"><div class="formgrid"><label>Search visits<input type="search" id="visitQuery" placeholder="Name, mobile, work or date" oninput="listVisits()"></label><label>Filter<select id="visitFilter" onchange="listVisits()"><option>All visits</option><option>Outstanding</option><option>Ready for pickup</option></select></label></div><div id="visits"></div></section></div></div>`);
+    expandWorkspace(document.querySelector('#drawer'));editVisit();listVisits();
+  }catch(e){toast(e.message);}
+};
+window.listVisits=()=>{
+  const term=document.querySelector('#visitQuery').value.toLowerCase(),filter=document.querySelector('#visitFilter').value;
+  const list=branchVisits.filter(v=>[v.mobile,v.name,v.date,...v.items.map(i=>i.work)].join(' ').toLowerCase().includes(term)&&(filter==='All visits'||(filter==='Outstanding'?v.paid<v.total:v.status===filter)));
+  document.querySelector('#visits').innerHTML=`<table class="table"><thead><tr><th>Date / client</th><th>Work</th><th>Worker</th><th>Total</th><th>Paid</th><th>Due</th><th>Status</th><th>Action</th></tr></thead><tbody>${list.map(v=>`<tr><td>${h(v.date)}<br>${h(v.name)} · ${h(v.mobile)}</td><td>${v.items.map(i=>h(i.work)).join(', ')}</td><td>${h(v.worker)}</td><td>${money(v.total)}</td><td>${money(v.paid)}</td><td>${money(v.total-v.paid)}</td><td>${h(v.status)}<small>${v.sync==='pending'?'Sync pending':'Synced'}</small></td><td><button onclick="editVisit('${v.id}')">Edit / collect</button>${v.sync==='pending'?`<button onclick="retryVisit('${v.id}')">Retry sync</button>`:''}</td></tr>`).join('')}</tbody></table>`;
+  labelTables();
+};
+window.retryVisit=async id=>{try{await postPlan('/api/visits',{id,retry:true,requestId:crypto.randomUUID()});await openRegister();}catch(e){toast(e.message);}};
+window.editVisit=id=>{
+  const v=branchVisits.find(x=>x.id===id)||{},key=crypto.randomUUID();
+  const box=document.querySelector('#visitEditor');
+  const field=(label,name,value='',type='text')=>`<label>${label}<input name="${name}" type="${type}" value="${h(value)}" ${name==='linked'?'':'required'} ${type==='number'?'min="0" step="0.01"':''}></label>`;
+  const select=(label,name,options)=>`<label>${label}<select name="${name}">${options.map(x=>`<option ${x===v[name]?'selected':''}>${h(x)}</option>`).join('')}</select></label>`;
+  const item=i=>`<div class="visit-item">${field('Work / service','work',i.work)}${field('Amount (INR)','cost',i.amount?i.amount/100:'','number')}<button type="button" onclick="this.parentElement.remove();visitTotal()">Remove</button></div>`;
+  box.innerHTML=`<form class="plan-card"><h3>${v.id?'Edit visit':'New visit'}</h3><div class="formgrid">
+    ${field('Date','date',v.date||new Date(Date.now()+19800000).toISOString().slice(0,10),'date')}${field('Client name','name',v.name)}${field('Mobile number','mobile',v.mobile,'tel')}${field('Worker','worker',v.worker||me.name)}
+    ${select('Document status','documents',['Pending','Received','Ready'])}${select('Work status','status',['Open','Ready for pickup','Delivered'])}
+    ${field('Related case (optional, reference only)','linked',v.linked)}</div>
+    <p>Enter only additional work here. Do not include charges from the linked case.</p>
+    <div id="workItems">${(v.items||[{}]).map(item).join('')}</div><button type="button" id="addWork">+ Add work</button>
+    <div class="formgrid">${select('Payment mode','mode',['Cash','Other QR','UPI'])}${field('Received now (INR)','collect',0,'number')}</div>
+    <p id="visitTotal"></p><button class="primary">Save visit</button><button type="button" onclick="editVisit()">New visit</button><p role="alert"></p>
+    ${(v.history||[]).map(event=>`<p>${dateTime(event.updated)} · ${h(event.operator)} · ${h(event.status)} · ${money(event.amount)} ${h(event.mode)}</p>`).join('')}</form>`;
+  const form=box.querySelector('form');
+  const items=()=>[...form.querySelectorAll('.visit-item')].map(row=>({work:row.querySelector('[name=work]').value,amount:Math.round(Number(row.querySelector('[name=cost]').value)*100)}));
+  window.visitTotal=()=>{const total=items().reduce((n,i)=>n+i.amount,0);form.querySelector('#visitTotal').textContent='Total '+money(total)+' · Received before '+money(v.paid)+' · Balance due '+money(total-(v.paid||0)-Math.round(Number(form.elements.collect.value)*100));};
+  form.oninput=visitTotal;visitTotal();
+  box.querySelector('#addWork').onclick=()=>box.querySelector('#workItems').insertAdjacentHTML('beforeend',item({}));
+  form.onsubmit=async e=>{
+    e.preventDefault();e.submitter.disabled=true;
+    const b=Object.fromEntries(new FormData(form));
+    try{await postPlan('/api/visits',{...b,id:v.id,version:v.version||0,requestId:key,items:items(),collect:Math.round(Number(b.collect)*100)});await openRegister();toast('Visit saved.');}
+    catch(error){form.querySelector('[role=alert]').textContent=error.message;e.submitter.disabled=false;}
+  };
+  box.scrollIntoView();
+};
+window.prepareTalathi=()=>{
+  const values=draft.talathi||{};
+  const field=(label,value='',type='text')=>`<label>${label}<input name="${label}" type="${type}" maxlength="150" ${type==='number'?'min="0" step="1"':''} value="${h(values[label]??value)}" required></label>`;
+  const dialog=planDialog('Talathi worksheet · तलाठी अर्ज',`<p>For checking details only. The sample has old years. Use a current blank form from the office, attach your photo, sign it yourself and upload the signed report. Leave official and witness lines blank.</p>
+    <p>नमुना जुन्या वर्षांचा आहे. कार्यालयाचा चालू अर्ज वापरा. फोटो लावून स्वतः सही करा आणि सही केलेला अहवाल अपलोड करा.</p>
+    <a href="/downloads/income-certificate-form.pdf" target="_blank" rel="noopener">View two-page sample</a>
+    <form>${field('Name',draft.customer.name)}${field('Mobile',draft.customer.mobile,'tel')}${field('Address',draft.customer.address||me.profile?.address)}
+    ${field('Date','','date')}${field('Village, taluka, district and ward') }${field('Age','','number')}${field('Occupation',me.profile?.occupation)}${field('Purpose')}
+    <label>Family members · name, age, relationship and occupation<textarea name="family" required maxlength="1500">${h(values.family||'')}</textarea></label>
+    ${field('Land, survey, area and crops or None')}${field('Tax and supporting details')}
+    <div id="years"></div><button type="button" id="addYear">Add year</button>
+    <label><input type="checkbox" required name="consent"> I have checked these details and yearly totals.</label>
+    <button class="primary">Print worksheet</button></form>`);
+  const form=dialog.querySelector('form'),years=form.querySelector('#years');
+  function add(){
+    const i=years.children.length+1;
+    years.insertAdjacentHTML('beforeend',`<fieldset><legend>Annual income · वर्ष ${i}</legend>${field('Period '+i)}${['Salary','Farming','Business','Other','Declared'].map(k=>field(k+' INR '+i,'','number')).join('')}<output></output></fieldset>`);
+  }
+  for(let i=0;i<(draft.yearCount||1);i++)add();
+  function check(){
+    for(const row of years.children){
+      const fields=[...row.querySelectorAll('input[type=number]')],declared=fields.pop();
+      const total=fields.reduce((n,x)=>n+Number(x.value),0);
+      row.querySelector('output').textContent='Total INR '+total;
+      declared.setCustomValidity(Number(declared.value)===total?'':'Declared amount must equal the total');
+    }
+    draft.talathi=Object.fromEntries(new FormData(form));draft.yearCount=years.children.length;
+  }
+  form.querySelector('#addYear').onclick=()=>{add();form.elements.consent.checked=false;check();};
+  form.oninput=e=>{if(e.target!==form.elements.consent)form.elements.consent.checked=false;check();};
+  check();
+  form.onsubmit=e=>{
+    e.preventDefault();
+    const preview=window.open('','_blank');
+    if(!preview)return toast('Allow pop-ups to print the worksheet.');
+    preview.document.title='Talathi worksheet';
+    const text=preview.document.createElement('div');text.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6';
+    text.textContent='Talathi worksheet · For review only\n'+Object.entries(draft.talathi).filter(([k])=>k!=='consent').map(([k,v])=>k+' — '+v).join('\n');
+    preview.document.body.append(text);preview.print();
+  };
+};
 boot();

@@ -16,9 +16,11 @@ test('checklist edits retain conditional rules and reject duplicate names or arb
 });
 
 test('admin checklists persist, new cases retain versions, and document storage respects roles',{timeout:40000},async()=>{
-  const root=mkdtempSync(join(tmpdir(),'checklist-admin-')),port=await testPort(),origin=`http://localhost:${port}`,path=join(root,'db.sqlite');
-  let child;
+  const root=mkdtempSync(join(tmpdir(),'checklist-admin-')),path=join(root,'db.sqlite');
+  let child,origin;
   async function start() {
+    // Other parallel fixtures may take the old listener port after shutdown.
+    const port=await testPort();origin=`http://localhost:${port}`;
     child=spawn(process.execPath,['server.js'],{env:{...process.env,NODE_ENV:'test',VERCEL:'',DATABASE_URL:'',SUPABASE_URL:'',SUPABASE_SECRET_KEY:'',DATABASE_PATH:path,STORAGE_PATH:join(root,'files'),PORT:String(port),APP_ORIGIN:origin,SHEETS_MODE:'demo',SESSION_SECRET:'isolated-checklist-test-secret-not-production'},stdio:['ignore','pipe','pipe']});
     let errors='';child.stderr.on('data',d=>errors+=d);
     await new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(Error(errors)),15000);child.stdout.on('data',d=>{if(String(d).includes('running')){clearTimeout(timer);resolve();}});child.on('exit',()=>{clearTimeout(timer);reject(Error(errors));});});

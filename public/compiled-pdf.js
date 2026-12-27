@@ -62,7 +62,7 @@ export async function sortPDF(files,documents,mr,onProgress=()=>{}) {
           ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);
           bitmap.close();
         }
-        const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',0.94));
+        const blob=!pdf&&file.type==='image/jpeg'&&file.size<500000?file:await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',0.94));
         canvas.width=canvas.height=0;
         if(!blob)throw Error('render');
         const suggestion=suggest(text,docs);

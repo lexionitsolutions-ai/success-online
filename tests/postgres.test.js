@@ -81,6 +81,9 @@ test('PostgreSQL API and signed cloud uploads: access, large files, retries, ana
     assert.equal(cloudUploads,true);
     const variant = services.find(s=>s.slug==='income-certificate').variants[0];
     const payload = {variantId:variant.id,customer:{name:'Cloud Trial',mobile:'9876543210'},details:{'Years of Certificate Required':'1 year','Reason for application':'Banking','Ration card colour':'Yellow','Ration card area':'City','Is Talathi Report available?':'No','Will you bring a signed Talathi Report?':'Yes'},consent:true};
+    assert.equal((await request('/api/cases',{cookie:accounts.sales,body:payload})).status,409,'Pro needs a saved no-report price');
+    const salesUserId=(await request('/api/me',{cookie:accounts.sales})).data.user.id;
+    assert.equal((await request('/api/admin/pricing',{cookie:admin,body:{salesUserId,variantId:variant.id,price:20000,noReportPrice:20000}})).status,200);
     const created = await request('/api/cases',{cookie:accounts.sales,body:payload});
     assert.equal(created.status,201,JSON.stringify(created.data));
     const path = '/api/cases/'+created.data.case.id;

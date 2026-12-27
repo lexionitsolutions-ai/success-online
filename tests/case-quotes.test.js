@@ -22,6 +22,9 @@ test('review before payment, exact quotes, independent option pricing, and one-t
     async function login(username,password='Demo@12345') {const r=await request('/api/login',{body:{username,password}});assert.equal(r.status,200);return r.response.headers.get('set-cookie').split(';')[0];}
     const sales=await login('sales01'),other=await login('sales02'),office=await login('backoffice01'),admin=await login('admin01');
     await confirmTestReceiver(request,admin);
+    // This journey exercises the Regular business fields and quoted Passport flow.
+    const regularOwner=(await request('/api/me',{cookie:sales})).data.user.id;
+    assert.equal((await request('/api/admin/pricing',{cookie:admin,body:{salesUserId:regularOwner,intakeVersion:'beginner'}})).status,200);
     const services=(await request('/api/services',{cookie:sales})).data.services;
     const pdf=Buffer.from('%PDF-1.4\nquote fixture\n%%EOF');
     const pan=services.find(s=>s.slug==='pan').variants[0];
