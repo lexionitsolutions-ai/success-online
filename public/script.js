@@ -1,5 +1,8 @@
 // Intake translations affect presentation only. Field keys, option values and files stay intact.
 const intakeWords = {
+  'Confirm password':'पासवर्ड पुन्हा लिहा','Passwords do not match.':'पासवर्ड जुळत नाहीत.',
+  'Certificates':'दाखले व प्रमाणपत्रे','Identity and household':'ओळख व कुटुंब','Business and employment':'व्यवसाय व रोजगार','Other requests':'इतर विनंत्या',
+  'No matching services. Try another name.':'सेवा सापडली नाही. दुसरे नाव शोधा.','Your details':'तुमची माहिती','Service details':'सेवेची माहिती','New application':'नवीन अर्ज',
   'Request Intake': 'अर्ज नोंदणी', 'New Customer Request': 'नवीन ग्राहकाचा अर्ज', Close: 'बंद करा',
   Customer: 'ग्राहक', Service: 'सेवा', Documents: 'कागदपत्रे', Review: 'आढावा',
   Continue: 'पुढे', Back: 'मागे', 'Choose…': 'निवडा…', 'Full name': 'संपूर्ण नाव',
@@ -605,8 +608,8 @@ async function switchAccount() {await logout();if(!me) focusSignIn();}
 
 async function api(path, options = {}) {
   const response = await fetch(path, {
-    headers: { 'content-type': 'application/json', ...(options.headers || {}) },
     ...options,
+    headers: { 'content-type': 'application/json', ...(options.headers || {}), 'x-portal':customerRoute()?'customer':'staff' },
     body: options.body ? JSON.stringify(options.body) : undefined
   });
   const data = await response.json().catch(() => ({}));
@@ -680,6 +683,7 @@ async function load() {
 }
 
 async function loadViewData() {
+  if(view==='independent'&&me.role==='admin')independentClients=(await api('/api/admin/independent-customers')).customers;
   if(view==='admin') [googleStatus,sheetsStatus,adminAnalytics] = await Promise.all([api('/api/google/status'),api('/api/google/sheets/status'),api(`/api/admin/dashboard?period=${analyticsPeriod}`)]);
   if(view==='employees') employeeData=await api(employeeUrl());
   if(view==='pricing') await loadPricing();
@@ -763,26 +767,26 @@ function saveCustomerReceipt(){const c=cases.find(c=>c.id===publicCaseId);if(c?.
 function finishCustomerCheckout() {closeDrawer();render();}
 Object.assign(window,{openPublicDownloads,saveCustomerReceipt,backToPublicLogin,finishCustomerCheckout});
 
-const navLabels = { services:'Services',documents:'Documents',storage:'Storage',notifications:'Notifications', dashboard: 'Live Dashboard', cases: 'Active Requests', pending: 'Pending Requests', pendingDocuments:'Pending Documents', pendingPayment:'Pending Payment', completed: 'Completed Requests', payments: 'Payments', queue: 'Work Queue', admin: 'Business Reports', employees: 'Staff', pricing: 'Service Pricing',quotes: 'Work-based Pricing',salesPerformance:'Sales Performance',backofficePerformance:'Back Office Performance' };
+const navLabels = { independent:'Independent Customers', services:'Services',documents:'Documents',storage:'Storage',notifications:'Notifications', dashboard: 'Live Dashboard', cases: 'Active Requests', pending: 'Pending Requests', pendingDocuments:'Pending Documents', pendingPayment:'Pending Payment', completed: 'Completed Requests', payments: 'Payments', queue: 'Work Queue', admin: 'Business Reports', employees: 'Staff', pricing: 'Service Pricing',quotes: 'Work-based Pricing',salesPerformance:'Sales Performance',backofficePerformance:'Back Office Performance' };
 
 function shell(content) {
 
 
-  const links = ['dashboard','cases','pending','pendingDocuments','pendingPayment','completed','quotes','payments','queue','admin','salesPerformance','backofficePerformance','employees','pricing','services','documents','storage','notifications']
+  const links = ['dashboard','cases','pending','pendingDocuments','pendingPayment','completed','quotes','payments','queue','admin','salesPerformance','backofficePerformance','independent','employees','pricing','services','documents','storage','notifications']
     .filter(item => !['queue','storage'].includes(item) || me.role !== 'sales')
     .filter(item => item!=='pending' || me.role==='admin')
     .filter(item => !['pendingDocuments','pendingPayment'].includes(item) || me.role==='sales')
 
-    .filter(item => !['admin','employees','pricing','services','salesPerformance','backofficePerformance'].includes(item) || me.role === 'admin');
+    .filter(item => !['admin','independent','employees','pricing','services','salesPerformance','backofficePerformance'].includes(item) || me.role === 'admin');
   const canCreate = ['sales','admin'].includes(me.role);
   const primaryLinks=links.filter(item=>['dashboard','cases','pending','pendingDocuments','pendingPayment','completed'].includes(item));
   const moreLinks=links.filter(item=>!primaryLinks.includes(item));
-  const navButton=(item,mobile=false)=>`<button data-view="${item}" class="${view===item?'active':''}" ${view===item?'aria-current="page"':''} onclick="setView('${item}')">${icon(item)}<span>${mobile?({dashboard:'Live Dashboard',cases:'Active Requests',pending:'Pending Requests',completed:'Completed',queue:'Work Queue'}[item]||navLabels[item]):navLabels[item]}</span>${hasSectionUpdates(item) ? '<i class="nav-update-dot" title="Unread case updates" aria-hidden="true"></i>' : ''}</button>`;
+  const navButton=(item,mobile=false)=>`<button data-view="${item}" class="${view===item?'active':''}" ${view===item?'aria-current="page"':''} onclick="setView('${item}')">${icon(item==='independent'?'people':item)}<span>${mobile?({dashboard:'Live Dashboard',cases:'Active Requests',pending:'Pending Requests',completed:'Completed',queue:'Work Queue'}[item]||navLabels[item]):navLabels[item]}</span>${hasSectionUpdates(item) ? '<i class="nav-update-dot" title="Unread case updates" aria-hidden="true"></i>' : ''}</button>`;
   const initials=(me.name||me.username).trim().split(/\s+/).slice(0,2).map(part=>part[0]).join('').toUpperCase();
   return `<div class="shell">
     <aside class="side">
       <div class="side-brand" data-language-preserve>${brandMark()}<div><strong>Success Online</strong><span>Digital &amp; Online Services</span></div></div>
-      <nav class="nav" aria-label="Main navigation">${[['Workspace',['dashboard','cases','pending','pendingDocuments','pendingPayment','completed','quotes','documents']],['Administration',['queue','services','pricing','admin','salesPerformance','backofficePerformance','employees','payments']],['System',['storage','notifications']]].map(([label,items])=>{const visible=items.filter(item=>links.includes(item));return visible.length?`<p class="nav-group-label">${label}</p>${visible.map(item=>navButton(item)).join('')}`:'';}).join('')}</nav>
+      <nav class="nav" aria-label="Main navigation">${[['Workspace',['dashboard','cases','pending','pendingDocuments','pendingPayment','completed','quotes','documents']],['Administration',['queue','services','pricing','admin','salesPerformance','backofficePerformance','independent','employees','payments']],['System',['storage','notifications']]].map(([label,items])=>{const visible=items.filter(item=>links.includes(item));return visible.length?`<p class="nav-group-label">${label}</p>${visible.map(item=>navButton(item)).join('')}`:'';}).join('')}</nav>
       ${me.cashPaymentsAllowed?'<button class="primary" onclick="openRegister()">Other Services</button>':''}
       <div class="side-foot"><span class="live-dot"></span><div><strong>Workspace online</strong><small>Private assistance service</small></div></div>
     </aside>
@@ -801,7 +805,7 @@ function render() {
   if(me?.publicCustomer) return customerHome();
   if (!me) return renderLogin();
   caseListNeedsRender = false;
-  const content = view==='services' ? renderServiceCatalog() : view==='documents' ? renderDocumentLibrary() : view==='storage' ? renderDocumentLibrary(true) : view==='notifications' ? renderNotificationCenter() : view === 'quotes' ? renderQuotes() : view === 'salesPerformance' ? renderPerformance('sales') : view === 'backofficePerformance' ? renderPerformance('backoffice') : ['pending','pendingDocuments','pendingPayment'].includes(view) ? renderPendingCases() : view === 'cases' ? renderCases() : view === 'completed' ? renderCompletedCases() : view === 'payments' ? renderPayments() : view === 'queue' ? renderQueue() : view === 'admin' ? renderAdmin() : view === 'employees' ? renderEmployees() : view === 'pricing' ? renderPricing() : renderDashboard();
+  const content = view==='independent'?independentDirectory():view==='services' ? renderServiceCatalog() : view==='documents' ? renderDocumentLibrary() : view==='storage' ? renderDocumentLibrary(true) : view==='notifications' ? renderNotificationCenter() : view === 'quotes' ? renderQuotes() : view === 'salesPerformance' ? renderPerformance('sales') : view === 'backofficePerformance' ? renderPerformance('backoffice') : ['pending','pendingDocuments','pendingPayment'].includes(view) ? renderPendingCases() : view === 'cases' ? renderCases() : view === 'completed' ? renderCompletedCases() : view === 'payments' ? renderPayments() : view === 'queue' ? renderQueue() : view === 'admin' ? renderAdmin() : view === 'employees' ? renderEmployees() : view === 'pricing' ? renderPricing() : renderDashboard();
   app.innerHTML = shell(content);
   applyIntakeLanguage();
   labelTables();
@@ -1195,7 +1199,7 @@ function renderEmployees() {
     <details class="metric-help"><summary>How performance is measured</summary><p class="muted">New cases, collections, handled cases and completions use the selected period. Active and overdue counts show current workload. Turnaround is measured from case creation to completion. Custom dates include the whole end date in India time.</p></details>
     <section class="section-head"><h2>Sales employees</h2></section>${table('sales')}
     <section class="section-head"><h2>Back-office employees</h2></section>${table('backoffice')}
-    <section class="analytics-panel employee-create"><h2>Create employee</h2><p>Set credentials for a new sales or back-office employee.</p><form onsubmit="createEmployee(event)"><div class="formgrid"><label>Full name<input name="name" oninput="removeNameNumbers(this)" required maxlength="100" autocomplete="off"></label><label>Role<select name="role"><option value="sales">Sales</option><option value="backoffice">Back office</option></select></label><label>Username<input name="username" required pattern="[A-Za-z0-9._-]{3,50}" minlength="3" maxlength="50" autocomplete="off"></label><label>Password<input name="password" type="password" required minlength="10" maxlength="128" autocomplete="new-password"></label></div><div class="form-actions"><button class="primary">Create employee</button></div><p class="muted" role="status" id="employeeResult"></p></form></section>`;
+    <section class="analytics-panel employee-create"><h2>Create employee</h2><p>Set credentials for a new sales or back-office employee.</p><form onsubmit="createEmployee(event)"><div class="formgrid"><label>Full name<input name="name" oninput="removeNameNumbers(this)" required maxlength="100" autocomplete="off"></label><label>Role<select name="role"><option value="sales">Sales</option><option value="backoffice">Back office</option></select></label><label>Username<input name="username" required pattern="[A-Za-z0-9._-]{3,50}" minlength="3" maxlength="50" autocomplete="off"></label><label>Password<input name="password" type="password" required minlength="8" maxlength="128" autocomplete="new-password"></label></div><div class="form-actions"><button class="primary">Create employee</button></div><p class="muted" role="status" id="employeeResult"></p></form></section>`;
 }
 
 function toggleEmployeeDates(period) {
@@ -1236,7 +1240,7 @@ async function createEmployee(event) {
 function editEmployee(employeeId) {
   if(me?.role!=='admin' || drawerBusy) return;
   const employee=employeeData?.employees.find(item=>item.id===employeeId);if(!employee) return;
-  document.body.insertAdjacentHTML('beforeend',`<div class="drawer" id="drawer"><div class="panel"><div class="drawer-head"><div><p class="eyebrow">${h(roleName(employee.role))}</p><h2>Edit staff account</h2></div><button class="quiet" onclick="closeDrawer()">Close</button></div><form onsubmit="saveEmployee(event,'${employee.id}')"><div class="formgrid"><label>Full name<input name="name" value="${h(employee.name)}" oninput="removeNameNumbers(this)" required maxlength="100"></label><label>Login / mobile number<input name="username" value="${h(employee.username)}" required pattern="[A-Za-z0-9._-]{3,50}" minlength="3" maxlength="50" autocomplete="off"></label><label>New password<input name="password" type="password" minlength="10" maxlength="128" autocomplete="new-password"><small>Leave blank to keep the existing password.</small></label><label>Account status<select name="active"><option value="1" ${employee.active?'selected':''}>Active</option><option value="0" ${employee.active?'':'selected'}>Inactive</option></select></label></div><p>Saving account changes signs this employee out of existing sessions.</p><p role="alert" id="staffEditError"></p><div class="form-actions"><button type="button" onclick="closeDrawer()">Cancel</button><button class="primary">Save account changes</button></div></form></div></div>`);
+  document.body.insertAdjacentHTML('beforeend',`<div class="drawer" id="drawer"><div class="panel"><div class="drawer-head"><div><p class="eyebrow">${h(roleName(employee.role))}</p><h2>Edit staff account</h2></div><button class="quiet" onclick="closeDrawer()">Close</button></div><form onsubmit="saveEmployee(event,'${employee.id}')"><div class="formgrid"><label>Full name<input name="name" value="${h(employee.name)}" oninput="removeNameNumbers(this)" required maxlength="100"></label><label>Login / mobile number<input name="username" value="${h(employee.username)}" required pattern="[A-Za-z0-9._-]{3,50}" minlength="3" maxlength="50" autocomplete="off"></label><label>New password<input name="password" type="password" minlength="8" maxlength="128" autocomplete="new-password"><small>Leave blank to keep the existing password.</small></label><label>Account status<select name="active"><option value="1" ${employee.active?'selected':''}>Active</option><option value="0" ${employee.active?'':'selected'}>Inactive</option></select></label></div><p>Saving account changes signs this employee out of existing sessions.</p><p role="alert" id="staffEditError"></p><div class="form-actions"><button type="button" onclick="closeDrawer()">Cancel</button><button class="primary">Save account changes</button></div></form></div></div>`);
 }
 async function saveEmployee(event,employeeId) {
   event.preventDefault();if(me?.role!=='admin' || drawerBusy) return;
@@ -1326,6 +1330,14 @@ function drawWizard() {
     content.append(wizard.firstElementChild);
   }
   wizard.prepend(content);
+  if(me?.publicCustomer){
+    const drawer=wizard.closest('#drawer');
+    drawer.classList.add('applicant-drawer');
+    drawer.querySelector('.drawer-head h2').textContent='New application';
+    const fields=content.querySelector('#serviceFields');
+    if(fields)fields.insertAdjacentHTML('beforebegin','<h3 class="applicant-heading">Service details</h3>');
+    else if(content.querySelector('#name'))content.insertAdjacentHTML('afterbegin','<h3 class="applicant-heading">Your details</h3>');
+  }
   if(draft.combined)staffWorkspace(wizard);
   applyIntakeLanguage();
 }
@@ -3103,16 +3115,16 @@ function closeDrawer() {
 async function connectGoogleSheets() { try { location.href = (await api('/api/google/oauth/start')).authorizationUrl; } catch (error) { toast(error.message); } }
 async function activateGoogleSheets() { try { toast('Verifying workbook and syncing cases'); const result = await api('/api/google/sheets/activate', { method:'POST' }); await load(); toast(`Google Sheets live: ${result.syncedCases} cases synced`); } catch (error) { toast(error.message); } }
 async function setAnalyticsPeriod(period) { analyticsPeriod = period; adminAnalytics = await api(`/api/admin/dashboard?period=${period}`); render(); }
-async function logout() { if (drawerBusy) return;closeDrawer(); await api('/api/logout', { method:'POST' });clearTimeout(updatesTimer);caseNotifications=[];recentUpdatesOpen=false;announcements=[];serviceCatalogData=null;serviceCatalogError='';serviceCatalogSearch='';serviceCatalogCategory='';checklistEditor=null;documentLibrary=null;documentLibraryError='';documentLibraryQuery='';documentLibraryKind='';documentLibraryPage=1;workspaceRequest++;announcementsUnavailable=false;announcementPosting=false;if(announcementPreviewUrl) URL.revokeObjectURL(announcementPreviewUrl);announcementPreviewUrl=''; me = null;for(const key of Object.keys(performanceState)) {performanceState[key].request++;delete performanceState[key];}restoredUploadOwner=null;renderBackgroundUploads();view='dashboard';googleStatus=sheetsStatus=adminAnalytics=employeeData=null;selectedPaymentCases.clear();paymentData=paymentSettings=checkout=null;paymentFilters='';paymentTab='activity';cashPendingData=null;cashPendingError='';cashPendingSearch='';pricingData=null;pricingSalesId='';pricingError='';pricingRequest++;renderLogin(); }
+async function logout() { if (drawerBusy) return;independentClients=null;closeDrawer(); await api('/api/logout', { method:'POST' });clearTimeout(updatesTimer);caseNotifications=[];recentUpdatesOpen=false;announcements=[];serviceCatalogData=null;serviceCatalogError='';serviceCatalogSearch='';serviceCatalogCategory='';checklistEditor=null;documentLibrary=null;documentLibraryError='';documentLibraryQuery='';documentLibraryKind='';documentLibraryPage=1;workspaceRequest++;announcementsUnavailable=false;announcementPosting=false;if(announcementPreviewUrl) URL.revokeObjectURL(announcementPreviewUrl);announcementPreviewUrl=''; me = null;for(const key of Object.keys(performanceState)) {performanceState[key].request++;delete performanceState[key];}restoredUploadOwner=null;renderBackgroundUploads();view='dashboard';googleStatus=sheetsStatus=adminAnalytics=employeeData=null;selectedPaymentCases.clear();paymentData=paymentSettings=checkout=null;paymentFilters='';paymentTab='activity';cashPendingData=null;cashPendingError='';cashPendingSearch='';pricingData=null;pricingSalesId='';pricingError='';pricingRequest++;renderLogin(); }
 async function setView(next) {
   if(drawerBusy) return;
   if(me?.publicCustomer) return;
   if(next==='storage' && me?.role==='sales') {toast('Storage is available to administration staff.');return;}
-  closeDrawer();view=next;render();
+  closeDrawer();independentClients=null;view=next;render();
   if(workspaceViews.includes(next)) {await loadWorkspaceView();return;}
   if(next==='payments') {await refreshPayments();return;}
   void refreshCaseUpdates();
-  if(me.role==='admin' && ['admin','employees','pricing','salesPerformance','backofficePerformance'].includes(next)) {
+  if(me.role==='admin' && ['admin','independent','employees','pricing','salesPerformance','backofficePerformance'].includes(next)) {
     try {await loadViewData();if(view===next) render();} catch(error) {toast(error.message);}
   }
 }
@@ -3802,6 +3814,7 @@ Object.assign(window,{loadWorkspaceView,filterServiceCatalog,openServiceChecklis
 // Android keyboards can resize only the visual viewport, including in app browsers.
 // Keep fixed drawers inside that visible area even when viewport units stay unchanged.
 function syncMobileViewport() {
+  requestAnimationFrame(revealApplicantField);
   const viewport = window.visualViewport;
   const root = document.documentElement;
   root.classList.toggle('compact-mobile-viewport', (viewport?.height || window.innerHeight) < 500 && (!viewport || viewport.scale === 1));
@@ -3813,7 +3826,16 @@ function syncMobileViewport() {
   root.style.setProperty('--mobile-viewport-height', `${viewport.height}px`);
   root.style.setProperty('--mobile-viewport-top', `${viewport.offsetTop}px`);
 }
+function revealApplicantField(){
+  const field=document.activeElement;
+  const area=field?.closest('#drawer.applicant-drawer .wizard-content');
+  if(!area||!field.matches('input,textarea,select')||!matchMedia('(max-width:900px)').matches)return;
+  const bounds=area.getBoundingClientRect(),box=field.getBoundingClientRect();
+  if(box.bottom>bounds.bottom-12||box.top<bounds.top+28)
+    area.scrollTop+=box.top-bounds.top-Math.max(30,(bounds.height-box.height)/2);
+}
 function initMobileViewport() {
+  document.addEventListener('focusin',()=>requestAnimationFrame(revealApplicantField));
   window.visualViewport?.addEventListener('resize', syncMobileViewport);
   window.visualViewport?.addEventListener('scroll', syncMobileViewport);
   window.addEventListener('resize', syncMobileViewport);
@@ -3836,10 +3858,12 @@ function planDialog(title,content){
 }
 const postPlan=(path,body)=>api(path,{method:'POST',body});
 function registerMember(){
-  const box=planDialog('Register',`<p>Enter your name and mobile number to get started.</p>
+  const box=planDialog('Register',`
     <form>
       <label>Full name<input required name="name" maxlength="150" autocomplete="name" placeholder="Enter your full name"></label>
       <label>Mobile number<div class="member-phone"><span>+91</span><input required name="mobile" type="tel" inputmode="numeric" autocomplete="tel-national" pattern="[6-9][0-9]{9}" maxlength="10" placeholder="10-digit mobile number"></div></label>
+      <label>Set password (8+ characters)<input required type="password" name="password" autocomplete="new-password" minlength="8" maxlength="128"></label>
+      <label>Confirm password<input required type="password" name="confirmPassword" autocomplete="new-password" minlength="8" maxlength="128"></label>
       <button class="primary">Register <span aria-hidden="true">→</span></button>
     </form>`);
   box.classList.add('member-dialog');
@@ -3852,15 +3876,12 @@ function registerMember(){
     close.disabled=button.disabled=true;
     const alert=box.querySelector('[role=alert]');alert.textContent='';
     try{
-      const {loginPassword}=await postPlan('/api/customer/register',Object.fromEntries(new FormData(form)));
-      box.innerHTML=`<h2>You're registered</h2><p>Save your password now. Use it with your mobile number to log in on another device.</p>
-        <div class="member-key"><code>${h(loginPassword)}</code><button type="button">Copy</button></div>
-        <button class="primary">Go to my applications</button>`;
-      box.querySelector('.member-key button').onclick=async e=>{
-        try{await navigator.clipboard.writeText(loginPassword);e.target.textContent='Copied';}
-        catch{e.target.textContent='Select to copy';}
-      };
-      box.querySelector('.primary').onclick=()=>location.reload();
+      if(form.elements.password.value!==form.elements.confirmPassword.value){
+        form.elements.confirmPassword.focus();
+        throw Error('Passwords do not match.');
+      }
+      await postPlan('/api/customer/register',Object.fromEntries(new FormData(form)));
+      location.reload();
     }catch(error){alert.textContent=error.message;close.disabled=button.disabled=false;}
   };
 }
@@ -3876,7 +3897,7 @@ window.customerAccount=mode=>{
     <label data-other>Other occupation<input name="other" value="${h(p.other)}"></label>
     <label class="check"><input type="checkbox" name="contact" ${p.contact?'checked':''}> I agree to receive updates on this number (optional)</label>`:''}
     ${verify?`<section data-verify><button type="button" class="quiet">Send verification code</button><label>Mobile code<input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6"></label></section>`:''}
-    <label data-pass>${edit?'Current password':verify?'Set password (10+ characters)':'Password'}<input type="password" name="password" autocomplete="${details&&!edit||mode==='reset'?'new-password':'current-password'}" maxlength="128"></label>
+    <label data-pass>${edit?'Current password':verify?'Set password (8+ characters)':'Password'}<input type="password" name="password" ${mode==='reset'?'minlength="8"':''} autocomplete="${details&&!edit||mode==='reset'?'new-password':'current-password'}" maxlength="128"></label>
     <button class="primary">${title}</button></form>`);
   box.classList.add('member-dialog');
   const form=box.querySelector('form'),f=form.elements,alert=box.querySelector('[role=alert]');
@@ -3904,10 +3925,27 @@ function serviceTerms(s){
 }
 function serviceChoices(){
   const ordered=[...services].sort((a,b)=>IntakeRules.rank(a.slug)-IntakeRules.rank(b.slug));
+  if(me.publicCustomer){
+    const categories=['Certificates','Identity and household','Business and employment','Other requests'];
+    const groups=categories.map(()=>[]);
+    for(const s of ordered){
+      const index=['gazette','passport','voting-card','pan','ration-card'].includes(s.slug)?1:
+        ['shop-act','udyam-aadhaar','food-license','pf-assistance'].includes(s.slug)?2:0;
+      groups[index].push(`<button type="button" data-terms="${h(serviceTerms(s))}" onclick="chooseService('${s.id}')">${h(s.name)}<small data-language-preserve>${h(IntakeRules.names[s.slug])}</small></button>`);
+    }
+    groups[3].push('<button type="button" data-terms="other services इतर सेवा" onclick="newEnquiry()">Other Services<small data-language-preserve>इतर सेवा</small></button>');
+    return `<label>Find a service / सेवा शोधा<input type="search" oninput="filterChoices(this)"></label><div class="service-choices">${groups.map((items,i)=>items.length?`<section class="service-group"><h3>${categories[i]}</h3>${items.join('')}</section>`:'').join('')}<p role="status" hidden>No matching services. Try another name.</p></div>`;
+  }
   return `<label>Find a service / सेवा शोधा<input type="search" oninput="filterChoices(this)"></label><div class="service-choices">${ordered.map(s=>`<button type="button" data-terms="${h(serviceTerms(s))}" onclick="chooseService('${s.id}')">${h(s.name)}<small data-language-preserve>${h(IntakeRules.names[s.slug])}</small></button>`).join('')}
   ${me.publicCustomer||me.cashPaymentsAllowed?`<button type="button" data-terms="other services इतर सेवा" onclick="${me.publicCustomer?'newEnquiry()':'openRegister()'}">Other Services<small>इतर सेवा</small></button>`:''}</div>`;
 }
-window.filterChoices=input=>{for(const b of input.parentElement.nextElementSibling.children)b.hidden=!b.dataset.terms.includes(input.value.trim().toLowerCase());};
+window.filterChoices=input=>{
+  const grid=input.parentElement.nextElementSibling,term=input.value.trim().toLowerCase();
+  for(const b of grid.querySelectorAll('[data-terms]'))b.hidden=!b.dataset.terms.includes(term);
+  for(const group of grid.querySelectorAll('.service-group'))group.hidden=!group.querySelector('button:not([hidden])');
+  const empty=grid.querySelector('[role=status]');
+  if(empty)empty.hidden=!!grid.querySelector('button:not([hidden])');
+};
 window.chooseService=async id=>{
   if(!document.querySelector('#wizard'))await startCase();
   const select=document.querySelector('#service');
@@ -3931,6 +3969,30 @@ function customerStage(c){
   if(c.quote?.state==='review')return 'Price after review';
   return ({'Ready for Assignment':'Submitted','Assigned':'Accepted by Success Online','Ready to Submit':'Documents checked','Correction Required':'Action required','Customer Action Required':'Action required','Submitted to Official Portal':'Submitted to department','Document Received':'Final document being prepared','Rejected':'Rejected'})[c.status]||statusLabel(c.status);
 }
+let independentClients=null;
+function independentDirectory(){
+  if(me.role!=='admin')return '';
+  const heading=pageHead('Independent Customers','Registered accounts and guest applications.','<button onclick="setView(\'independent\')">Refresh</button>');
+  if(!independentClients)return heading+'<p>Loading customers…</p>';
+  return heading+`<section class="client-list"><label>Search by name, mobile number, service or request ID
+    <input type="search" oninput="filterClients(this)"></label>
+    <p role="status">${independentClients.length} customers</p>
+    ${independentClients.map(c=>`<details class="plan-card"><summary>
+      <strong data-language-preserve>${h(c.name)}</strong><span>${h(c.mobile)}</span>
+      <small>${c.registered?'Registered':'Guest'} · ${c.requests.length} requests</small></summary>
+      ${c.requests.map(r=>`<button type="button" onclick="openCase('${h(r.id)}')"><strong>${h(r.service)}</strong>
+        <span>${h(r.ref)} · ${dateTime(r.created_at)}</span>${statusBadge(r.status)}</button>`).join('')||'<p>No service requests yet.</p>'}
+    </details>`).join('')}</section>`;
+}
+window.filterClients=input=>{
+  const root=input.closest('.client-list'),term=input.value.trim().toLowerCase();
+  let count=0;
+  for(const row of root.querySelectorAll('details')){
+    row.hidden=!row.textContent.toLowerCase().includes(term);
+    if(!row.hidden)count++;
+  }
+  root.querySelector('[role=status]').textContent=count+' customers';
+};
 function customerHome(){
   const p=me.profile,search=document.querySelector('#mySearch')?.value||'';
   const row=c=>{
@@ -3941,10 +4003,11 @@ function customerHome(){
   app.innerHTML=`<main class="my-home"><header>${brandMark()}<strong>Success Online</strong>${languageToggle()}<button onclick="customerAccount('${p?'profile':'register'}')">${p?'Profile':'Register'}</button><button onclick="logout()">Log out</button></header>
   <section class="plan-card member-summary"><p class="eyebrow">${h(p?.name||'Customer')}</p><h1>My applications</h1>
   <button class="primary" onclick="document.querySelector('#choices').scrollIntoView()">Start application</button>
-  <button onclick="installPortal()">Add to home screen</button>
+  </section><section class="plan-card applicant-updates">
   <details><summary>Notifications (${caseNotifications.length})</summary>${caseNotifications.map(n=>`<button onclick="openCase('${n.caseId}')">${h(n.ref)} · ${h(n.title)}</button>`).join('')}</details>
   ${cases.length?`<label>Search applications<input id="mySearch" value="${h(search)}" type="search" oninput="searchMine(this)"></label>${cases.filter(c=>!isCompletedCase(c)).sort((a,b)=>Number(b.status==='Correction Required')-Number(a.status==='Correction Required')).map(row).join('')}<details id="completedList"><summary>Completed</summary>${cases.filter(isCompletedCase).map(row).join('')}</details>`:'<p>Choose a service, upload your documents and return here to track progress.</p>'}</section>
-  <section id="choices" class="plan-card"><h2>Choose a service</h2>${serviceChoices()}</section></main>`;
+  <section id="choices" class="plan-card"><h2>Choose a service</h2>${serviceChoices()}</section>
+  <button class="install-app" onclick="installPortal()">Add to home screen</button></main>`;
   if(search)searchMine(document.querySelector('#mySearch'));
   applyIntakeLanguage();renderBackgroundUploads();
 }

@@ -17,14 +17,36 @@ let browser;
 try{
  await new Promise(resolve=>child.stdout.on('data',d=>{if(String(d).includes('running'))resolve();}));
  browser=await chromium.launch({executablePath:['C:/Program Files/Google/Chrome/Application/chrome.exe','C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'].find(existsSync)});
- const page=await browser.newPage({viewport:{width:360,height:820}});
+ const context=await browser.newContext({viewport:{width:360,height:820}});
+ const page=await context.newPage();
  page.setDefaultTimeout(5000);
  const errors=[];page.on('pageerror',e=>{errors.push(e.message);console.log(e.message)});
  await page.goto(origin+'/customer');
+ const staff=await page.request.post(origin+'/api/login',{data:{username:'admin01',password:'Demo@12345'}});
+ assert.ok(staff.ok());
+ await page.reload();
+ await page.locator('.entry-register').waitFor();
+ const staffTab=await page.context().newPage();
+ await staffTab.setViewportSize({width:1280,height:800}); await staffTab.goto(origin);
+ await staffTab.locator('.nav [data-view=independent]').waitFor();
  await page.evaluate(()=>fetch('/api/public/session',{method:'POST',headers:{'content-type':'application/json'},body:'{}'}));
  await page.reload();
  await page.locator('.service-choices').waitFor();
  assert.equal(await page.locator('.service-choices button').count(),17);
+ for(const width of [320,390,430,360]){
+   await page.setViewportSize({width,height:820});
+   for(const lang of ['mr','en']){
+     await page.click('.my-home [data-intake-language='+lang+']');
+     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Applicant home overflows at '+width+' '+lang);
+   }
+ }
+ const search=page.locator('#choices input');
+ await search.fill('ration card');
+ assert.equal(await page.locator('.service-group:visible').count(),1);
+ assert.equal(await page.locator('.service-group button:visible').count(),1);
+ await search.fill('nonexistent service');
+ await page.locator('.service-choices [role=status]').waitFor();
+ await search.fill('');
  await page.locator('.service-choices button').last().click();
  await page.fill('dialog [name=name]','Test Customer');await page.fill('dialog [name=mobile]','9876543210');
  await page.fill('dialog [name=work]','Test work');await page.check('dialog input[type=checkbox]');
@@ -48,15 +70,21 @@ try{
  await page.locator('#drawer').waitFor();
  await page.evaluate(()=>window.closeDrawer());
  await page.getByRole('button',{name:'Register',exact:true}).click();
- assert.equal(await page.locator('dialog form input').count(),2);
+ assert.equal(await page.locator('dialog form input').count(),4);
  await page.fill('dialog [name=name]','Test Customer');
  await page.fill('dialog [name=mobile]','9876543210');
+ const loginPassword='Sample12';
+ await page.fill('dialog [name=password]',loginPassword);
+ await page.fill('dialog [name=confirmPassword]',loginPassword+'x');
  await page.click('dialog .primary');
- const loginPassword=await page.locator('.member-key code').innerText();
+ await page.getByText('Passwords do not match.').waitFor();
+ await page.fill('dialog [name=confirmPassword]',loginPassword);
  await page.click('dialog .primary');
  await page.getByRole('button',{name:'Profile',exact:true}).waitFor();
  await page.locator('.my-case').waitFor();
  await page.getByRole('button',{name:'Log out',exact:true}).click();
+ await staffTab.reload();
+ await staffTab.locator('.nav [data-view=independent]').waitFor();
  await page.getByRole('button',{name:'Log in',exact:true}).first().click();
  await page.fill('dialog [name=mobile]','9876543210');
  await page.fill('dialog [name=password]',loginPassword);
@@ -65,8 +93,31 @@ try{
  await page.locator('.service-choices button').filter({hasText:'Income Certificate'}).first().click();
  await page.locator('#name').waitFor();
  assert.equal(await page.inputValue('#mobile'),'9876543210');
+ await page.setViewportSize({width:369,height:336});
+ await page.focus('#address');
+ await page.waitForFunction(()=>{
+   const area=document.querySelector('.wizard-content').getBoundingClientRect();
+   const field=document.querySelector('#address').getBoundingClientRect();
+   return area.height>=200&&field.top>=area.top&&field.bottom<=area.bottom;
+ });
+ await page.setViewportSize({width:360,height:820});
  await page.click('#wizard .form-actions .primary');
  await page.locator('#serviceFields select').first().waitFor();
+ for(const width of [320,390,430,360]){
+   await page.setViewportSize({width,height:820});
+   assert.ok(await page.locator('.wizard-content').evaluate(el=>el.scrollWidth<=el.clientWidth),'Form overflows at '+width);
+ }
  assert.match(await page.locator('#service option:checked').innerText(),/Income Certificate/);
- assert.deepEqual(errors,[]);console.log('Mobile enquiry and six-page review passed',pages);
+ const admin=await browser.newPage();
+ admin.setDefaultTimeout(6000);
+ admin.on('pageerror',e=>errors.push(e.message));
+ const login=await admin.request.post(origin+'/api/login',{data:{username:'admin01',password:'Demo@12345'}});
+ assert.ok(login.ok());
+ await admin.goto(origin);
+ await admin.locator('.nav [data-view=independent]').click();
+ await admin.locator('.client-list input').fill('9876543210');
+ await admin.locator('.client-list summary').filter({hasText:'Test Customer'}).click();
+ await admin.locator('.client-list details button').first().click();
+ await admin.locator('#drawer').waitFor();
+ assert.deepEqual(errors,[]);console.log('Mobile enquiry, registration, keyboard layout, admin history and six-page review passed',pages);
 }finally{await browser?.close();child.kill();sms.close();}

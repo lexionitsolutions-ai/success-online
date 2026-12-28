@@ -155,3 +155,111 @@ dialog.member-dialog{width:min(460px,94vw);max-height:92dvh}
  .my-home header>strong{flex:1;min-width:50%}
  .my-home header button{font-size:13px}
 }
+
+/* Document camera and perspective editor */
+dialog.scanner,dialog.scan-editor{box-sizing:border-box;font:15px/1.4 system-ui,sans-serif}
+dialog.scanner.shooting,dialog.scan-editor{width:min(100vw,680px);max-width:100vw;max-height:100dvh;background:#0b1522;color:#f4f8fc;padding:16px;border-radius:20px}
+.scanner .scan-top,.scan-editor footer,.scanner .scan-controls{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.scanner .scan-top h2,.scan-editor h2{margin:0;color:inherit;font-size:19px;letter-spacing:-.4px}
+.scanner .scan-top{margin-bottom:14px}
+.scanner .scan-top button,.scan-editor footer button,.scanner:not(.shooting) .scan-controls button{border:0;border-radius:12px;padding:11px 13px;background:#21364b;color:white;font:600 14px system-ui;cursor:pointer;margin:0;width:auto}
+.scanner .scan-top button,.scan-editor footer button:last-child{color:#072b28;background:#60edcb}
+.scanner .scan-top button[aria-pressed=false]{background:#253445;color:white}
+.scanner .scan-view video{width:100%;height:clamp(130px,calc(100dvh - 270px),680px);max-height:none;object-fit:contain}
+.scanner .scan-hint{color:#cef7ed;font-size:14px;min-height:40px;display:grid;place-items:center}
+.scanner p:empty,.scan-editor p:empty{display:none}
+.scanner.shooting .scan-controls{background:transparent;position:static;padding:0;display:grid;grid-template-columns:1fr 1fr 1fr}
+.scanner.shooting .scan-controls button{display:grid;justify-items:center;align-content:end;gap:9px;height:97px;background:none;border:0;box-shadow:none;color:white;font:600 13px system-ui;cursor:pointer;margin:0;padding:4px;width:100%}
+.scanner.shooting .scan-controls span{display:grid;place-items:center;background:#243446 center/cover;width:46px;height:46px;border-radius:15px;font-size:18px}
+.scanner.shooting .scan-controls button:first-child span{font:300 32px system-ui;border-radius:50%}
+.scanner.shooting .scan-controls button:nth-child(2) span{background:white;border-radius:50%;width:57px;height:57px;outline:3px solid #60edcb;outline-offset:4px}
+.scanner.shooting button:active span{transform:scale(.92)}
+.scanner:not(.shooting) .scan-controls{flex-wrap:wrap;padding:6px 0}
+.scanner:not(.shooting) .scan-controls button:first-child{background:#edf2f7;color:#243446}
+.scanner:not(.shooting) .scan-controls button:last-child{background:#006d60}
+.scanner .scan-pages section .photo-tools{flex-wrap:wrap}
+.scanner .scan-pages section img{cursor:pointer}
+.scan-editor{text-align:center}
+.scan-editor p{color:#c5d4e4;margin:6px 0;font-size:14px}
+.scan-editor .scan-sheet{position:relative;width:fit-content;margin:30px auto;touch-action:none}
+.scan-sheet canvas:first-child{display:block;width:auto;height:auto;max-width:min(80vw,590px);max-height:calc(100dvh - 230px)}
+.scan-sheet canvas+canvas{position:absolute;inset:0;width:100%;height:100%}
+.scan-editor .scan-sheet button{position:absolute;transform:translate(-50%,-50%);width:44px;height:44px;border:0;padding:0;margin:0;background:transparent;box-shadow:none;cursor:grab;touch-action:none;display:grid;place-items:center}
+.scan-sheet button:after{content:"";width:17px;height:17px;border:3px solid white;border-radius:50%;background:#009a84;box-shadow:0 1px 6px #0009}
+.scan-sheet button:active:after{background:#40f3cf}
+@media(max-width:540px){
+ dialog.scanner.shooting,dialog.scan-editor{border-radius:0;padding:12px}
+ .scanner .scan-top button,.scan-editor footer button,.scanner:not(.shooting) .scan-controls button{font-size:13px;padding:11px 9px}
+}
+
+/* Independent applicant portal */
+.my-home>header{display:grid;grid-template-columns:auto 1fr auto auto auto;align-items:center;margin:0 0 16px}
+.my-home>header .brand-logo-mark{display:grid;place-items:center;width:38px;height:38px}
+.my-home>header .brand-logo-mark img{display:block;width:38px;height:38px;object-fit:contain}
+.my-home>header .intake-language-toggle button[aria-pressed=true]{background:#126551;color:white}
+.my-home .applicant-updates{gap:14px}
+.my-home .applicant-updates summary{padding:5px 0;color:#214c68}
+.applicant-updates>p{margin:0;color:#53687e;font-size:14px;line-height:1.5}
+.applicant-updates .my-case{background:#f5f9fc;margin:0;padding:14px;border-left:4px solid #00836c}
+.applicant-updates .my-case p{line-height:1.6;font-size:14px}
+.my-home .install-app{display:block;margin:16px auto}
+.my-home #choices{scroll-margin-top:12px;gap:16px}
+.my-home #choices h2{margin:0;font-size:22px;letter-spacing:-.03em}
+.my-home #choices .service-choices{display:flex;flex-direction:column;margin:0;gap:22px}
+.my-home .service-group{--accent:#096a5b;--tint:#e6f7ef;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:8px}
+.my-home .service-group:nth-child(2){--accent:#2056a0;--tint:#eaf3ff}
+.my-home .service-group:nth-child(3){--accent:#704791;--tint:#f4edfc}
+.my-home .service-group:nth-child(4){--accent:#895319;--tint:#fff3df}
+.my-home .service-group h3,.applicant-drawer .applicant-heading{grid-column:1/-1;font-size:16px;line-height:1.4;margin:0;padding:11px 13px;border-radius:10px;background:var(--tint,#e6f7ef);color:var(--accent,#096a5b)}
+.my-home #choices .service-group button{position:relative;min-width:0;min-height:64px;text-align:left;padding:11px 35px 11px 13px;border-radius:11px;font-size:15px;line-height:1.4;background:white;color:#16334c;border:1px solid #dae5ed}
+.my-home #choices .service-group button:after{content:"";position:absolute;right:16px;top:calc(50% - 4px);width:7px;height:7px;border:solid var(--accent);border-width:2px 2px 0 0;transform:rotate(45deg)}
+.my-home #choices .service-group button:is(:hover,:focus-visible){background:var(--tint);border-color:var(--accent)}
+.my-home #choices small{font-size:13px;margin-top:3px;font-weight:500}
+#drawer.applicant-drawer .applicant-heading{margin:14px 0}
+#drawer.applicant-drawer .applicant-heading:has(+#serviceFields:empty){display:none}
+#drawer.applicant-drawer #requestDocuments>h3{padding:12px 14px;border-radius:10px;color:#2056a0;background:#eaf3ff}
+@media(max-width:680px){
+ .my-home>header{grid-template-columns:1fr auto auto;gap:8px}
+ .my-home>header .brand-logo-mark{display:none}
+ .my-home>header strong{grid-column:1/-1;font-size:19px;letter-spacing:-.03em;padding:4px 0}
+ .my-home>header button:not(.primary){min-height:42px;padding:8px;font-size:13px;white-space:normal}
+ .my-home>header .intake-language-toggle{width:fit-content;max-width:100%}
+ .my-home .member-summary{gap:10px}
+ .my-home .plan-card{padding:14px;margin:12px 0}
+ .my-home .plan-card input{width:100%;min-width:0;box-sizing:border-box}
+ #drawer.applicant-drawer .drawer-head .eyebrow{display:none}
+ #drawer.applicant-drawer .drawer-head{gap:10px;padding-bottom:12px}
+ #drawer.applicant-drawer .intake-header-actions{width:100%;justify-content:space-between}
+ #drawer.applicant-drawer #wizard .formgrid{grid-template-columns:minmax(0,1fr);gap:15px}
+ #drawer.applicant-drawer #wizard :is(label,select,input,.upload-list,.compiled-intake){min-width:0;max-width:100%;overflow-wrap:anywhere}
+ #drawer.applicant-drawer #wizard :is(input,select,textarea){font-size:16px}
+ #drawer.applicant-drawer .upload-options{display:flex;flex-wrap:wrap;gap:8px}
+ #drawer.applicant-drawer .upload-options :is(.file-action,button){min-height:44px;justify-content:center;align-items:center}
+}
+
+.client-list{max-width:980px;margin:16px auto}
+.client-list label{display:grid;gap:8px;font-weight:600}
+.client-list input{width:100%;box-sizing:border-box;border:1px solid #bdccdc;border-radius:12px;padding:13px;font-size:16px}
+.client-list .plan-card{padding:12px 16px;margin:9px 0}
+.client-list summary span{margin-left:14px;font-weight:500;color:#125b83}
+.client-list summary small{display:block;margin:6px 0 0 18px;color:#53687e}
+.client-list details button:not(.primary){display:flex;align-items:center;flex-wrap:wrap;width:100%;gap:10px;margin:5px 0;text-align:left}
+.client-list details button strong{flex:1 1 180px}
+.client-list details[hidden]{display:none!important}
+@media(max-width:900px){
+ body:has(#drawer.applicant-drawer){overflow:hidden}
+ #drawer.applicant-drawer[data-intake]>.panel{background:#f4f7fb}
+ #drawer.applicant-drawer #wizard>.wizard-content{scroll-padding-block:32px;overflow-x:hidden}
+ #drawer.applicant-drawer #wizard .wizard-content>.formgrid:not(:empty),
+ #drawer.applicant-drawer #requestDocuments:not(:empty){background:#fff;padding:14px;border-radius:14px;border:1px solid #dee7f0;margin:10px 0}
+ #drawer.applicant-drawer #wizard .formgrid .check{display:flex;align-items:flex-start;gap:9px;line-height:1.45}
+ #drawer.applicant-drawer #wizard .formgrid .check input{flex:none;margin:0}
+ .compact-mobile-viewport #drawer.applicant-drawer[data-intake] .steps,
+ .compact-mobile-viewport #drawer.applicant-drawer[data-intake] .intake-language-toggle{display:none}
+ .compact-mobile-viewport #drawer.applicant-drawer[data-intake] .drawer-head{display:flex;flex-flow:row nowrap;align-items:center;justify-content:space-between;padding:0 0 5px}
+ .compact-mobile-viewport #drawer.applicant-drawer .intake-header-actions{width:auto}
+ .compact-mobile-viewport #drawer.applicant-drawer .drawer-head button{min-height:36px;padding:6px 10px}
+ .compact-mobile-viewport #drawer.applicant-drawer #wizard>.form-actions{padding:6px 16px}
+ .compact-mobile-viewport #drawer.applicant-drawer #wizard>.form-actions button{min-height:42px;padding:9px}
+ .member-dialog[open]{position:fixed;top:var(--mobile-viewport-top,0px);bottom:auto;margin:8px auto;max-height:calc(var(--mobile-viewport-height,100dvh) - 16px);overflow:auto;box-sizing:border-box}
+}

@@ -1,7 +1,6 @@
 
-import {randomBytes,randomInt,randomUUID,createHmac} from 'node:crypto';
+import {randomInt,randomUUID,createHmac} from 'node:crypto';
 import {cashAccount} from './cash-payments.js';
-import {isPublicCustomer} from './public-customers.js';
 import {operationsRows} from './operations-schema.js';
 
 const stamp=()=>new Date().toISOString();
@@ -18,10 +17,11 @@ export function planRoutes({db,body,send,sessionFrom,hashPassword,verifyPassword
   const digest=value=>createHmac('sha256',secret).update(value).digest('hex');
   const profile=id=>read('profile:'+id);
   async function auth(req,res,action){
-    const current=await sessionFrom(req);
-    if(current&&!isPublicCustomer(current))return send(res,409,{error:'Sign out of staff first.'});
-    const input=await body(req),mobile=clean(input.mobile,10),quick=action==='register'&&input.code===undefined&&input.password===undefined;
-    const password=quick?randomBytes(12).toString('base64url'):input.password;
+    const current=await sessionFrom(req,'customer');
+    const input=await body(req),mobile=clean(input.mobile,10),quick=action==='register'&&input.code===undefined;
+    const password=input.password;
+    if(action==='register'&&(typeof password!=='string'||password!==input.confirmPassword))
+      return send(res,400,{error:'Enter matching passwords.'});
     if(!phone(mobile))return send(res,400,{error:'Enter a valid mobile number.'});
     const key='auth:'+digest(mobile);
     await lock(key);
@@ -43,7 +43,7 @@ export function planRoutes({db,body,send,sessionFrom,hashPassword,verifyPassword
     if(quick&&account)return send(res,409,{error:'This mobile number is already registered. Log in instead.'});
     if(edit&&!owner)return send(res,403,{error:'Sign in to edit your profile.'});
     if(!edit || owner.mobile!==mobile){
-      if(typeof password!=='string'||password.length>128||(!login&&password.length<10))return send(res,400,{error:'Enter your password (10–128 characters for a new password).'});
+      if(typeof password!=='string'||password.length>128||(!login&&password.length<8))return send(res,400,{error:'Enter your password (8–128 characters for a new password).'});
       if(state.blocked>Date.now())return send(res,429,{error:'Too many attempts. Retry after 15 minutes.'});
       if(login||edit){
         const u=await one("SELECT * FROM users WHERE id=$id AND active=1 AND role='customer'",{$id:edit?current.id:account?.user_id||''});
@@ -84,7 +84,7 @@ export function planRoutes({db,body,send,sessionFrom,hashPassword,verifyPassword
     const version=await one('SELECT value FROM integration_settings WHERE name=$key',{$key:versionKey});
     const payload=id+'|'+(Date.now()+2592000000)+'|'+version.value;
     const token=Buffer.from(payload+'|'+digest(payload)).toString('base64url');
-    send(res,200,quick?{ok:true,loginPassword:password}:{ok:true},{'set-cookie':'so_session='+token+'; HttpOnly; SameSite=Lax; Max-Age=2592000; Path=/'+(origin.startsWith('https:')?'; Secure':'')});
+    send(res,200,{ok:true},{'set-cookie':'so_customer='+token+'; HttpOnly; SameSite=Lax; Max-Age=2592000; Path=/'+(origin.startsWith('https:')?'; Secure':'')});
   }
 
   async function register(req,res,user){

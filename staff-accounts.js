@@ -29,7 +29,7 @@ export function createStaffAccounts({db,hashPassword}) {
       if(input.role!==undefined && input.role!==employee.role) fail(400,'The staff role cannot be changed; create a separate account for another role');
       if(input.active!==undefined && ![0,1].includes(input.active)) fail(400,'Choose an active or inactive account');
       const password=input.password;
-      if(password!==undefined && password!=='' && (typeof password!=='string' || password.length<10 || password.length>128)) fail(400,'Password must contain 10–128 characters');
+      if(password!==undefined && password!=='' && (typeof password!=='string' || password.length<8 || password.length>128)) fail(400,'Password must contain 8–128 characters');
       if(await one('SELECT id FROM users WHERE LOWER(username)=$username AND id!=$id',{$username:username,$id:employeeId})) fail(409,'Username already exists');
       await run('UPDATE users SET name=$name,username=$username,password_hash=$hash,active=$active WHERE id=$id',{$id:employeeId,$name:name,$username:username,$hash:password ? hashPassword(password) : employee.password_hash,$active:input.active??employee.active});
       action='employee.update';reason=`Updated account details${password?'; password reset':''}.`;

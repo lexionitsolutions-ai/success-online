@@ -36,11 +36,11 @@ test('real API: access, document gates, uploads, bundle and completion', async (
     const sales = await login('sales01'), otherSales = await login('sales02'), admin = await login('admin01'), office = await login('backoffice01');
     await confirmTestReceiver(request,admin);
     assert.equal((await request('/api/admin/dashboard', { cookie:sales })).status, 403);
-    const employeeBody = { name:'New Employee', username:'new.sales', role:'sales', password:'StaffPassword123' };
+    const employeeBody = { name:'New Employee', username:'new.sales', role:'sales', password:'Staff123' };
     assert.equal((await request('/api/admin/employees', { cookie:sales })).status, 403);
     assert.equal((await request('/api/admin/employees', { cookie:office, body:employeeBody })).status, 403);
     assert.equal((await request('/api/admin/employees', { cookie:admin, body:{...employeeBody, role:'admin'} })).status, 400);
-    assert.equal((await request('/api/admin/employees', { cookie:admin, body:{...employeeBody, password:'short'} })).status, 400);
+    assert.equal((await request('/api/admin/employees', { cookie:admin, body:{...employeeBody, password:'Staff12'} })).status, 400);
     for (const role of ['sales','backoffice']) {
       const employee = await request('/api/admin/employees', { cookie:admin, body:{...employeeBody, username:`new.${role}`, role} });
       assert.equal(employee.status, 201);

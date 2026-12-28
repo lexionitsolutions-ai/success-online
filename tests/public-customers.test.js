@@ -53,7 +53,9 @@ test('public customers complete paid intake, remain isolated, and receive final 
     assert.equal((await ok('/api/public/session',{cookie:guest,body:{}})).user.id,first.data.user.id);
     const second=await request('/api/public/session',{body:{}}),other=cookieOf(second);
     assert.notEqual(first.data.user.id,second.data.user.id);
-    assert.equal((await request('/api/public/session',{cookie:sales,body:{}})).status,409);
+    const alongside=await request('/api/public/session',{cookie:sales,body:{}});
+    assert.equal(alongside.status,201);
+    assert.match(cookieOf(alongside),/^so_customer=/);
     for(const path of ['/api/users','/api/admin/employees','/api/admin/pricing','/api/google/status','/api/announcements']) assert.equal((await request(path,{cookie:guest})).status,403,path);
     const services=(await ok('/api/services',{cookie:guest})).services;
     assert.equal(services.find(s=>s.slug==='income-certificate').variants[0].amounts.total,10000);

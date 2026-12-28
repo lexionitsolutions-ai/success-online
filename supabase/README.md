@@ -33,7 +33,7 @@ SUPABASE_STORAGE_BUCKET=case-documents
 SUPABASE_DOWNLOAD_BUCKET=case-downloads
 SUPABASE_DOWNLOAD_MAX_BYTES=50000000
 INITIAL_ADMIN_USERNAME=owner
-INITIAL_ADMIN_PASSWORD=YOUR_UNIQUE_PASSWORD_AT_LEAST_10_CHARACTERS
+INITIAL_ADMIN_PASSWORD=YOUR_UNIQUE_PASSWORD_AT_LEAST_8_CHARACTERS
 INITIAL_ADMIN_NAME=Administrator
 INITIAL_SALES_USERNAME=
 INITIAL_SALES_PASSWORD=
@@ -66,7 +66,7 @@ The command creates the schema, indexes, 15-service catalog, your initial
 administrator, and two private Storage buckets. It can be rerun without deleting
 application records. Explicit setup creates or updates the credentials for the
 accounts configured in INITIAL_ADMIN_*, INITIAL_SALES_* and INITIAL_BACKOFFICE_*.
-Passwords must be at least 10 characters. A phone number can be used as a username.
+Passwords must be at least 8 characters. A phone number can be used as a username.
 Leave the optional staff pairs empty if you want to create staff accounts from
 the admin Employees tab instead. Ordinary app startup never resets passwords.
 

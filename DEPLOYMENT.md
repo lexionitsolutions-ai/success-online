@@ -25,7 +25,7 @@ Set these environment variables on the backend:
 
 - `APP_ORIGIN=https://your-trial.vercel.app` (the frontend URL, no trailing slash)
 - `SESSION_SECRET` to a long random private value
-- `INITIAL_ADMIN_USERNAME` and `INITIAL_ADMIN_PASSWORD` (at least 10 characters) for a fresh production database
+- `INITIAL_ADMIN_USERNAME` and `INITIAL_ADMIN_PASSWORD` (at least 8 characters) for a fresh production database
 - `DATABASE_PATH=/app/storage/success-online.sqlite`
 - `STORAGE_PATH=/app/storage/documents`
 - `TEST_PRICING_MODE=true`, `SHEETS_MODE=demo` for local testing; UPI transfers real money

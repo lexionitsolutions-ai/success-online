@@ -129,7 +129,7 @@ async function seed() {
   if (db.cloud || process.env.NODE_ENV === 'production') {
     const username = process.env.INITIAL_ADMIN_USERNAME;
     const password = process.env.INITIAL_ADMIN_PASSWORD;
-    if (!username || !password || password.length < 10) throw new Error('Set INITIAL_ADMIN_USERNAME and INITIAL_ADMIN_PASSWORD (at least 10 characters) before database setup.');
+    if (!username || !password || password.length < 8) throw new Error('Set INITIAL_ADMIN_USERNAME and INITIAL_ADMIN_PASSWORD (at least 8 characters) before database setup.');
     await run('INSERT INTO users VALUES ($id,$username,$name,$role,$password_hash,1,$created_at)', { $id: id('usr'), $username: username.toLowerCase(), $name: process.env.INITIAL_ADMIN_NAME || 'Administrator', $role:'admin', $password_hash:hashPassword(password), $created_at:now() });
     return;
   }
@@ -200,9 +200,21 @@ async function nextCaseRef() {
   return `SO-${y}-${String(next).padStart(6, '0')}`;
 }
 
-async function sessionFrom(req) {
-  const cookie = req.headers.cookie || '';
-  const token = cookie.split(';').map(s => s.trim()).find(s => s.startsWith('so_session='))?.split('=')[1];
+function portalFor(req){
+  if(req.url.startsWith('/api/customer/'))return 'customer';
+  const portal=req.headers['x-portal'];
+  if(portal==='customer'||portal==='staff')return portal;
+  // Document links and browser downloads don't carry custom headers.
+  try{if(/^\/customer\/?$/.test(new URL(req.headers.referer).pathname))return 'customer';}catch{}
+  return null;
+}
+function sessionCookie(req,name){
+  return (req.headers.cookie||'').split(';').map(s=>s.trim()).find(s=>s.startsWith(name+'='))?.split('=')[1];
+}
+async function sessionFrom(req,portal=portalFor(req)) {
+  const shared=sessionCookie(req,'so_session'),customer=sessionCookie(req,'so_customer');
+  const useCustomer=portal==='customer'?!!customer:!portal&&!shared;
+  const token=useCustomer?customer:shared;
   if (!token) return null;
   const parts=Buffer.from(token,'base64url').toString().split('|');
   if(![3,4].includes(parts.length)) return null;
@@ -212,6 +224,8 @@ async function sessionFrom(req) {
   if(!row || (parts.length===4 ? parts[2]!==row.session_version : row.session_version!=='0')) return null;
   const expected=createHmac('sha256',SESSION_SECRET).update(parts.slice(0,-1).join('|')).digest('hex');
   if(signature.length!==expected.length || !timingSafeEqual(Buffer.from(signature),Buffer.from(expected))) return null;
+  if((useCustomer||portal==='customer')&&!isPublicCustomer(row))return null;
+  if(portal==='staff'&&isPublicCustomer(row))return null;
   return customerSession(row) || null;
 }
 function send(res, status, data, headers = {}) {
@@ -617,8 +631,8 @@ async function routeApi(req, res, url) {
   }
   if (req.method === 'GET' && url.pathname === '/api/health') return send(res, 200, { ok: true });
   if (req.method === 'POST' && url.pathname === '/api/public/session') {
-    const current = await sessionFrom(req);
-    if (current) return isPublicCustomer(current) ? send(res,200,{user:publicUser(current)}) : send(res,409,{error:'Sign out of your staff account before starting a customer session.'});
+    const current = await sessionFrom(req,'customer');
+    if (current) return send(res,200,{user:publicUser(current)});
     // Database-backed limits work across serverless instances. Do not trust a client-supplied IP locally.
     const ip = process.env.VERCEL ? req.headers['x-vercel-forwarded-for'] || req.socket?.remoteAddress : req.socket?.remoteAddress;
     const key = 'PUBLIC_SESSION_LIMIT_'+createHmac('sha256',SESSION_SECRET).update(String(ip)+'|'+Math.floor(Date.now()/3600000)).digest('hex');
@@ -630,7 +644,7 @@ async function routeApi(req, res, url) {
     await run('INSERT INTO users VALUES ($id,$username,$name,$role,$hash,1,$at)',{...prefix(guest),$hash:hashPassword(randomBytes(32).toString('hex')),$at:now()});
     const payload=`${guest.id}|${Date.now()+30*24*60*60*1000}|0`;
     const token=Buffer.from(`${payload}|${createHmac('sha256',SESSION_SECRET).update(payload).digest('hex')}`).toString('base64url');
-    return send(res,201,{user:publicUser(guest)},{'set-cookie':`so_session=${token}; HttpOnly; SameSite=Lax; Max-Age=2592000; Path=/${APP_ORIGIN.startsWith('https:')?'; Secure':''}`});
+    return send(res,201,{user:publicUser(guest)},{'set-cookie':`so_customer=${token}; HttpOnly; SameSite=Lax; Max-Age=2592000; Path=/${APP_ORIGIN.startsWith('https:')?'; Secure':''}`});
   }
   if (req.method === 'POST' && url.pathname === '/api/login') return body(req).then(async b => {
     const u = (await one("SELECT u.*,COALESCE(s.value,'0') session_version FROM users u LEFT JOIN integration_settings s ON s.name='STAFF_SESSION_' || u.id WHERE u.username=$u AND u.active=1", { $u: b.username }));
@@ -639,7 +653,14 @@ async function routeApi(req, res, url) {
     const token = Buffer.from(`${payload}|${createHmac('sha256', SESSION_SECRET).update(payload).digest('hex')}`).toString('base64url');
     send(res, 200, { user: publicUser(u) }, { 'set-cookie': `so_session=${token}; HttpOnly; SameSite=Lax; Max-Age=28800; Path=/${APP_ORIGIN.startsWith('https:') ? '; Secure' : ''}` });
   });
-  if (req.method === 'POST' && url.pathname === '/api/logout') return send(res, 200, { ok: true }, { 'set-cookie': 'so_session=; Max-Age=0; Path=/' });
+  if(req.method==='POST'&&url.pathname==='/api/logout'){
+    const customer=portalFor(req)==='customer'||(!portalFor(req)&&!sessionCookie(req,'so_session'));
+    const clear=[(customer?'so_customer':'so_session')+'=; Max-Age=0; Path=/; HttpOnly; SameSite=Lax'];
+    // Retire a pre-split customer cookie without touching a staff login.
+    if(customer&&sessionCookie(req,'so_session')&&!await sessionFrom(req,'staff'))
+      clear.push('so_session=; Max-Age=0; Path=/; HttpOnly; SameSite=Lax');
+    return send(res,200,{ok:true},{'set-cookie':clear});
+  }
   const user = (await requireUser(req, res));
   if (!user) return;
   if (isPublicCustomer(user) && !publicCustomerRoute(req.method,url.pathname)) return send(res,403,{error:'This action is available only to staff.'});
@@ -1436,6 +1457,23 @@ async function routeApi(req, res, url) {
       send(res, 200, { note:savedNote, case:item });
     });
   }
+  if(req.method==='GET'&&url.pathname==='/api/admin/independent-customers'){
+    if(user.role!=='admin')return send(res,403,{error:'Admin access required'});
+    const accounts=await all(`SELECT a.user_id,a.mobile,p.payload FROM customer_accounts a
+      LEFT JOIN app_records p ON p.id='profile:' || a.user_id`);
+    const directory=new Map(accounts.map(a=>[a.user_id,{
+      name:JSON.parse(a.payload||'{}').name||'Customer',mobile:a.mobile,registered:true,requests:[]
+    }]));
+    const requests=await all(`SELECT c.sales_user_id,c.id,c.ref,c.status,c.created_at,s.name AS service,
+      cu.name,cu.mobile FROM cases c JOIN users u ON u.id=c.sales_user_id
+      JOIN services s ON s.id=c.service_id JOIN customers cu ON cu.id=c.customer_id
+      WHERE u.role='customer' AND c.status!='Deleted' ORDER BY c.created_at DESC`);
+    for(const {sales_user_id:id,name,mobile,...request} of requests){
+      if(!directory.has(id))directory.set(id,{name,mobile,registered:false,requests:[]});
+      directory.get(id).requests.push(request);
+    }
+    return send(res,200,{customers:[...directory.values()].sort((a,b)=>a.name.localeCompare(b.name))},{'Cache-Control':'private, no-store'});
+  }
   if (req.method === 'GET' && url.pathname === '/api/admin/dashboard') {
     if (user.role !== 'admin') return send(res, 403, { error: 'Admin access required' });
     const period = analyticsPeriod(url.searchParams.get('period'));
@@ -1538,7 +1576,7 @@ async function routeApi(req, res, url) {
       const username = String(b.username || '').trim().toLowerCase();
       const name = String(b.name || '').trim();
       if (/\p{N}/u.test(name)) return send(res, 400, { error: 'Name cannot contain numbers' });
-      if (!['sales','backoffice'].includes(b.role) || !name || name.length > 100 || !/^[a-z0-9._-]{3,50}$/.test(username) || typeof b.password !== 'string' || b.password.length < 10 || b.password.length > 128) return send(res, 400, { error: 'Enter a name, sales/back-office role, username (3–50 letters, numbers, dots, underscores or hyphens), and password (10–128 characters).' });
+      if (!['sales','backoffice'].includes(b.role) || !name || name.length > 100 || !/^[a-z0-9._-]{3,50}$/.test(username) || typeof b.password !== 'string' || b.password.length < 8 || b.password.length > 128) return send(res, 400, { error: 'Enter a name, sales/back-office role, username (3–50 letters, numbers, dots, underscores or hyphens), and password (8–128 characters).' });
       if ((await one('SELECT id FROM users WHERE username=$username COLLATE NOCASE', { $username: username }))) return send(res, 409, { error: 'Username already exists' });
       const employee = { id: id('usr'), username, name, role: b.role, active: 1 };
       (await run('INSERT INTO users VALUES ($id,$username,$name,$role,$hash,1,$at)', { $id: employee.id, $username: username, $name: name, $role: b.role, $hash: hashPassword(b.password), $at: now() }));

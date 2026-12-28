@@ -36,7 +36,10 @@ test('Customer account, enquiry and counter register',{timeout:180000},async()=>
     const guest=cookieOf(await request('/api/public/session',{body:{}}));
     const mobile='9876500001',password='Synthetic!123',name='Test Owner';
     await ok('/api/customer/challenge',{body:{mobile}});
-    const profile={mobile,password,name,address:'Test Street',occupation:'Job'};
+    const profile={mobile,password,confirmPassword:password,name,address:'Test Street',occupation:'Job'};
+    assert.equal((await request('/api/customer/register',{cookie:admin,body:{mobile,name,password:'Short12',confirmPassword:'Short12'}})).status,400);
+    assert.equal((await request('/api/customer/register',{body:{mobile,name}})).status,400);
+    assert.equal((await request('/api/customer/register',{body:{...profile,confirmPassword:'different'}})).status,400);
     assert.equal((await request('/api/customer/register',{body:{...profile,code:'000000'}})).status,400);
     const registered=await request('/api/customer/register',{cookie:guest,body:{...profile,code}});
     assert.equal(registered.status,200,JSON.stringify(registered.data));
@@ -47,6 +50,12 @@ test('Customer account, enquiry and counter register',{timeout:180000},async()=>
     const again=cookieOf(await request('/api/customer/login',{body:{mobile,password}}));
     const body={customer:{name,mobile},variantId:'var_other',clientRequestId:crypto.randomUUID(),enquiry:'Custom work',consent:true};
     const record=(await ok('/api/cases',{cookie,body})).case;
+    const directory='/api/admin/independent-customers';
+    for(const actor of [sales,office,cookie])assert.equal((await request(directory,{cookie:actor})).status,403);
+    const client=(await ok(directory,{cookie:admin})).customers.find(c=>c.mobile===mobile);
+    assert.equal(client.name,name);
+    assert.equal(client.requests[0].id,record.id);
+    assert.ok(!JSON.stringify(client).includes(password));
     const path='/api/cases/'+record.id;
     assert.equal((await ok(path,{cookie:again})).case.quote.custom,true);
     assert.equal((await ok('/api/cases',{cookie,body})).case.id,record.id);

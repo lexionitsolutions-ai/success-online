@@ -6,7 +6,7 @@ export async function configureInitialAccounts(db) {
     const username = process.env[`INITIAL_${prefix}_USERNAME`]?.trim().toLowerCase();
     const password = process.env[`INITIAL_${prefix}_PASSWORD`];
     if (!username && !password) continue;
-    if (!username || !/^[a-z0-9._-]{3,50}$/.test(username) || !password || password.length < 10 || password.length > 128) throw new Error(`Set INITIAL_${prefix}_USERNAME and INITIAL_${prefix}_PASSWORD (10–128 characters).`);
+    if (!username || !/^[a-z0-9._-]{3,50}$/.test(username) || !password || password.length < 8 || password.length > 128) throw new Error(`Set INITIAL_${prefix}_USERNAME and INITIAL_${prefix}_PASSWORD (8–128 characters).`);
     const existing = await db.one('SELECT id,role FROM users WHERE LOWER(username)=$username',{$username:username});
     if (existing && existing.role !== role) throw new Error(`The configured ${role} username already belongs to another role.`);
     const salt = randomBytes(16).toString('hex');
