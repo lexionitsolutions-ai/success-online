@@ -226,6 +226,23 @@ test('Main branch cash counts immediately and full settlement unlocks final file
     assert.equal((await request(quotedPath+'/payment-order',{cookie:sales,body:{}})).data.amount,95000);
 
     const agreed={...payload,finalPayment:43215,collectionMethod:'online'};
+    const branchServices=async()=> (await request('/api/services',{cookie:sales})).data.services;
+    const catalog=await branchServices();
+    assert.ok(catalog.every(service=>service.variants.every(v=>!v.needsQuote)));
+    const passport=catalog.find(s=>s.slug==='passport').variants.find(v=>v.name==='Above 60');
+    const manual={...payload,variantId:passport.id,details:{'Applicant age':'Above 60'},finalPayment:270000,paidNow:270000,collectionMethod:'other_qr'};
+    for(const cookie of [other,admin])assert.equal((await request('/api/cases',{cookie,body:manual})).status,403);
+    const paidPassport=await request('/api/cases',{cookie:sales,body:manual});
+    assert.equal(paidPassport.status,201,paidPassport.data.error);
+    assert.equal(paidPassport.data.case.amounts.total,270000);
+    assert.equal(paidPassport.data.case.cashPayment.amountToPay,0);
+    const ration=catalog.find(s=>s.slug==='ration-card').variants[0];
+    const fixed=await request('/api/cases',{cookie:sales,body:{...agreed,variantId:ration.id,details:{'Add a member?':'No'}}});
+    assert.equal(fixed.status,201,fixed.data.error);
+    assert.equal(fixed.data.case.amounts.total,43215);
+    assert.equal(fixed.data.case.quote,null);
+    const after=(await branchServices()).flatMap(s=>s.variants).find(v=>v.id===passport.id);
+    assert.deepEqual(after.amounts,passport.amounts);
     assert.equal((await request('/api/cases',{cookie:other,body:agreed})).status,403);
     assert.equal((await request('/api/cases',{cookie:sales,body:{...agreed,finalPayment:0}})).status,400);
     {

@@ -815,7 +815,7 @@ async function routeApi(req, res, url) {
       return {...service,name:serviceCatalog.find(current=>current.slug===slug)?.name || service.name,
         variants:variants.filter(v=>v.service_id===service.id && IntakeRules.availableVariant(slug,v.name,pro)).sort((a,b)=>pro?IntakeRules.optionRank(slug,a.name)-IntakeRules.optionRank(slug,b.name):0).map(v=>{
           const form=IntakeRules.form(slug,v.name,json(v,'fields_json',[]),json(withChecklist(v,overrides),'documents_json',[]),pro);
-          const needsQuote=quotedServices.includes(slug) && !(pro && slug==='passport');
+          const needsQuote=!cashAccount(user) && quotedServices.includes(slug) && !(pro && slug==='passport');
           const price=pro && IntakeRules.split(slug) && !customPriceMap.has(v.id) && !servicePrices.get(v.id)?.price
             ? {...quoteAmounts(null),unconfigured:true} : amounts(v,slug,customPriceMap.get(v.id));
           return {...v,...form,needsQuote,pro,checklistRevision:overrides.get(v.id)?.revision || 0,
@@ -868,16 +868,19 @@ async function routeApi(req, res, url) {
     const pro=mode?.value!=='beginner' && !isPublicCustomer(user);
     const slug=service.slug;
     if(!IntakeRules.availableVariant(slug,variant.name,pro))return send(res,409,{error:'Service options changed. Reopen the form.'});
-    const requiresQuote=quotedServices.includes(slug) && !(pro && slug==='passport');
+    const branchPrice=cashAccount(user)&&b.finalPayment!==undefined;
+    if(!cashAccount(user)&&(b.finalPayment!==undefined||b.collectionMethod!==undefined))
+      return send(res,403,{error:'Only Main Branch sales can enter Final Payment.'});
+    const requiresQuote=!branchPrice && quotedServices.includes(slug) && !(pro && slug==='passport');
     if(requiresQuote && b.cashPayment) return send(res,409,{error:'Back office must set the price before payment.'});
     const {fields,documents,derived}=IntakeRules.form(slug,variant.name,json(variant,'fields_json',[]),json(variant,'documents_json',[]),pro);
-    if(pro && slug==='income-certificate' && b.details?.[IntakeRules.available]==='No' && !await incomeNoReportPrice(one,owner))
+    if(!branchPrice && pro && slug==='income-certificate' && b.details?.[IntakeRules.available]==='No' && !await incomeNoReportPrice(one,owner))
       return send(res,409,{error:'Price without Talathi Report is not configured. Contact the administrator.'});
     if(pro && IntakeRules.split(slug)){
       const expected=slug==='passport'?b.details?.[IntakeRules.age]:b.details?.[IntakeRules.birth]==='No'?'With affidavit charges':'Without affidavit charges';
       if(expected!==variant.name)return send(res,400,{error:'Choose the matching service option.'});
       const rate=await one('SELECT price FROM salesperson_prices WHERE sales_user_id=$sales AND variant_id=$variant',{$sales:owner,$variant:variant.id});
-      if(!rate?.price && !servicePrices.get(variant.id)?.price)return send(res,409,{error:'Price not configured. Contact the administrator.'});
+      if(!branchPrice && !rate?.price && !servicePrices.get(variant.id)?.price)return send(res,409,{error:'Price not configured. Contact the administrator.'});
     }
     b.details ||= {};
     if(pro)b.details=Object.fromEntries(fields.map(f=>[f.label,b.details[f.label]]));
@@ -921,7 +924,6 @@ async function routeApi(req, res, url) {
     if(b.paidNow!==undefined && (!pro || !cashAccount(user) || !['cash','other_qr'].includes(b.collectionMethod) || !Number.isSafeInteger(b.paidNow) || b.paidNow<1 || b.paidNow>b.finalPayment))
       return send(res,400,{error:'Enter a positive collection up to Final Payment.'});
     if(b.finalPayment!==undefined || b.collectionMethod!==undefined) {
-      if(!cashAccount(user)) return send(res,403,{error:'Only Main Branch sales can enter Final Payment.'});
       if(requiresQuote || b.cashPayment || b.discount!==undefined || b.additionalPayment!==undefined ||
         !['cash','other_qr','online','pending'].includes(b.collectionMethod) || !Number.isSafeInteger(b.finalPayment) || b.finalPayment<1 || b.finalPayment>100000000)
         return send(res,400,{error:'Choose a payment method and enter a valid Final Payment.'});
