@@ -145,7 +145,7 @@ async function seedServiceCatalog() {
   // Preserve existing Shop Act case, upload and payment links when splitting the combined service.
   await run("UPDATE services SET slug='shop-act',name='Shop Act' WHERE slug='shop-act-udyam' AND NOT EXISTS (SELECT 1 FROM services WHERE slug='shop-act')");
   const activeSlugs = serviceCatalog.map(service => service.slug);
-  await run(`UPDATE services SET active=0 WHERE slug NOT IN (${activeSlugs.map((_, i) => `$s${i}`).join(',')})`, Object.fromEntries(activeSlugs.map((slug, i) => [`$s${i}`, slug])));
+  await run(`UPDATE services SET active=0 WHERE slug NOT LIKE 'custom-%' AND slug NOT IN (${activeSlugs.map((_, i) => `$s${i}`).join(',')})`, Object.fromEntries(activeSlugs.map((slug, i) => [`$s${i}`, slug])));
   for (const service of serviceCatalog) {
     let serviceRow = (await one('SELECT * FROM services WHERE slug=$slug', { $slug: service.slug }));
     const serviceValues = {
@@ -892,6 +892,8 @@ async function routeApi(req, res, url) {
     for (const field of fields) {
       if (!matchesIntake(field.when, b.details)) continue;
       const value = String(b.details?.[field.label] ?? '').trim();
+      if(slug.startsWith('custom-') && value.length>(field.maxLength||500))return send(res,400,{error:`Check ${field.label}`});
+      if(slug.startsWith('custom-') && field.type==='date' && value && (!/^\d{4}-\d{2}-\d{2}$/.test(value)||!Number.isFinite(Date.parse(value))||new Date(value).toISOString().slice(0,10)!==value))return send(res,400,{error:`Invalid ${field.label}`});
       if (!field.allowNumbers && /\bname\b|\bsurname\b/i.test(field.label) && /\p{N}/u.test(value)) return send(res, 400, { error: `${field.label} cannot contain numbers` });
       if (field.marathiInput && value && !IntakeRules.isMarathiName(value)) return send(res, 400, { error: `Enter ${field.label} in Marathi` });
       if (field.required && !value) return send(res, 400, { error: `Enter ${field.label}` });

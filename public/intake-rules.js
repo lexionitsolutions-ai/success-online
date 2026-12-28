@@ -45,7 +45,7 @@ globalThis.IntakeRules = (() => {
     'food-license':'फूड लायसन', 'ration-card':'रेशन कार्ड', 'voting-card':'मतदान कार्ड',
     pan:'पॅन कार्ड', 'pf-assistance':'PF वर्किंग (प्रॉव्हिडंट फंड)'
   };
-  const rank=slug=>Object.keys(names).indexOf(slug);
+  const rank=slug=>slug?.startsWith('custom-')?Object.keys(names).length:Object.keys(names).indexOf(slug);
   const birth='Is beneficiary birth place in Maharashtra?';
   const evidence='Do you have any evidence of the new name?';
   const age='Applicant age';
@@ -56,6 +56,7 @@ globalThis.IntakeRules = (() => {
   }
   const split=slug=>['passport','domicile-certificate'].includes(slug);
   function availableVariant(slug,name,pro) {
+    if(slug?.startsWith('custom-'))return name===(pro?'Pro':'Regular');
     return !split(slug) || (pro ? (slug==='passport'?bands.includes(name):['With affidavit charges','Without affidavit charges'].includes(name)) : name==='Application');
   }
   function form(slug,name,fields,documents,pro) {

@@ -42,6 +42,7 @@ try {
   };
   await page.goto('https://uploads.test/');await install();
   assert.equal(await page.evaluate(()=>window.startTest()),true,'The user can start the next case without waiting for uploads');
+  assert.equal(await page.locator('#backgroundUploads').count(),0,'Successful uploads run without a floating progress card');
   await page.waitForFunction(()=>window.queueState().jobs[0]?.state==='error');
   assert.equal(creates,1);assert.equal(finalizations,0);
   assert.equal(requests.filter(key=>key==='first').length,1);

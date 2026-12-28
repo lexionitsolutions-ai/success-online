@@ -35,11 +35,73 @@ export function editedDocuments(input,current) {
     return result;
   });
 }
+const invalid=message=>{throw Object.assign(new Error(message),{status:400});};
+const cleanLabel=(value,kind)=>{
+  const label=typeof value==='string'?value.normalize('NFC').trim().replace(/\s+/g,' '):'';
+  if(!label||label.length>120||/[<>\u0000-\u001f]/u.test(label))invalid('Enter a valid '+kind+' (up to 120 characters).');
+  return label;
+};
+function customFields(list,version){
+  if(!Array.isArray(list)||list.length>60)invalid('Use up to 60 questions per version.');
+  const seen=new Set(['full name','mobile number','contact number']);
+  return list.map(q=>{
+    const label=cleanLabel(q?.label,'question'),key=label.toLowerCase();
+    if(seen.has(key)||key in Object.prototype||/^_|password/i.test(key))invalid('Choose a different question in '+version+': '+label);
+    seen.add(key);
+    const field={label,required:q.required!==false,optional:q.required===false,allowNumbers:true};
+    switch(q.type){
+      case 'digits':return {...field,type:'text',digitsOnly:true,inputMode:'numeric',pattern:'[0-9]+',maxLength:50};
+      case 'tel':return {...field,type:'tel',digitsOnly:true,inputMode:'tel',pattern:'[6-9][0-9]{9}',maxLength:10,placeholder:'10-digit mobile number'};
+      case 'text':case 'textarea':case 'date':case 'email':return {...field,type:q.type};
+      case 'select':{
+        if(!Array.isArray(q.options)||q.options.length<2||q.options.length>60)invalid('Add 2 to 60 options for '+label);
+        const options=q.options.map(v=>cleanLabel(v,'dropdown option'));
+        if(new Set(options.map(v=>v.toLowerCase())).size!==options.length)invalid('Remove repeated options for '+label);
+        return {...field,type:'select',options};
+      }
+      default:invalid('Select an answer type for '+label);
+    }
+  });
+}
+async function createService(db,user,input){
+  const name=cleanLabel(input?.name,'service name');
+  if(!Array.isArray(input.documents)||input.documents.length>80)invalid('Use up to 80 document requirements.');
+  const docs=editedDocuments(input.documents.map(d=>{
+    const label=cleanLabel(d?.label,'document name').replaceAll("'","’");
+    if(keyReserved(label)||/^(other documents|received document)$/i.test(label))invalid('Choose a different document name.');
+    return {label,required:d.required!==false,multiple:true,note:''};
+  }),[]);
+  const variants=['Regular','Pro'].map(version=>{
+    const config=input[version];
+    if(!Number.isSafeInteger(config?.price)||config.price<1||config.price>100000000)invalid('Enter a positive '+version+' price up to ₹10,00,000.');
+    return {version,price:config.price,fields:customFields(config.questions,version)};
+  });
+  if(db.cloud)await db.one('SELECT pg_advisory_xact_lock(73194207)');
+  const services=await db.all('SELECT name FROM services WHERE active=1');
+  if(services.some(s=>s.name.normalize('NFC').trim().replace(/\s+/g,' ').toLowerCase()===name.toLowerCase())||name.toLowerCase()==='other services')
+    throw Object.assign(new Error('A service with this name already exists.'),{status:409});
+  const id='svc_'+randomUUID(),stamp=new Date().toISOString();
+  await db.run(`INSERT INTO services(id,name,slug,active,description,official_url,processing_period,admin_review_required)
+    VALUES ($id,$name,$slug,1,'','','Confirm at intake',1)`,{$id:id,$name:name,$slug:'custom-'+randomUUID()});
+  for(const {version,price,fields} of variants){
+    const variant='var_'+randomUUID();
+    await db.run(`INSERT INTO variants(id,service_id,name,service_charge,official_fee,tax_rate,fields_json,documents_json,instructions,checklist_version,active)
+      VALUES ($id,$service,$name,$price,0,0,$fields,$docs,'',1,1)`,{$id:variant,$service:id,$name:version,$price:price,$fields:JSON.stringify(fields),$docs:JSON.stringify(docs)});
+    await db.run(`INSERT INTO service_prices(variant_id,price,original_price,original_config,updated_by,updated_at)
+      VALUES ($id,$price,$price,$config,$actor,$stamp)`,{$id:variant,$price:price,$config:JSON.stringify({serviceCharge:price,officialFee:0,taxRate:0}),$actor:user.id,$stamp:stamp});
+  }
+  await db.run('INSERT INTO audit_logs VALUES ($id,$actor,$action,$type,$entity,$reason,$at)',{$id:'aud_'+randomUUID(),$actor:user.id,$action:'service.create',$type:'service',$entity:id,$reason:name,$at:stamp});
+  return {id,name};
+}
+function keyReserved(label){return label in Object.prototype||label.startsWith('_');}
 export function createChecklistAdmin({db,send,body}) {
   return {handle:async(req,res,url,user)=>{
     const match=url.pathname.match(/^\/api\/admin\/services(?:\/([^/]+)\/checklist)?$/);
     if(!match) return false;
     if(user.role!=='admin') {send(res,403,{error:'Admin access required.'});return true;}
+    if(req.method==='POST'&&!match[1]){
+      send(res,201,{service:await createService(db,user,await body(req))});return true;
+    }
     if(req.method==='GET' && !match[1]) {
       const [services,variants,overrides]=await Promise.all([db.all('SELECT * FROM services WHERE active=1 ORDER BY name'),db.all('SELECT * FROM variants WHERE active=1 ORDER BY name'),checklistOverrides(db)]);
       send(res,200,{services:services.map(s=>({...s,variants:variants.filter(v=>v.service_id===s.id).map(v=>{const current=withChecklist(v,overrides);return {id:v.id,name:v.name,documents:parse(current.documents_json) || [],revision:current.checklist_revision};})}))});return true;

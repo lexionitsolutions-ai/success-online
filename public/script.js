@@ -767,26 +767,26 @@ function saveCustomerReceipt(){const c=cases.find(c=>c.id===publicCaseId);if(c?.
 function finishCustomerCheckout() {closeDrawer();render();}
 Object.assign(window,{openPublicDownloads,saveCustomerReceipt,backToPublicLogin,finishCustomerCheckout});
 
-const navLabels = { independent:'Independent Customers', services:'Services',documents:'Documents',storage:'Storage',notifications:'Notifications', dashboard: 'Live Dashboard', cases: 'Active Requests', pending: 'Pending Requests', pendingDocuments:'Pending Documents', pendingPayment:'Pending Payment', completed: 'Completed Requests', payments: 'Payments', queue: 'Work Queue', admin: 'Business Reports', employees: 'Staff', pricing: 'Service Pricing',quotes: 'Work-based Pricing',salesPerformance:'Sales Performance',backofficePerformance:'Back Office Performance' };
+const navLabels = { createService:'Create a Service', independent:'Independent Customers', services:'Services',documents:'Documents',storage:'Storage',notifications:'Notifications', dashboard: 'Live Dashboard', cases: 'Active Requests', pending: 'Pending Requests', pendingDocuments:'Pending Documents', pendingPayment:'Pending Payment', completed: 'Completed Requests', payments: 'Payments', queue: 'Work Queue', admin: 'Business Reports', employees: 'Staff', pricing: 'Service Pricing',quotes: 'Work-based Pricing',salesPerformance:'Sales Performance',backofficePerformance:'Back Office Performance' };
 
 function shell(content) {
 
 
-  const links = ['dashboard','cases','pending','pendingDocuments','pendingPayment','completed','quotes','payments','queue','admin','salesPerformance','backofficePerformance','independent','employees','pricing','services','documents','storage','notifications']
+  const links = ['dashboard','cases','pending','pendingDocuments','pendingPayment','completed','quotes','payments','queue','admin','salesPerformance','backofficePerformance','independent','employees','pricing','services','createService','documents','storage','notifications']
     .filter(item => !['queue','storage'].includes(item) || me.role !== 'sales')
     .filter(item => item!=='pending' || me.role==='admin')
     .filter(item => !['pendingDocuments','pendingPayment'].includes(item) || me.role==='sales')
 
-    .filter(item => !['admin','independent','employees','pricing','services','salesPerformance','backofficePerformance'].includes(item) || me.role === 'admin');
+    .filter(item => !['admin','independent','employees','pricing','services','createService','salesPerformance','backofficePerformance'].includes(item) || me.role === 'admin');
   const canCreate = ['sales','admin'].includes(me.role);
   const primaryLinks=links.filter(item=>['dashboard','cases','pending','pendingDocuments','pendingPayment','completed'].includes(item));
   const moreLinks=links.filter(item=>!primaryLinks.includes(item));
-  const navButton=(item,mobile=false)=>`<button data-view="${item}" class="${view===item?'active':''}" ${view===item?'aria-current="page"':''} onclick="setView('${item}')">${icon(item==='independent'?'people':item)}<span>${mobile?({dashboard:'Live Dashboard',cases:'Active Requests',pending:'Pending Requests',completed:'Completed',queue:'Work Queue'}[item]||navLabels[item]):navLabels[item]}</span>${hasSectionUpdates(item) ? '<i class="nav-update-dot" title="Unread case updates" aria-hidden="true"></i>' : ''}</button>`;
+  const navButton=(item,mobile=false)=>`<button data-view="${item}" class="${view===item?'active':''}" ${view===item?'aria-current="page"':''} onclick="setView('${item}')">${icon(item==='independent'?'people':item==='createService'?'services':item)}<span>${mobile?({dashboard:'Live Dashboard',cases:'Active Requests',pending:'Pending Requests',completed:'Completed',queue:'Work Queue'}[item]||navLabels[item]):navLabels[item]}</span>${hasSectionUpdates(item) ? '<i class="nav-update-dot" title="Unread case updates" aria-hidden="true"></i>' : ''}</button>`;
   const initials=(me.name||me.username).trim().split(/\s+/).slice(0,2).map(part=>part[0]).join('').toUpperCase();
   return `<div class="shell">
     <aside class="side">
       <div class="side-brand" data-language-preserve>${brandMark()}<div><strong>Success Online</strong><span>Digital &amp; Online Services</span></div></div>
-      <nav class="nav" aria-label="Main navigation">${[['Workspace',['dashboard','cases','pending','pendingDocuments','pendingPayment','completed','quotes','documents']],['Administration',['queue','services','pricing','admin','salesPerformance','backofficePerformance','independent','employees','payments']],['System',['storage','notifications']]].map(([label,items])=>{const visible=items.filter(item=>links.includes(item));return visible.length?`<p class="nav-group-label">${label}</p>${visible.map(item=>navButton(item)).join('')}`:'';}).join('')}</nav>
+      <nav class="nav" aria-label="Main navigation">${[['Workspace',['dashboard','cases','pending','pendingDocuments','pendingPayment','completed','quotes','documents']],['Administration',['queue','services','createService','pricing','admin','salesPerformance','backofficePerformance','independent','employees','payments']],['System',['storage','notifications']]].map(([label,items])=>{const visible=items.filter(item=>links.includes(item));return visible.length?`<p class="nav-group-label">${label}</p>${visible.map(item=>navButton(item)).join('')}`:'';}).join('')}</nav>
       ${me.cashPaymentsAllowed?'<button class="primary" onclick="openRegister()">Other Services</button>':''}
       <div class="side-foot"><span class="live-dot"></span><div><strong>Workspace online</strong><small>Private assistance service</small></div></div>
     </aside>
@@ -1377,7 +1377,7 @@ function updateFinalPayment(value) {
   document.querySelector('#reviewTotalPayable').textContent=money(Math.round(Number(value)*100));
 }
 function wizardBody(service, variant,step=draft.step) {
-  const identity=step!==1 && !draft.combined?"":`<div class="formgrid"><label>Full name<input id="name" oninput="removeNameNumbers(this)" autocomplete="name" value="${h(draft.customer.name || '')}"></label><label>${me?.publicCustomer?'Mobile number':'Mobile number'}<input id="mobile" type="tel" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,10)" autocomplete="tel-national" placeholder="10-digit mobile number" value="${h(draft.customer.mobile || '')}"></label>${draft.combined?'':`<label>Address<input id="address" autocomplete="street-address" value="${h(draft.customer.address || '')}"></label>`}${me?.publicCustomer?`<label class="check"><input id="whatsappConsent" type="checkbox" ${draft.customer.whatsappConsent?'checked':''}><span>Receive updates on this number (optional)</span></label>`:''}</div>`;
+  const identity=step!==1 && !draft.combined?"":`<div class="formgrid"><label>Full name<input id="name" oninput="removeNameNumbers(this)" autocomplete="name" value="${h(draft.customer.name || '')}"></label><label>${me?.publicCustomer?'Mobile number':'Mobile number'}<input id="mobile" type="tel" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,10)" autocomplete="tel-national" placeholder="10-digit mobile number" value="${h(draft.customer.mobile || '')}"></label>${draft.combined||service?.slug.startsWith('custom-')?'':`<label>Address<input id="address" autocomplete="street-address" value="${h(draft.customer.address || '')}"></label>`}${me?.publicCustomer?`<label class="check"><input id="whatsappConsent" type="checkbox" ${draft.customer.whatsappConsent?'checked':''}><span>Receive updates on this number (optional)</span></label>`:''}</div>`;
   if(step===1)return identity+`<div class="form-actions"><button class="primary" onclick="saveStep1()">Continue</button></div>`;
   if (step === 2) return (draft.combined?identity:"")+`<div class="formgrid" ${draft.combined?'style="margin-top:16px"':''}><label>Services<select id="service"><option value="" disabled hidden ${!draft.serviceId ? 'selected' : ''}>Choose...</option>${services.map(item => `<option value="${item.id}" ${item.id === draft.serviceId ? 'selected' : ''}>${h(item.name)}</option>`)}</select></label></div><div id="serviceTimeline">${serviceTimeline(service)}</div><div id="serviceFields" class="formgrid"></div><div id="svcInfo" class="summary-box"></div><div id="requestDocuments">${variant?intakeDocuments(service,variant):''}</div><div class="form-actions">${draft.combined?'':'<button class="quiet" onclick="wizardBack(1)">Back</button>'}<button class="primary" onclick="saveStep2()" ${variant && applicableDocuments(variant.documents || [],draft.details).some(d=>d.required&&!draft.docs[d.label])?'disabled':''}>Continue</button></div>`;
   const needsQuote=variant?.needsQuote ?? ['passport','pf-assistance','ration-card'].includes(service?.slug);
@@ -1408,8 +1408,10 @@ function intakeDocuments(service,variant) {
   const compiled=draft.docs['Other Documents']?.pages || [];
   const prepare=me?.publicCustomer&&service?.slug==='income-certificate'&&(draft.details[IntakeRules.available]==='No'||draft.details['Ration card area']==='Village')?'<button type="button" onclick="prepareTalathi()">Prepare Talathi form · तलाठी अर्ज तयार करा</button>':'';
   const header=prepare+(compiled.length || draft.preparing ? `<h3>Documents</h3>${compiledPanel()}` : `<h3>Documents</h3><p class="muted">${selected} of ${required.length} required documents selected. Upload every required document to continue.</p>`);
-  if(draft.intakeVersion==='beginner')return header+list;
-  return header+`<section class="compiled-intake"><div><h3>Upload Compiled PDF</h3><p>Select PDFs and gallery photos together. Use one document per page or photo.</p><small>30 MB total · 40 pages or photos · Take live photos separately.</small></div>
+  if(service.slug.startsWith('custom-')&&!docs.length)return '';
+  if(draft.intakeVersion==='beginner'||(service.slug.startsWith('custom-')&&!variant.pro))return header+list;
+  const checklist=service.slug.startsWith('custom-')?`<ul class="custom-document-list">${docs.map(doc=>`<li>${h(doc.label)}${doc.required?'':' (optional)'}</li>`).join('')}</ul>`:'';
+  return header+checklist+`<section class="compiled-intake"><div><h3>${service.slug.startsWith('custom-')?'Upload all documents':'Upload Compiled PDF'}</h3><p>Select PDFs and gallery photos together. Use one document per page or photo.</p><small>30 MB total · 40 pages or photos · Take live photos separately.</small></div>
     <input type="file" accept=".pdf,application/pdf,image/jpeg,image/png,image/webp" multiple id="compiledPDF" hidden onchange="addCompiledPDF(this)">
     <button class="primary" type="button" onclick="document.getElementById('compiledPDF').click()">Choose files</button>${draft.pro?'<button type="button" onclick="scanBatch()">Scan pages</button>':''}</section>
     <details class="separate-uploads" ${draft.separateOpen?'open':''}><summary>Upload Separately</summary>${list}</details>`;
@@ -1542,6 +1544,12 @@ function bindWizard() {
   };
   serviceSelect.onchange = () => {
     if(draft.serviceId && draft.serviceId!==serviceSelect.value && (Object.keys(draft.details).length||Object.keys(draft.docs).length) && !confirm('Changing service will remove the current answers and attachments. Continue?')){serviceSelect.value=draft.serviceId;return;}
+    const selected=services.find(s=>s.id===serviceSelect.value);
+    if(draft.combined && selected?.slug.startsWith('custom-')){
+      draft.combined=false;draft.serviceId=selected.id;draft.variantId='';draft.details={};draft.docs={};draft.step=1;
+      delete draft.finalPayment;delete draft.paidNow;delete draft.validationStep;
+      rerenderWizard();return;
+    }
     collectFields(); draft.details = {}; delete draft.finalPayment;delete draft.paidNow;delete draft.preparing; draft.docs={}; draft.variantId = ''; delete draft.validationStep; update();
     if(draft.combined)serviceSelect.dispatchEvent(new Event('servicechosen',{bubbles:true}));
   };
@@ -1678,7 +1686,7 @@ for (const eventName of ['input', 'change']) document.addEventListener(eventName
   if (input.matches('#wizard input, #wizard select') && input.getAttribute('aria-invalid') === 'true') showFieldWarning(input);
 });
 function saveStep1() {
-  draft.customer = { mobile: document.querySelector('#mobile').value, name: document.querySelector('#name').value, address: document.querySelector('#address').value };
+  draft.customer = { mobile: document.querySelector('#mobile').value, name: document.querySelector('#name').value, address: document.querySelector('#address')?.value||'' };
   if (!validateWizardFields([document.querySelector('#name'), document.querySelector('#mobile')])) return;
   if(me?.publicCustomer) {
     draft.customer.whatsappConsent=document.querySelector('#whatsappConsent').checked;
@@ -2056,7 +2064,7 @@ const deleteUploadJob = id => uploadJobStorage('readwrite',store=>store.delete(i
 const submissions=new Map();
 function renderSubmissions(){
   document.querySelector('#submissionStatus')?.remove();
-  const mine=[...submissions.values()].filter(x=>x.ownerId===me?.id);
+  const mine=[...submissions.values()].filter(x=>x.ownerId===me?.id&&x.error);
   if(!mine.length)return;
   document.body.insertAdjacentHTML('beforeend',`<aside id="submissionStatus" aria-live="polite">${mine.map(x=>`<div>${h(x.label)} · ${x.error?h(x.error):'Saving case…'}${x.error?` <button onclick="retrySubmission('${x.id}')">Retry</button> <button onclick="discardSubmission('${x.id}')">Dismiss</button>`:''}</div>`).join('')}</aside>`);
 }
@@ -2085,7 +2093,7 @@ async function deliverSubmission(entry,follow=false){
     cases=[created,...cases.filter(c=>c.id!==created.id)];
     uploadJobs.set(job.id,job);
     void runUploadJob(job.id);
-    toast('Saved '+created.ref+'. Documents are uploading.');
+    toast('Saved '+created.ref+'.');
     const idle=follow&&view===page&&!document.querySelector('#drawer,dialog[open]')&&!drawerBusy&&!startingCase;
     if(idle&&nextAction==='review')void setView('quotes');
     else if(idle&&nextAction==='later')void setView('payments');
@@ -2106,9 +2114,9 @@ window.addEventListener?.('beforeunload',event=>{
 function renderBackgroundUploads() {
   renderSubmissions();
   document.querySelector('#backgroundUploads')?.remove();
-  const jobs = [...uploadJobs.values()].filter(job=>job.ownerId===me?.id);
+  const jobs = [...uploadJobs.values()].filter(job=>job.ownerId===me?.id && job.state==='error');
   if (!jobs.length) return;
-  document.body.insertAdjacentHTML('beforeend',`<details id="backgroundUploads" class="background-uploads" ${jobs.some(job=>job.state==='error')?'open':''}><summary>${jobs.some(job=>job.sorting)?'<span class="scan-wheel" aria-hidden="true"></span> Sorting documents':'Document uploads'} · ${jobs.length} case${jobs.length===1?'':'s'}</summary><p>You can keep working. Uploads resume in this browser after a refresh.</p>${jobs.map(job=>`<div class="background-upload-job"><strong>${h(job.ref)}</strong><span role="status">${job.files.filter(file=>file.documentId).length} / ${job.files.length} files uploaded${job.sorting?' · Sorting documents':''}${job.state==='error'?' — needs retry':''}</span>${job.error?`<p>${h(job.error)}</p>`:''}${job.state==='error'?`<button type="button" class="quiet" onclick="retryUploadJob('${job.id}')">Retry uploads</button>`:''}</div>`).join('')}</details>`);
+  document.body.insertAdjacentHTML('beforeend',`<details id="backgroundUploads" class="background-uploads" open><summary>Upload failed. Retry required.</summary>${jobs.map(job=>`<div class="background-upload-job"><strong>${h(job.ref)}</strong><span role="status">${job.files.filter(file=>file.documentId).length} / ${job.files.length} files uploaded${job.sorting?' · Sorting documents':''}${job.state==='error'?' — needs retry':''}</span>${job.error?`<p>${h(job.error)}</p>`:''}${job.state==='error'?`<button type="button" class="quiet" onclick="retryUploadJob('${job.id}')">Retry uploads</button>`:''}</div>`).join('')}</details>`);
 }
 async function restoreUploadJobs() {
   if (!me?.id || restoredUploadOwner===me.id) return;
@@ -2226,7 +2234,7 @@ async function runUploadJob(id) {
       void finishScan(scan);
     }else await deleteUploadJob(job.id);
     uploadJobs.delete(job.id);
-    toast(job.submitReview ? `Documents for ${job.ref} submitted to back office for pricing.` : `All Documents uploaded for ${job.ref}. The case reaches operations once payment requirements are met.`);
+    if(job.submitReview)toast(`Documents for ${job.ref} submitted to back office for pricing.`);
     void refreshCaseUpdates();
   } catch(error) {
     if(job.cancelled) return;
@@ -2284,7 +2292,7 @@ async function submitCase(nextAction='pay') {
     await saveUploadJob(job);
     uploadJobs.set(job.id,job);
     setDrawerBusy(); closeDrawer();
-    toast(`Created ${created.ref}. Documents are uploading in the background.`);
+    toast(`Created ${created.ref}.`);
     void runUploadJob(job.id);
     void refreshCaseUpdates();
     if(me.publicCustomer) {
@@ -3122,6 +3130,7 @@ async function logout() { if (drawerBusy) return;independentClients=null;closeDr
 async function setView(next) {
   if(drawerBusy) return;
   if(me?.publicCustomer) return;
+  if(next==='createService')return createService();
   if(next==='storage' && me?.role==='sales') {toast('Storage is available to administration staff.');return;}
   closeDrawer();independentClients=null;view=next;render();
   if(workspaceViews.includes(next)) {await loadWorkspaceView();return;}
@@ -3724,9 +3733,22 @@ async function loadWorkspaceView() {
 function workspaceLoadState(error,retry='loadWorkspaceView()') {
   return `<section class="workspace-empty">${icon(error?'notifications':'storage')}<h2>${error?'Could not load this view':'Loading your workspace'}</h2><p>${h(error || 'Fetching the latest information...')}</p>${error?`<button onclick="${retry}" class="primary">Retry</button>`:''}</section>`;
 }
+async function createService(){
+  if(me?.role!=='admin')return;
+  try{
+    const {openBuilder}=await import('/service-builder.js');
+    openBuilder(async body=>{
+      const {service}=await api('/api/admin/services',{method:'POST',body});
+      serviceCatalogSearch=service.name;serviceCatalogCategory='';serviceCatalogData=null;pricingData=null;
+      toast(service.name+' created');
+      await setView('services');
+      try{services=(await api('/api/services')).services;}catch{toast('Service created. Refresh to update the application list.');}
+    });
+  }catch(error){toast(error.message);}
+}
 function renderServiceCatalog() {
   if(me.role!=='admin') return empty('Admin access required.');
-  const head=pageHead('Services','Every service, with the right documents. Manage your team\'s checklists here.');
+  const head=pageHead('Services','Manage services and document checklists.',`<button class="primary" onclick="setView('createService')">Create a Service</button>`);
   if(serviceCatalogError || !serviceCatalogData) return head+workspaceLoadState(serviceCatalogError);
   const list=serviceCatalogData.services,docs=list.reduce((n,s)=>n+(s.variants[0]?.documents.length || 0),0);
   return `${head}<section class="metric-grid catalog-metrics">${metricCard('Available services',number(list.length),'Your Success Online service catalogue','blue')}${metricCard('Document requirements',number(docs),'Across service checklists','green')}${metricCard('Request types',number(list.reduce((n,s)=>n+s.variants.length,0)),'Includes pricing and purpose options')}${metricCard('Checklist control','Admin','Changes apply to new cases','amber')}</section><div class="catalog-toolbar"><label class="catalog-search">${icon('search')}<input id="serviceCatalogSearch" type="search" placeholder="Search services or documents..." aria-label="Search services" value="${h(serviceCatalogSearch)}" oninput="filterServiceCatalog()"></label><label><span class="sr-only">Service category</span><select id="serviceCatalogCategory" aria-label="Service category" onchange="filterServiceCatalog()"><option value="">All categories</option>${['Certificates & records','Identity','Business & finance'].map(c=>`<option ${serviceCatalogCategory===c?'selected':''}>${h(c)}</option>`).join('')}</select></label><span class="catalog-tip">${icon('shield')}Admin managed checklists</span></div><div id="serviceCatalogList">${serviceCatalogCards()}</div>`;
@@ -3932,7 +3954,7 @@ function serviceChoices(){
     const categories=['Certificates','Identity and household','Business and employment','Other requests'];
     const groups=categories.map(()=>[]);
     for(const s of ordered){
-      const index=['gazette','passport','voting-card','pan','ration-card'].includes(s.slug)?1:
+      const index=s.slug.startsWith('custom-')?3:['gazette','passport','voting-card','pan','ration-card'].includes(s.slug)?1:
         ['shop-act','udyam-aadhaar','food-license','pf-assistance'].includes(s.slug)?2:0;
       groups[index].push(`<button type="button" data-terms="${h(serviceTerms(s))}" onclick="chooseService('${s.id}')">${h(s.name)}<small data-language-preserve>${h(IntakeRules.names[s.slug])}</small></button>`);
     }
@@ -3961,7 +3983,10 @@ window.chooseService=async id=>{
     select.dispatchEvent(new Event('change',{bubbles:true}));
     if(!draft.combined)select.focus();
   }
-  else if(document.querySelector('#wizard'))draft.serviceId=id;
+  else if(document.querySelector('#wizard')){
+    draft.serviceId=id;
+    if(services.find(s=>s.id===id)?.slug.startsWith('custom-'))document.querySelector('#address')?.closest('label')?.remove();
+  }
 };
 function customerStage(c){
   if(c.payment_state==='AWAITING_VERIFICATION')return 'Under verification';
