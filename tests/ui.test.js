@@ -1271,3 +1271,10 @@ test('document checklist offers a combined PDF and preserves separate preview an
   assert.equal((html.match(/removeSavedDocument\('/g)||[]).length,2);
   assert.doesNotMatch(html,/Reuploaded document|>Download<\/a>/);
 });
+test('back office queue groups both approval decisions with ready cases without text separators',()=>{
+  const {run}=client();
+  run(`me={role:'backoffice'};view='queue';caseTable=()=>'';cases=['Admin Approved Payment Paid','Admin Approved Payment Pending','Ready for Assignment'].map((status,i)=>({status,document_state:'complete',payment_state:i===1?'unpaid':'paid',adminPaymentApproval:i<2?{by:'admin'}:null}))`);
+  const html=run('renderQueue()');
+  assert.match(html,/<strong>3<\/strong>/);
+  assert.doesNotMatch(html,/<\/article>,/);
+});

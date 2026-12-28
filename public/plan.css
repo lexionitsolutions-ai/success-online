@@ -84,7 +84,7 @@
   border-radius:50%;color:white;background:var(--accent);font-size:16px;font-weight:700
 }
 @media(max-width:600px){
-  #drawer.plan-work #wizard .intake-block{margin:18px -5px 0;scroll-margin-top:12px}
+  #drawer.plan-work #wizard .intake-block{margin:18px 0 0;scroll-margin-top:12px}
 }
 
 dialog.scanner .scan-pages section{font-size:13px;color:#52647a;padding:16px 0}
@@ -354,4 +354,24 @@ dialog.service-builder{width:min(670px,96vw);max-width:100vw;max-height:94dvh;bo
  .shell .top-actions .track-all-progress-button span{display:none}
  .shell .top-actions .track-all-progress-button .ui-icon{display:block;width:18px;height:18px}
  .shell .top-actions{gap:4px}
+}
+
+.analytics-panel .trend-chart{max-width:100%;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:thin;padding-bottom:4px}
+.analytics-panel .trend-column{min-width:56px;scroll-snap-align:start}
+.analytics-panel .trend-column span,.analytics-panel .trend-value{font-size:11px}
+@media(max-width:600px){
+ .shell .queue-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .queue-metrics .metric{min-width:0;overflow-wrap:anywhere}
+}
+@media(max-width:365px){
+ .shell .top-actions .intake-language-toggle button{padding:6px 4px;font-size:12px}
+ .shell .top-actions:has(.track-all-progress-button) .new-case-button{flex:0 0 38px;min-width:38px;padding:5px;justify-content:center}
+ .shell .top-actions:has(.track-all-progress-button) .new-case-button span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .shell .top-actions .new-case-button .ui-icon{width:18px;height:18px;display:block}
+}
+@media(max-width:380px){
+ .shell .admin-metrics .metric-card{padding:14px 10px}
+ .shell .admin-metrics .metric-card>strong,.shell .payment-metrics .metric-card>strong{font-size:clamp(17px,5.5vw,21px);letter-spacing:-.035em}
+ .shell .page-head .segmented[aria-label="Analytics period"]{display:flex;width:100%;padding:3px;gap:1px}
+ .shell .page-head .segmented[aria-label="Analytics period"] button{min-width:0;flex:1;padding:8px 2px;font-size:11px}
 }
