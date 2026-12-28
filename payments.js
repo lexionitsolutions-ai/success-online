@@ -362,5 +362,32 @@ export function createPayments({db, recomputeCase, scheduleCaseSync, send, body}
     } else await recomputeCase(p.case_id);
     send(res,200,{ok:true,payment:compact?{id:p.id,case_id:p.case_id,status:'CANCELLED'}:await detail(p.id,user)}); return true;
   }
-  return {handle,createOrder,detail,list,receiverReady,audit,cash,autoConfirmSms};
+  // The caller holds the case lock. Record an explicit admin decision even
+  // when there is no SMS match or submitted UTR. Never invent a reference.
+  async function approvePaid(c,user,decision){
+    if(user.role!=='admin')fail(403,'Admin access required');
+    const branch=await cash.summary(c.id);
+    const p=branch?await one("SELECT * FROM payments WHERE case_id=$case AND gateway='other_qr' AND status='AWAITING_VERIFICATION' AND amount=$amount",{$case:c.id,$amount:branch.pendingAmount}):await createOrder(c,user);
+    if(!p)fail(409,'Confirm partial receipts in Payments or approve with payment pending.');
+    if(branch)await cash.assertFits(p);
+    if(!['direct_upi','other_qr'].includes(p.gateway)||!['PENDING','INITIATED','AWAITING_VERIFICATION'].includes(p.status))
+      fail(409,'This payment cannot be approved. Refresh the case.');
+    if(decision.amount!==p.amount||decision.confirmed!==true)
+      fail(409,'Confirm receipt of the current amount before marking this case paid.');
+    if(await one("SELECT i.payment_id FROM payment_batch_items i JOIN payment_batches b ON b.id=i.batch_id WHERE i.payment_id=$id AND b.status IN ('PENDING','INITIATED','AWAITING_VERIFICATION','PAID')",{$id:p.id}))
+      fail(409,'Use Payments to verify the combined checkout, or approve this case with payment pending.');
+    const utr=p.gateway==='direct_upi'&&p.transaction_id?normalizeUTR(p.transaction_id):null;
+    if(utr){
+      if(await one('SELECT payment_id FROM verified_upi_refs WHERE utr=$utr',{$utr:utr}))
+        fail(409,'This reference already belongs to a verified payment.');
+      await run('INSERT INTO verified_upi_refs VALUES ($utr,$id)',{$utr:utr,$id:p.id});
+    }
+    const stamp=at(),notes='Admin Approved Payment Paid. '+decision.reason;
+    await run("UPDATE payments SET status='PAID',verified_at=$at WHERE id=$id",{$id:p.id,$at:stamp});
+    await run("UPDATE upi_orders SET verified_by=$actor,verification_notes=$notes,updated_at=$at,submitted_at=COALESCE(submitted_at,$at),payment_method=COALESCE(payment_method,'Admin confirmation') WHERE payment_id=$id",
+      {$actor:user.id,$notes:notes,$at:stamp,$id:p.id});
+    await event(p,user,'admin_paid',{method:'Admin confirmation',utr,notes},{touch:false});
+    return p.id;
+  }
+  return {handle,createOrder,detail,list,receiverReady,audit,cash,autoConfirmSms,approvePaid};
 }

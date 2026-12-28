@@ -151,3 +151,4 @@ export function openBuilder(save){
   modal.onclose=()=>modal.remove();
   draw();modal.showModal();
 }
+export {types,escape,action};

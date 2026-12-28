@@ -793,7 +793,7 @@ function shell(content) {
     <div class="workspace">
       <header class="top">
         <div class="top-identity"><div class="mobile-brand">${brandMark()}<div><strong>Success Online</strong><small>${h(roleName(me.role))}</small></div></div><p class="desktop-identity">${h(me.name)} <span class="role">${h(roleName(me.role))}</span></p></div>
-        <div class="top-actions"><button class="workspace-notification-button" aria-label="Open notifications" onclick="setView('notifications')">${icon('notifications')}<span data-unread-count ${caseNotifications.length?'':'hidden'}>${caseNotifications.length}</span></button>${languageToggle()}${['admin','backoffice'].includes(me.role)?`<button class="quiet track-all-progress-button" onclick="openGovernmentProgress(true)">${icon('activity')}<span>Track all progress</span></button>`:''}${canCreate?`<button class="primary new-case-button" onclick="startCase()">${icon('plus')}<span>New Case</span></button>`:''}<details class="profile"><summary class="profile-button" aria-label="Open profile menu"><span class="avatar">${h(initials)}</span></summary><div class="profile-menu"><p class="eyebrow">Your account</p><strong>${h(me.name)}</strong><small>${h(roleName(me.role))}</small><div class="profile-login"><span>Staff login</span><strong>${h(me.username)}</strong></div><button onclick="setView('dashboard')">${icon('dashboard')}Live Dashboard</button><button onclick="switchAccount()">${icon('switch')}Switch account</button><button class="profile-signout" onclick="logout()">${icon('logout')}Sign out</button></div></details></div>
+        <div class="top-actions"><button class="workspace-notification-button" aria-label="Open notifications" onclick="setView('notifications')">${icon('notifications')}<span data-unread-count ${caseNotifications.length?'':'hidden'}>${caseNotifications.length}</span></button>${languageToggle()}${['admin','backoffice'].includes(me.role)?`<button class="quiet track-all-progress-button" aria-label="Track all progress" onclick="openGovernmentProgress(true)">${icon('activity')}<span>Track all progress</span></button>`:''}${canCreate?`<button class="primary new-case-button" onclick="startCase()">${icon('plus')}<span>New Case</span></button>`:''}<details class="profile"><summary class="profile-button" aria-label="Open profile menu"><span class="avatar">${h(initials)}</span></summary><div class="profile-menu"><p class="eyebrow">Your account</p><strong>${h(me.name)}</strong><small>${h(roleName(me.role))}</small><div class="profile-login"><span>Staff login</span><strong>${h(me.username)}</strong></div><button onclick="setView('dashboard')">${icon('dashboard')}Live Dashboard</button><button onclick="switchAccount()">${icon('switch')}Switch account</button><button class="profile-signout" onclick="logout()">${icon('logout')}Sign out</button></div></details></div>
       </header>
       <main class="content">${me.cashPaymentsAllowed?'<button class="register-mobile" onclick="openRegister()">Other Services</button>':''}${content}</main>
       <nav class="mobile-nav" aria-label="Mobile navigation">${primaryLinks.map(item=>navButton(item,true)).join('')}${moreLinks.length?`<details class="mobile-more"><summary class="${moreLinks.includes(view)?'active':''}">${icon('more')}<span>More</span></summary><div class="more-menu"><p class="eyebrow">Admin workspace</p>${moreLinks.map(item=>navButton(item)).join('')}</div></details>`:''}</nav>
@@ -825,6 +825,7 @@ function statusClass(status) {
 }
 function statusLabel(status) { return ({'Awaiting Payment':'Unpaid Payment','Assigned':'Case Accepted','Document Review':'Documents Under Review','Ready to Submit':'Documents OK','Correction Required':'Documents Pending','Awaiting Documents':'Documents Pending','Customer Action Required':'Documents Pending','Submitted to Official Portal':'Application Submitted','Under Government Review':'Application Submitted','Rejected':'Application Rejected','Document Received':'Application Completed & Upload Documents','Closed':'Application Complete','Delivered':'Application Complete'})[status] || status; }
 function casePaymentBadge(item){
+  if(item.adminPaymentApproval?.decision==='paid'&&isPaymentSettled(item))return statusBadge(item.status==='Admin Approved Payment Paid'?'PAID':'Admin Approved Payment Paid');
   if(!item.cashPayment)return statusBadge(item.payment?.status || item.payment_state);
   const cash=(item.cashReceipts||[]).filter(p=>p.method==='Cash' && p.status==='PAID').reduce((sum,p)=>sum+p.amount,0);
   return statusBadge(item.cashPayment.releaseAllowed && cash>=item.cashPayment.total?'Paid in cash':item.payment_state);
@@ -847,7 +848,7 @@ const canProcessCase = item => isPaymentConfirmed(item) || !!item.adminPaymentAp
 const needsDocumentAction = item => !isCompletedCase(item) && !['Cancelled','Rejected','Deleted'].includes(item.status) && (['Correction Required','Awaiting Documents','Customer Action Required'].includes(item.status) || item.reupload?.pending || item.document_state !== 'complete');
 const needsPaymentAction = item => !['Cancelled','Rejected','Deleted'].includes(item.status) && !isPaymentSettled(item);
 const isPendingCase = item => !(item.quote?.submittedAt && !isPaymentConfirmed(item)) && !isCompletedCase(item) && !['Cancelled','Rejected'].includes(item.status) && (!canProcessCase(item) || needsDocumentAction(item));
-const isAdminPendingCase = item => isPaymentSettled(item) && needsDocumentAction(item);
+const isAdminPendingCase = item => canApprovePendingCase(item) || (isPaymentSettled(item) && needsDocumentAction(item));
 const pendingCaseVisible = item => me?.role==='admin' ? isAdminPendingCase(item) : view==='pendingDocuments' ? needsDocumentAction(item) : view==='pendingPayment' ? needsPaymentAction(item) : isPendingCase(item);
 const isActiveCase = item => !isCompletedCase(item) && !['Cancelled','Deleted'].includes(item.status) && (item.status==='Rejected' || (canProcessCase(item) && item.document_state === 'complete' && !needsDocumentAction(item)));
 function notificationSection(notice) {
@@ -924,7 +925,7 @@ function startCaseUpdatePolling() {
 }
 function renderPendingCases() {
   const rows = cases.filter(pendingCaseVisible).sort((a,b) => Number(b.status === 'Correction Required') - Number(a.status === 'Correction Required') || String(b.updated_at).localeCompare(String(a.updated_at)));
-  return `${pageHead(navLabels[view] || navLabels.pending,view==='pendingDocuments' ? 'Requests awaiting documents or corrections requested by back office.' : view==='pendingPayment' ? 'Requests awaiting full payment or payment confirmation.' : me.role==='admin' ? 'Review pending sales cases and approve processing while payment is pending.' : 'Requests awaiting payment confirmation or document uploads. Complete both to send the request to back office.')} ${caseToolbar(rows,false)}<div id="caseList" class="table-shell">${rows.length ? caseTable(rows) : empty('No pending requests. All caught up.')}</div>`;
+  return `${pageHead(navLabels[view] || navLabels.pending,view==='pendingDocuments' ? 'Requests awaiting documents or corrections requested by back office.' : view==='pendingPayment' ? 'Requests awaiting full payment or payment confirmation.' : me.role==='admin' ? 'Confirm a payment or let back office start work while payment remains due.' : 'Requests awaiting payment confirmation or document uploads. Complete both to send the request to back office.')} ${caseToolbar(rows,false)}<div id="caseList" class="table-shell">${rows.length ? caseTable(rows) : empty('No pending requests. All caught up.')}</div>`;
 }
 
 function renderDashboard() {
@@ -945,7 +946,7 @@ function renderDashboard() {
       <button type="button" class="metric-card green overview-completed-card" onclick="setView('completed')" aria-label="View completed requests"><span class="metric-symbol" data-metric-icon="check">${icon('check')}</span><strong>${number(workload.filter(isCompletedCase).length)}</strong><span class="metric-label">Completed Requests</span><small>View completed requests &rarr;</small></button>
       ${metricCard('Total Customers',number(customers),'Customers in your request history','violet','people')}
       ${metricCard('Pending Payments',number(mine.filter(item=>(item.cashPayment ? !item.cashPayment.releaseAllowed : !isPaymentConfirmed(item)) && !['Cancelled','Rejected'].includes(item.status)).length),'Requests awaiting full payment','amber','payments')}
-      ${metricCard('Ready to Assign',number(mine.filter(item=>['Ready for Assignment','Admin Approved Payment Pending'].includes(item.status) && !item.backoffice && isActiveCase(item)).length),'Ready for back office staff','blue','person')}
+      ${metricCard('Ready to Assign',number(mine.filter(item=>['Ready for Assignment','Admin Approved Payment Pending','Admin Approved Payment Paid'].includes(item.status) && !item.backoffice && isActiveCase(item)).length),'Ready for back office staff','blue','person')}
       ${metricCard('Needs Correction',number(mine.filter(item=>['Correction Required','Rejected'].includes(item.status)).length),'Check details or upload corrections','rose','alert')}
     </section>
     ${dashboardActivity()}
@@ -1387,7 +1388,7 @@ function wizardBody(service, variant,step=draft.step) {
   const branch=me?.cashPaymentsAllowed && !needsQuote;
   const finalValue=draft.finalPayment ?? (branch && (!mainAmount.total||missingDefaultPrice(variant,draft.details))?'':(mainAmount.total/100).toFixed(2));
   const amount=branch ? {...mainAmount,total:Math.round(Number(finalValue)*100)} : mainAmount;
-  return `<section class="intake-review"><header class="intake-review-heading"><span class="intake-review-icon">${icon('completed')}</span><div><p class="eyebrow">Ready to submit</p><h3>Review your application</h3><p>Check the details below before saving your request.</p></div></header>${serviceTimeline(service)}<div class="intake-review-card"><div class="intake-review-service"><span>Selected services</span><h3>${h(service.name)}</h3><span class="intake-document-count">${pages} ${pages === 1 ? 'file' : 'files'} ready</span></div><dl class="intake-review-details"><div><dt>Full name</dt><dd>${h(draft.customer.name)}</dd></div><div><dt>Mobile number</dt><dd>${h(draft.customer.mobile)}</dd></div>${Object.entries({...draft.details,...variant.derived}).filter(([,value]) => value).map(([label,value]) => `<div><dt>${h(variant.pro && label===IntakeRules.evidence?'New Name Proof Available':label)}</dt><dd>${h(variant?.fields?.find(field => field.label === label)?.sensitive ? '\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022' : value)}</dd></div>`).join('')}</dl>${compiledPanel()}<div class="intake-review-price">${branch ? `<label>Final Payment (Rs.)<input id="reviewFinalPayment" placeholder="Enter amount" inputmode="decimal" type="number" min="0.01" max="1000000" step="0.01" required value="${h(finalValue)}" oninput="updateFinalPayment(this.value)"><small>Changes apply only to this case.</small></label>` : `<div><span>Service charge</span><strong>${amount.total ? money(amount.serviceCharge) : 'To be confirmed'}</strong></div>`}<div class="intake-review-total"><span>Total payable</span><strong id="reviewTotalPayable">${amount.total ? money(amount.total) : 'To be confirmed'}</strong></div></div></div>${needsQuote ? '<p>Back office will review your documents and send a payment request with the final case price.</p>' : cashReviewOptions(amount.total)}<label class="check intake-review-consent"><input type="checkbox" id="consent"><span>Customer consent accepted for this private assistance service</span></label></section><div class="form-actions intake-review-actions"><button class="quiet" onclick="wizardBack(2)">Back</button>${me?.publicCustomer ? `<button class="primary" onclick="submitCase()">${needsQuote?'Submit':'Pay'}</button>` : needsQuote ? `<button class="primary" onclick="submitCase('review')">Submit to back office</button>` : branch && ['cash','other_qr','pending'].includes(draft.paymentMethod) ? `<button class="primary" onclick="submitCase()">${draft.paymentMethod==='pending'?'Save with full balance due':'Confirm payment &amp; submit'}</button>` : `<button onclick="submitCase('another')">Save & create another</button><button onclick="submitCase('later')">Save & pay later</button><button class="primary" onclick="submitCase()">Create & pay</button>`}</div>`;
+  return `<section class="intake-review"><header class="intake-review-heading"><span class="intake-review-icon">${icon('completed')}</span><div><p class="eyebrow">Ready to submit</p><h3>Review your application</h3><p>Check the details below before saving your request.</p></div></header>${serviceTimeline(service)}<div class="intake-review-card"><div class="intake-review-service"><span>Selected services</span><h3>${h(service.name)}</h3><span class="intake-document-count">${pages} ${pages === 1 ? 'file' : 'files'} ready</span></div><dl class="intake-review-details"><div><dt>Full name</dt><dd>${h(draft.customer.name)}</dd></div><div><dt>Mobile number</dt><dd>${h(draft.customer.mobile)}</dd></div>${Object.entries({...draft.details,...variant.derived}).filter(([,value]) => value).map(([label,value]) => `<div><dt>${h(variant.pro && label===IntakeRules.evidence?'New Name Proof Available':variant?.fields?.find(f=>f.label===label)?.displayLabel||label)}</dt><dd>${h(variant?.fields?.find(field => field.label === label)?.sensitive ? '\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022' : value)}</dd></div>`).join('')}</dl>${compiledPanel()}<div class="intake-review-price">${branch ? `<label>Final Payment (Rs.)<input id="reviewFinalPayment" placeholder="Enter amount" inputmode="decimal" type="number" min="0.01" max="1000000" step="0.01" required value="${h(finalValue)}" oninput="updateFinalPayment(this.value)"><small>Changes apply only to this case.</small></label>` : `<div><span>Service charge</span><strong>${amount.total ? money(amount.serviceCharge) : 'To be confirmed'}</strong></div>`}<div class="intake-review-total"><span>Total payable</span><strong id="reviewTotalPayable">${amount.total ? money(amount.total) : 'To be confirmed'}</strong></div></div></div>${needsQuote ? '<p>Back office will review your documents and send a payment request with the final case price.</p>' : cashReviewOptions(amount.total)}<label class="check intake-review-consent"><input type="checkbox" id="consent"><span>Customer consent accepted for this private assistance service</span></label></section><div class="form-actions intake-review-actions"><button class="quiet" onclick="wizardBack(2)">Back</button>${me?.publicCustomer ? `<button class="primary" onclick="submitCase()">${needsQuote?'Submit':'Pay'}</button>` : needsQuote ? `<button class="primary" onclick="submitCase('review')">Submit to back office</button>` : branch && ['cash','other_qr','pending'].includes(draft.paymentMethod) ? `<button class="primary" onclick="submitCase()">${draft.paymentMethod==='pending'?'Save with full balance due':'Confirm payment &amp; submit'}</button>` : `<button onclick="submitCase('another')">Save & create another</button><button onclick="submitCase('later')">Save & pay later</button><button class="primary" onclick="submitCase()">Create & pay</button>`}</div>`;
 }
 
 function documentTemplateLink(item) {
@@ -1473,7 +1474,8 @@ function bindWizard() {
       return;
     }
     document.querySelector('#serviceTimeline').innerHTML=serviceTimeline(service);
-    const automaticField=service.slug==='gazette'?IntakeRules.evidence:service.variants[0]?.pro && service.slug==='domicile-certificate'?IntakeRules.birth:service.variants[0]?.pro && service.slug==='passport'?IntakeRules.age:null;
+    const routingField=service.slug==='gazette'?IntakeRules.evidence:service.variants[0]?.pro && service.slug==='domicile-certificate'?IntakeRules.birth:service.variants[0]?.pro && service.slug==='passport'?IntakeRules.age:null;
+    const automaticField=routingField&&service.variants.every(v=>v.fields.some(f=>f.label===routingField))?routingField:null;
     const answer=draft.details[automaticField];
     const option=automaticField===IntakeRules.age?answer:answer==='No'?'With affidavit charges':'Without affidavit charges';
     const variant=(automaticField && answer && service.variants.find(v=>v.name===option)) || service.variants.find(v=>v.id===draft.variantId) || service.variants[0];
@@ -2771,22 +2773,49 @@ async function requestCaseReupload(event,caseId) {
   try {const result=await api(`/api/cases/${caseId}/request-reupload`,{method:'POST',body:{documentTypes:[documentType],reason}});setDrawerBusy();renderSavedCase(result);toast('Reupload request sent to sales.');}
   catch(error) {toast(error.message);} finally {setDrawerBusy();}
 }
-const canApprovePendingCase = item => me?.role==='admin' && !item.adminPaymentApproval && !isPaymentSettled(item) && !['Cancelled','Rejected','Closed','Delivered','Deleted'].includes(item.status) && (!item.quote || !!item.quote.amount);
+const canApprovePendingCase = item => me?.role==='admin' && !item.adminPaymentApproval && !isPaymentConfirmed(item) &&
+  (!item.cashPayment||item.cashReceipts?.some(p=>p.method==='Paid to Other QR'&&p.status==='AWAITING_VERIFICATION')) &&
+  !['Cancelled','Rejected','Closed','Delivered','Deleted'].includes(item.status) && (!item.quote || !!item.quote.amount);
 async function openCaseApproval(caseId) {
   if(me?.role!=='admin' || drawerBusy) return;
   closeDrawer();await openCase(caseId);
   const form=document.querySelector('#adminPaymentApproval');
-  form?.scrollIntoView({block:'center',behavior:'smooth'});form?.elements.reason.focus({preventScroll:true});
+  form?.scrollIntoView({block:'center',behavior:'smooth'});form?.elements.decision.focus({preventScroll:true});
 }
 function adminApprovalPanel(item) {
+  if(item.adminPaymentApproval?.decision==='paid'&&isPaymentSettled(item))return '<aside class="correction-notice"><strong>Admin Approved Payment Paid</strong><p>Payment manually confirmed by an administrator.</p></aside>';
   if(hasPendingApproval(item)) return '<aside class="correction-notice"><strong>Admin Approved Payment Pending</strong><p>Processing approved by admin. Payment is still pending.</p></aside>';
   if(!canApprovePendingCase(item)) return '';
-  return `<form id="adminPaymentApproval" class="detail-section admin-approval-form" onsubmit="approvePendingCase(event,'${item.id}')"><h3>Approve case with payment pending</h3><p>Allow processing while payment remains pending.</p><label>Approval reason<textarea name="reason" required maxlength="1000" rows="3"></textarea></label><div class="admin-approval-actions"><button class="primary">Approve Case</button></div></form>`;
+  const amount=item.cashPayment?.pendingAmount??item.amounts?.total??0;
+  return `<form id="adminPaymentApproval" class="detail-section admin-approval-form" data-amount="${amount}" onsubmit="approvePendingCase(event,'${item.id}')">
+    <h3>Approve case for back office</h3>
+    <p>${h(item.ref)} · ${money(amount)}${item.payment?.transaction_id?' · UTR '+h(item.payment.transaction_id):''}</p>
+    <label>Approval status<select name="decision" required onchange="changeApprovalDecision(this.form)">
+      <option value="">Choose payment status</option>
+      <option value="paid">Admin Approved Payment Paid</option>
+      <option value="pending">Admin Approved Payment Pending</option>
+    </select></label>
+    <label class="check" data-received hidden><input type="checkbox" name="confirmed"><span>I verified receipt of ${money(amount)}. Record it as paid.</span></label>
+    <p data-unpaid hidden>Back office can process the case. The payment will remain due.</p>
+    <label>Approval reason<textarea name="reason" required maxlength="1000" rows="2" placeholder="How did you verify payment, or why should work begin?"></textarea></label>
+    <div class="admin-approval-actions"><button class="primary">Approve Case</button></div></form>`;
 }
+window.changeApprovalDecision=form=>{
+  const value=form.elements.decision.value;
+  form.querySelector('[data-received]').hidden=value!=='paid';
+  form.querySelector('[data-unpaid]').hidden=value!=='pending';
+  form.elements.confirmed.required=value==='paid';
+  form.elements.confirmed.checked=false;
+};
 async function approvePendingCase(event,caseId) {
   event.preventDefault();const form=event.target;if(!form.reportValidity()) return;
   const button=form.querySelector('button');button.disabled=true;
-  try {await api(`/api/cases/${caseId}/payment-exception`,{method:'POST',body:{reason:form.elements.reason.value}});closeDrawer();await openCase(caseId);await refreshCaseUpdates();toast('Case approved. Payment remains pending.');}
+  const decision=form.elements.decision.value;
+  try {
+    await api(`/api/cases/${caseId}/payment-exception`,{method:'POST',body:{decision,amount:Number(form.dataset.amount),confirmed:form.elements.confirmed.checked,reason:form.elements.reason.value}});
+    closeDrawer();await load();render();await openCase(caseId);
+    toast(decision==='paid'?'Admin Approved Payment Paid':'Admin Approved Payment Pending');
+  }
   catch(error) {toast(error.message);} finally {button.disabled=false;}
 }
 Object.assign(window,{approvePendingCase,openCaseApproval});
@@ -2934,7 +2963,7 @@ function caseDetail(item, documents, notes) {
     <section class="detail-section"><div class="panel-title"><div><h3>Documents</h3><p>Upload every required document before moving the case forward.</p></div><div class="document-section-actions">${canRequestReupload(item)?'<button type="button" class="request-reupload-button" onclick="showCaseReuploadRequest()">Request reupload</button>':''}${['backoffice','admin'].includes(me.role) ? `<button onclick="downloadCaseFiles('${item.id}',this)">Download all files</button>` : ''}</div></div>${caseReuploadForm(item)}<div class="upload-list">${documentChecklist(item, documents)}</div>${reuploadSubmissionPanel(item)}</section>
     ${receivedDocumentPanel(item, documents)}
     <section class="detail-section"><div class="panel-title"><div><h3>Timeline</h3><p>Recorded status changes and internal notes.</p></div></div><div class="timeline">${notes.length ? notes.map(note => `<div><i></i><span><strong>${h(statusLabel(note.new_status))}</strong><p>${h(note.note || 'Status updated')}</p><small>${h(note.actor)} · ${dateTime(note.created_at)}</small></span></div>`).join('') : empty('No updates yet.')}</div></section>
-    ${me.role === 'backoffice' && isActiveCase(item) && !item.backoffice && ['Admin Approved Payment Pending','Ready for Assignment','Assigned','Document Review','Ready to Submit','Submitted to Official Portal','Under Government Review','Customer Action Required','Document Received','Correction Required','Approved','Application Resubmitted','Rejected'].includes(item.status) ? `<div class="sticky-actions"><button class="primary" onclick="claim('${item.id}')">Accept Case</button></div>` : ''}
+    ${me.role === 'backoffice' && isActiveCase(item) && !item.backoffice && ['Admin Approved Payment Paid','Admin Approved Payment Pending','Ready for Assignment','Assigned','Document Review','Ready to Submit','Submitted to Official Portal','Under Government Review','Customer Action Required','Document Received','Correction Required','Approved','Application Resubmitted','Rejected'].includes(item.status) ? `<div class="sticky-actions"><button class="primary" onclick="claim('${item.id}')">Accept Case</button></div>` : ''}
     ${['backoffice','admin'].includes(me.role) ? progressControls(item) : ''}`;
 }
 
@@ -2961,6 +2990,7 @@ function progressControls(item) {
   if (!canProcessCase(item)) return '';
   if (me.role==='backoffice' && item.backoffice?.id!==me.id) return '';
   const next = {
+    'Admin Approved Payment Paid':['Document Review','Ready to Submit','Correction Required'],
     'Admin Approved Payment Pending':['Document Review','Ready to Submit','Correction Required'],
     'Assigned':['Ready to Submit','Correction Required'],
     'Document Review':['Ready to Submit','Correction Required'],
@@ -3132,6 +3162,7 @@ async function setView(next) {
   if(me?.publicCustomer) return;
   if(next==='createService')return createService();
   if(next==='storage' && me?.role==='sales') {toast('Storage is available to administration staff.');return;}
+  if(next==='services'){serviceCatalogSearch='';serviceCatalogCategory='';}
   closeDrawer();independentClients=null;view=next;render();
   if(workspaceViews.includes(next)) {await loadWorkspaceView();return;}
   if(next==='payments') {await refreshPayments();return;}
@@ -3739,16 +3770,31 @@ async function createService(){
     const {openBuilder}=await import('/service-builder.js');
     openBuilder(async body=>{
       const {service}=await api('/api/admin/services',{method:'POST',body});
-      serviceCatalogSearch=service.name;serviceCatalogCategory='';serviceCatalogData=null;pricingData=null;
+      serviceCatalogSearch='';serviceCatalogCategory='';serviceCatalogData=null;pricingData=null;
       toast(service.name+' created');
       await setView('services');
       try{services=(await api('/api/services')).services;}catch{toast('Service created. Refresh to update the application list.');}
     });
   }catch(error){toast(error.message);}
 }
+window.manageService=async(id,deleting=false)=>{
+  if(me?.role!=='admin'||document.querySelector('.service-builder'))return;
+  const path='/api/admin/services/'+encodeURIComponent(id);
+  try{
+    const [{editServiceDialog},model]=await Promise.all([import('/service-editor.js'),api(path)]);
+    if(me?.role!=='admin'||view!=='services'||document.querySelector('.service-builder'))return;
+    editServiceDialog(model,async body=>{
+      await api(path,{method:deleting?'DELETE':'PUT',body});
+      serviceCatalogSearch='';serviceCatalogCategory='';serviceCatalogData=null;pricingData=null;
+      toast(deleting?'Service deleted':'Changes saved');
+      await loadWorkspaceView();
+      try{services=(await api('/api/services')).services;}catch{toast('Refresh to update the application list.');}
+    },deleting);
+  }catch(error){toast(error.message);}
+};
 function renderServiceCatalog() {
   if(me.role!=='admin') return empty('Admin access required.');
-  const head=pageHead('Services','Manage services and document checklists.',`<button class="primary" onclick="setView('createService')">Create a Service</button>`);
+  const head=pageHead('Services','Manage questions, documents and default prices.',`<button class="primary" onclick="setView('createService')">Create a Service</button>`);
   if(serviceCatalogError || !serviceCatalogData) return head+workspaceLoadState(serviceCatalogError);
   const list=serviceCatalogData.services,docs=list.reduce((n,s)=>n+(s.variants[0]?.documents.length || 0),0);
   return `${head}<section class="metric-grid catalog-metrics">${metricCard('Available services',number(list.length),'Your Success Online service catalogue','blue')}${metricCard('Document requirements',number(docs),'Across service checklists','green')}${metricCard('Request types',number(list.reduce((n,s)=>n+s.variants.length,0)),'Includes pricing and purpose options')}${metricCard('Checklist control','Admin','Changes apply to new cases','amber')}</section><div class="catalog-toolbar"><label class="catalog-search">${icon('search')}<input id="serviceCatalogSearch" type="search" placeholder="Search services or documents..." aria-label="Search services" value="${h(serviceCatalogSearch)}" oninput="filterServiceCatalog()"></label><label><span class="sr-only">Service category</span><select id="serviceCatalogCategory" aria-label="Service category" onchange="filterServiceCatalog()"><option value="">All categories</option>${['Certificates & records','Identity','Business & finance'].map(c=>`<option ${serviceCatalogCategory===c?'selected':''}>${h(c)}</option>`).join('')}</select></label><span class="catalog-tip">${icon('shield')}Admin managed checklists</span></div><div id="serviceCatalogList">${serviceCatalogCards()}</div>`;
@@ -3758,7 +3804,7 @@ function serviceCatalogCards() {
   if(proAccount())list.sort((a,b)=>IntakeRules.rank(a.slug)-IntakeRules.rank(b.slug));
   return `<p class="catalog-count">${number(list.length)} of ${number(serviceCatalogData?.services.length || 0)} services shown</p><div class="service-catalog">${list.map(s=>{
     const docs=s.variants[0]?.documents || [];
-    return `<article class="service-card"><div class="service-card-main"><span class="service-symbol">${icon('services')}</span><div class="service-card-copy"><div class="service-card-title"><h2>${h(s.name)}</h2><span class="catalog-active">Active</span></div><p>${h(s.description || 'Application assistance and document collection.')}</p><div class="service-card-meta"><span>${icon('documents')}${docs.length} documents &middot; ${docs.filter(d=>d.required).length} required</span><span>${h(serviceCategory(s))}</span>${s.variants.length>1?`<span>${s.variants.length} request types</span>`:''}</div></div><button class="checklist-button" onclick="openServiceChecklist('${s.id}')">${icon('checklist')}<span>Edit checklist</span></button></div><details class="service-document-preview"><summary>View document requirements</summary><div>${docs.map(d=>`<span>${h(d.displayLabel || d.label)}<small>${d.when?'Conditional':d.required?'Required':'Optional'}</small></span>`).join('') || '<p>No document requirements configured.</p>'}</div></details></article>`;
+    return `<article class="service-card"><div class="service-card-main"><span class="service-symbol">${icon('services')}</span><div class="service-card-copy"><div class="service-card-title"><h2>${h(s.name)}</h2><span class="catalog-active">Active</span></div><p>${h(s.description || 'Application assistance and document collection.')}</p><div class="service-card-meta"><span>${icon('documents')}${docs.length} documents &middot; ${docs.filter(d=>d.required).length} required</span><span>${h(serviceCategory(s))}</span>${s.variants.length>1?`<span>${s.variants.length} request types</span>`:''}</div></div><div class="catalog-actions"><button type="button" onclick="manageService('${s.id}')">Edit service</button><button class="checklist-button" onclick="openServiceChecklist('${s.id}')">${icon('checklist')}<span>Edit checklist</span></button><button type="button" class="catalog-delete" onclick="manageService('${s.id}',true)">Delete service</button></div></div><details class="service-document-preview"><summary>View document requirements</summary><div>${docs.map(d=>`<span>${h(d.displayLabel || d.label)}<small>${d.when?'Conditional':d.required?'Required':'Optional'}</small></span>`).join('') || '<p>No document requirements configured.</p>'}</div></details></article>`;
   }).join('') || '<section class="workspace-empty"><h2>No matching services</h2><p>Try another service or document name.</p></section>'}</div>`;
 }
 function filterServiceCatalog() {

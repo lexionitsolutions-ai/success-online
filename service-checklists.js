@@ -1,5 +1,6 @@
 import {panLabel} from './public/document-patterns.js';
 import {randomUUID} from 'node:crypto';
+import {manageService} from './service-editor.js';
 export const CHECKLIST_KEY='_intakeChecklist';
 const key=id=>'SERVICE_CHECKLIST_'+id;
 const parse=value=>{try{return JSON.parse(value || 'null');}catch{return null;}};
@@ -96,6 +97,12 @@ async function createService(db,user,input){
 function keyReserved(label){return label in Object.prototype||label.startsWith('_');}
 export function createChecklistAdmin({db,send,body}) {
   return {handle:async(req,res,url,user)=>{
+    const item=url.pathname.match(/^\/api\/admin\/services\/([^/]+)$/);
+    if(item){
+      if(user.role!=='admin'){send(res,403,{error:'Admin access required.'});return true;}
+      const input=req.method==='GET'?null:await body(req);
+      send(res,200,await manageService(db,user,item[1],req.method,input,customFields));return true;
+    }
     const match=url.pathname.match(/^\/api\/admin\/services(?:\/([^/]+)\/checklist)?$/);
     if(!match) return false;
     if(user.role!=='admin') {send(res,403,{error:'Admin access required.'});return true;}

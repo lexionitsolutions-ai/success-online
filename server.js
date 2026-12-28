@@ -58,15 +58,19 @@ const staffAccounts=createStaffAccounts({db,hashPassword});
 const paymentSystem = createPayments({db, recomputeCase, scheduleCaseSync, send, body});
 const customerDownloads=createCustomerDownloads({db,secret:SESSION_SECRET,caseRow,send,body,serveDocument:serveCustomerDocument});
 const announcementSystem = createAnnouncements({db, send, body});
+import {intakeForm,restoreEditedServices} from './service-editor.js';
 let servicePrices = new Map();
 
 const ADMIN_APPROVAL_KEY='_intakeAdminPaymentApproval';
 const ADMIN_PENDING_STATUS='Admin Approved Payment Pending';
+const ADMIN_PAID_STATUS='Admin Approved Payment Paid';
+const ADMIN_PAID_KEY='_intakeAdminPaid';
 const adminApproved=c=>!!json(c,'details_json',{})[ADMIN_APPROVAL_KEY]?.by;
 const approvalSQL=(alias='cases')=>`${alias}.details_json LIKE '%"_intakeAdminPaymentApproval":%'`;
-const statuses = [ADMIN_PENDING_STATUS,'Draft','Awaiting Documents','Awaiting Payment','Ready for Assignment','Assigned','Document Review','Correction Required','Ready to Submit','Submitted to Official Portal','Under Government Review','Customer Action Required','Document Received','Approved','Rejected','Application Resubmitted','Delivered','Closed','Cancelled'];
+const statuses = [ADMIN_PENDING_STATUS,ADMIN_PAID_STATUS,'Draft','Awaiting Documents','Awaiting Payment','Ready for Assignment','Assigned','Document Review','Correction Required','Ready to Submit','Submitted to Official Portal','Under Government Review','Customer Action Required','Document Received','Approved','Rejected','Application Resubmitted','Delivered','Closed','Cancelled'];
 const transitions = {
   [ADMIN_PENDING_STATUS]:['Assigned','Document Review','Cancelled'],
+  [ADMIN_PAID_STATUS]:['Assigned','Document Review','Cancelled'],
   'Draft': ['Awaiting Documents','Awaiting Payment','Ready for Assignment','Cancelled'],
   'Awaiting Documents': ['Awaiting Payment','Ready for Assignment','Correction Required','Cancelled'],
   'Awaiting Payment': ['Ready for Assignment','Cancelled'],
@@ -464,7 +468,7 @@ async function caseRows(rows) {
     const cashPlan=cashAccounts.find(a=>a.case_id===c.id);
     const cashPayment=cashSummary(cashPlan,payments.filter(p=>p.case_id===c.id));
     const pendingUploads=(rawDetails[INTAKE_UPLOADS]?.finalized===false ? rawDetails[INTAKE_UPLOADS].files.filter(file=>!file.documentId || !documents.some(doc=>doc.id===file.documentId)) : []).map(({key,docType,fileName})=>({key,docType,fileName}));
-    return {...c,customerIntake:!!rawDetails._intakeCustomer,proIntake:rawDetails._intakeVersion==='pro',scanStatus:rawDetails[INTAKE_UPLOADS]?.scanStatus,compiledIds:rawDetails[INTAKE_UPLOADS]?.files.filter(f=>f.docType==='Other Documents').map(f=>f.documentId),publicCustomerContact:rawDetails._intakePublicCustomer || null,governmentTrackingCapability:governmentService(serviceMap.get(c.service_id)?.slug),governmentTracking:publicTracking(rawDetails[GOVERNMENT_TRACKING_KEY]),additionalPayment:rawDetails[ADDITIONAL_PAYMENT_KEY]?.amount || 0,adminPaymentApproval:rawDetails[ADMIN_APPROVAL_KEY] || null,discount:JSON.parse(c.details_json || '{}')[DISCOUNT_KEY]?.amount || 0,syntheticTest:isAcceptanceCase(c,SESSION_SECRET),pendingUploads,quote:quotedServices.includes(serviceMap.get(c.service_id)?.slug) ? caseQuote(c) : null,deletionAllowed:c.status!=='Deleted' && !paymentBlocksDeletion(c,paymentHistory.filter(p=>p.case_id===c.id)),uploads,cashPayment,cashReceipts:cashPayment?payments.filter(p=>p.case_id===c.id && (['cash','other_qr','balance_upi'].includes(p.gateway) || p.gateway==='direct_upi' && ['PAID','verified','offline_approved','REFUNDED'].includes(p.status))).map(p=>({id:p.id,amount:p.amount,method:p.gateway==='cash'?'Cash':p.gateway==='other_qr'?'Paid to Other QR':'UPI',status:p.status,created_at:p.created_at,verified_at:p.verified_at,utr:p.transaction_id})):[],details_json:JSON.stringify(details),payment_state:cashPayment ? cashPayment.releaseAllowed?'paid':cashPayment.processingAllowed?'partially_paid':'unpaid' : payment ? ['PAID','verified','offline_approved'].includes(payment.status) ? 'paid' : payment.status : 'unpaid',document_state:missing?'missing':'complete',customer:customerMap.get(c.customer_id),service:serviceMap.get(c.service_id),variant:{...variant,fields:json(variant,'fields_json',[]),documents:requirements},details,payment,received_document:['Closed','Delivered'].includes(c.status) && received && (!rawDetails._intakeCustomer || ['PAID','verified','offline_approved'].includes(payment?.status)) && (!cashPayment || cashPayment.releaseAllowed) ? publicDocument(received) : null,amounts:cashPlan?{serviceCharge:cashPlan.service_charge,officialFee:cashPlan.official_fee,tax:cashPlan.tax,total:cashPlan.total}:payment ? {serviceCharge:payment.service_charge,officialFee:payment.official_fee,tax:payment.tax,total:payment.amount} : discountedAmounts(caseQuote(c) ? quoteAmounts(caseQuote(c)) : amounts(variant,serviceMap.get(c.service_id)?.slug,customPriceMap.get(customerPricingOwner({id:c.sales_user_id}) + ':' + c.variant_id)),JSON.parse(c.details_json || '{}')),sales:publicUser(userMap.get(c.sales_user_id)),backoffice:publicUser(userMap.get(c.backoffice_user_id))};
+    return {...c,customerIntake:!!rawDetails._intakeCustomer,proIntake:rawDetails._intakeVersion==='pro',scanStatus:rawDetails[INTAKE_UPLOADS]?.scanStatus,compiledIds:rawDetails[INTAKE_UPLOADS]?.files.filter(f=>f.docType==='Other Documents').map(f=>f.documentId),publicCustomerContact:rawDetails._intakePublicCustomer || null,governmentTrackingCapability:governmentService(serviceMap.get(c.service_id)?.slug),governmentTracking:publicTracking(rawDetails[GOVERNMENT_TRACKING_KEY]),additionalPayment:rawDetails[ADDITIONAL_PAYMENT_KEY]?.amount || 0,adminPaymentApproval:rawDetails[ADMIN_APPROVAL_KEY] || (rawDetails[ADMIN_PAID_KEY]?.paymentId===payment?.id && payment?.status==='PAID' ? rawDetails[ADMIN_PAID_KEY] : null),discount:JSON.parse(c.details_json || '{}')[DISCOUNT_KEY]?.amount || 0,syntheticTest:isAcceptanceCase(c,SESSION_SECRET),pendingUploads,quote:quotedServices.includes(serviceMap.get(c.service_id)?.slug) ? caseQuote(c) : null,deletionAllowed:c.status!=='Deleted' && !paymentBlocksDeletion(c,paymentHistory.filter(p=>p.case_id===c.id)),uploads,cashPayment,cashReceipts:cashPayment?payments.filter(p=>p.case_id===c.id && (['cash','other_qr','balance_upi'].includes(p.gateway) || p.gateway==='direct_upi' && ['PAID','verified','offline_approved','REFUNDED'].includes(p.status))).map(p=>({id:p.id,amount:p.amount,method:p.gateway==='cash'?'Cash':p.gateway==='other_qr'?'Paid to Other QR':'UPI',status:p.status,created_at:p.created_at,verified_at:p.verified_at,utr:p.transaction_id})):[],details_json:JSON.stringify(details),payment_state:cashPayment ? cashPayment.releaseAllowed?'paid':cashPayment.processingAllowed?'partially_paid':'unpaid' : payment ? ['PAID','verified','offline_approved'].includes(payment.status) ? 'paid' : payment.status : 'unpaid',document_state:missing?'missing':'complete',customer:customerMap.get(c.customer_id),service:serviceMap.get(c.service_id),variant:{...variant,fields:json(variant,'fields_json',[]),documents:requirements},details,payment,received_document:['Closed','Delivered'].includes(c.status) && received && (!rawDetails._intakeCustomer || ['PAID','verified','offline_approved'].includes(payment?.status)) && (!cashPayment || cashPayment.releaseAllowed) ? publicDocument(received) : null,amounts:cashPlan?{serviceCharge:cashPlan.service_charge,officialFee:cashPlan.official_fee,tax:cashPlan.tax,total:cashPlan.total}:payment ? {serviceCharge:payment.service_charge,officialFee:payment.official_fee,tax:payment.tax,total:payment.amount} : discountedAmounts(caseQuote(c) ? quoteAmounts(caseQuote(c)) : amounts(variant,serviceMap.get(c.service_id)?.slug,customPriceMap.get(customerPricingOwner({id:c.sales_user_id}) + ':' + c.variant_id)),JSON.parse(c.details_json || '{}')),sales:publicUser(userMap.get(c.sales_user_id)),backoffice:publicUser(userMap.get(c.backoffice_user_id))};
   });
 }
 function amounts(v, serviceSlug, override) { const p=servicePrices.get(v.id);return priceAmounts(v,p?.price,p?.original,override,serviceSlug); }
@@ -515,7 +519,8 @@ async function recomputeCase(id, {sync=true} = {}) {
   const quote=caseQuote(c);
   if(!adminApproved(c) && quote && !quote.amount && !['Cancelled','Deleted','Rejected','Correction Required'].includes(status)) status=quote.submittedAt ? 'Awaiting Back Office Review' : 'Awaiting Documents';
   if (!(quote && !quote.amount && !adminApproved(c)) && !['Assigned','Document Review','Correction Required','Ready to Submit','Submitted to Official Portal','Under Government Review','Customer Action Required','Document Received','Approved','Rejected','Application Resubmitted','Delivered','Closed','Cancelled'].includes(status)) {
-    status = adminApproved(c) && paymentState!=='paid' ? ADMIN_PENDING_STATUS : documentState === 'complete' && (paymentState === 'paid' || cashState?.processingAllowed) ? 'Ready for Assignment' : documentState === 'missing' ? 'Awaiting Documents' : quote?.amount ? 'Awaiting Quoted Payment' : 'Awaiting Payment';
+    const ready=paid && json(c,'details_json',{})[ADMIN_PAID_KEY]?.paymentId===paid.id ? ADMIN_PAID_STATUS : 'Ready for Assignment';
+    status = adminApproved(c) && paymentState!=='paid' ? ADMIN_PENDING_STATUS : documentState === 'complete' && (paymentState === 'paid' || cashState?.processingAllowed) ? ready : documentState === 'missing' ? 'Awaiting Documents' : quote?.amount ? 'Awaiting Quoted Payment' : 'Awaiting Payment';
   }
   (await run('UPDATE cases SET document_state=$d,payment_state=$p,status=$s,updated_at=$u WHERE id=$id', { $d: documentState, $p: paymentState, $s: status, $u: now(), $id: id }));
   if(['Closed','Delivered'].includes(c.status)&&paymentState==='paid'&&c.payment_state!=='paid'){
@@ -809,13 +814,16 @@ async function routeApi(req, res, url) {
     const [noReportPrice,version,serviceRows,variants,customPrices]=await Promise.all([incomeNoReportPrice(one,customerPricingOwner(user)),one('SELECT value FROM integration_settings WHERE name=$name',{$name:'INTAKE_VERSION_'+customerPricingOwner(user)}),all('SELECT * FROM services WHERE active=1'),all('SELECT * FROM variants WHERE active=1'),all('SELECT variant_id,price FROM salesperson_prices WHERE sales_user_id=$id',{$id:customerPricingOwner(user)})]);
     const customPriceMap=new Map(customPrices.map(p=>[p.variant_id,p.price]));
     const overrides=await checklistOverrides({all});
+    const editors=new Map((await all("SELECT id,payload FROM app_records WHERE id LIKE 'service-editor:%'")).map(r=>[r.id.slice('service-editor:'.length),r.payload]));
     const pro=version?.value!=='beginner' && !isPublicCustomer(user);
     const catalog=(pro?serviceRows.sort((a,b)=>IntakeRules.rank(a.slug)-IntakeRules.rank(b.slug)):serviceRows).map(service=>{
       const slug=service.slug;
-      return {...service,name:serviceCatalog.find(current=>current.slug===slug)?.name || service.name,
+      const editor=editors.get(service.id);
+      const fixed=editor&&JSON.parse(editor).fixed;
+      return {...service,name:editor?service.name:serviceCatalog.find(current=>current.slug===slug)?.name || service.name,
         variants:variants.filter(v=>v.service_id===service.id && IntakeRules.availableVariant(slug,v.name,pro)).sort((a,b)=>pro?IntakeRules.optionRank(slug,a.name)-IntakeRules.optionRank(slug,b.name):0).map(v=>{
-          const form=IntakeRules.form(slug,v.name,json(v,'fields_json',[]),json(withChecklist(v,overrides),'documents_json',[]),pro);
-          const needsQuote=!cashAccount(user) && quotedServices.includes(slug) && !(pro && slug==='passport');
+          const form=intakeForm(slug,{...withChecklist(v,overrides),editor},pro);
+          const needsQuote=!fixed?.[v.id] && !cashAccount(user) && quotedServices.includes(slug) && !(pro && slug==='passport');
           const price=pro && IntakeRules.split(slug) && !customPriceMap.has(v.id) && !servicePrices.get(v.id)?.price
             ? {...quoteAmounts(null),unconfigured:true} : amounts(v,slug,customPriceMap.get(v.id));
           return {...v,...form,needsQuote,pro,checklistRevision:overrides.get(v.id)?.revision || 0,
@@ -862,7 +870,9 @@ async function routeApi(req, res, url) {
     if (!b.customerId && (!String(b.customer?.name || '').trim() || !/^[6-9]\d{9}$/.test(b.customer?.mobile || ''))) return send(res, 400, { error: 'Customer name and a valid 10-digit Indian mobile number are required' });
     if (!b.customerId && /\p{N}/u.test(b.customer?.name || '')) return send(res, 400, { error: 'Customer name cannot contain numbers' });
     if (b.customerId && !(await one('SELECT id FROM customers WHERE id=$id AND ($admin=1 OR created_by=$user)', { $id: b.customerId, $admin: user.role === 'admin' ? 1 : 0, $user: user.id }))) return send(res, 404, { error: 'Customer not found' });
-    const service=await one('SELECT slug FROM services WHERE id=$id',{$id:variant.service_id});
+    const service=await one("SELECT s.slug,s.active,a.payload AS editor FROM services s LEFT JOIN app_records a ON a.id='service-editor:' || s.id WHERE s.id=$id",{$id:variant.service_id});
+    if(!service?.active&&!enquiry)return send(res,409,{error:'This service is no longer available. Choose another service.'});
+    variant.editor=service.editor;
     const owner=customerPricingOwner(user);
     const mode=await one('SELECT value FROM integration_settings WHERE name=$name',{$name:'INTAKE_VERSION_'+owner});
     const pro=mode?.value!=='beginner' && !isPublicCustomer(user);
@@ -871,14 +881,14 @@ async function routeApi(req, res, url) {
     const branchPrice=cashAccount(user)&&b.finalPayment!==undefined;
     if(!cashAccount(user)&&(b.finalPayment!==undefined||b.collectionMethod!==undefined))
       return send(res,403,{error:'Only Main Branch sales can enter Final Payment.'});
-    const requiresQuote=!branchPrice && quotedServices.includes(slug) && !(pro && slug==='passport');
+    const requiresQuote=!JSON.parse(service.editor||'{}').fixed?.[variant.id] && !branchPrice && quotedServices.includes(slug) && !(pro && slug==='passport');
     if(requiresQuote && b.cashPayment) return send(res,409,{error:'Back office must set the price before payment.'});
-    const {fields,documents,derived}=IntakeRules.form(slug,variant.name,json(variant,'fields_json',[]),json(variant,'documents_json',[]),pro);
+    const {fields,documents,derived}=intakeForm(slug,variant,pro);
     if(!branchPrice && pro && slug==='income-certificate' && b.details?.[IntakeRules.available]==='No' && !await incomeNoReportPrice(one,owner))
       return send(res,409,{error:'Price without Talathi Report is not configured. Contact the administrator.'});
     if(pro && IntakeRules.split(slug)){
       const expected=slug==='passport'?b.details?.[IntakeRules.age]:b.details?.[IntakeRules.birth]==='No'?'With affidavit charges':'Without affidavit charges';
-      if(expected!==variant.name)return send(res,400,{error:'Choose the matching service option.'});
+      if(fields.some(f=>f.label===(slug==='passport'?IntakeRules.age:IntakeRules.birth))&&expected!==variant.name)return send(res,400,{error:'Choose the matching service option.'});
       const rate=await one('SELECT price FROM salesperson_prices WHERE sales_user_id=$sales AND variant_id=$variant',{$sales:owner,$variant:variant.id});
       if(!branchPrice && !rate?.price && !servicePrices.get(variant.id)?.price)return send(res,409,{error:'Price not configured. Contact the administrator.'});
     }
@@ -944,7 +954,7 @@ async function routeApi(req, res, url) {
       const custom=await one('SELECT price FROM salesperson_prices WHERE sales_user_id=$sales AND variant_id=$variant',{$sales:user.id,$variant:variant.id});
       details[DISCOUNT_KEY]={amount:validateDiscount(user,b.discount,amounts(variant,service.slug,custom?.price)),by:user.id,at:now()};
     }
-    if(service?.slug==='gazette' && variant.name !== (details['Do you have any evidence of the new name?']==='No' ? 'With affidavit charges' : 'Without affidavit charges')) return send(res,400,{error:'Choose the Gazette price matching the new name evidence answer.'});
+    if(service?.slug==='gazette' && fields.some(f=>f.label===IntakeRules.evidence) && variant.name !== (details[IntakeRules.evidence]==='No' ? 'With affidavit charges' : 'Without affidavit charges')) return send(res,400,{error:'Choose the Gazette price matching the new name evidence answer.'});
     const passwordField = fields.find(field => field.sensitive && field.type === 'password');
     if (passwordField && b.details[passwordField.label]) details[PF_PASSWORD_KEY] = encryptPFPassword(String(b.details[passwordField.label]), SESSION_SECRET, caseId);
     // Supabase is the primary store; Google availability must not block intake.
@@ -1393,28 +1403,39 @@ async function routeApi(req, res, url) {
       const b=await body(req),reason=String(b.reason || '').trim();
       if(!reason || reason.length>1000) return send(res,400,{error:'Enter an approval reason up to 1000 characters.'});
       if(['Cancelled','Rejected','Closed','Delivered','Deleted'].includes(c.status)) return send(res,409,{error:'This case is closed for payment approval.'});
-      if(adminApproved(c)) return send(res,200,await caseDetailData(c,user));
+      const decision=b.decision??'pending',paid=decision==='paid';
+      if(!['paid','pending'].includes(decision))return send(res,400,{error:'Select paid or pending.'});
+      if(adminApproved(c)&&!paid)return send(res,200,await caseDetailData(c,user));
       const row=await caseRow(c);
+      if(paid&&row.adminPaymentApproval?.decision==='paid')return send(res,200,await caseDetailData(c,user));
+      if(row.cashPayment&&(row.cashPayment.processingAllowed||!row.cashReceipts.some(p=>p.method==='Paid to Other QR'&&p.status==='AWAITING_VERIFICATION')))
+        return send(res,409,{error:'Main Branch cash cases are handled automatically.'});
       if(row.payment_state==='paid') return send(res,409,{error:'Payment is already confirmed.'});
       if(caseQuote(c) && !caseQuote(c).amount) return send(res,409,{error:'Set the case price before approving pending payment.'});
       const stamp=now(),details=json(c,'details_json',{});
-      details[ADMIN_APPROVAL_KEY]={by:user.id,at:stamp,reason};
-      const status=c.backoffice_user_id ? c.status : ADMIN_PENDING_STATUS;
+      const approval={by:user.id,at:stamp,reason,decision};
+      if(paid){
+        approval.paymentId=await paymentSystem.approvePaid(c,user,{...b,reason});
+        delete details[ADMIN_APPROVAL_KEY];
+        details[ADMIN_PAID_KEY]=approval;
+      }else details[ADMIN_APPROVAL_KEY]=approval;
+      const label=paid?ADMIN_PAID_STATUS:ADMIN_PENDING_STATUS;
+      const status=c.backoffice_user_id || ['Correction Required','Customer Action Required'].includes(c.status)?c.status:label;
       await run('UPDATE cases SET details_json=$details,status=$status,updated_at=$at WHERE id=$id',{$id:c.id,$details:JSON.stringify(details),$status:status,$at:stamp});
-      await run('INSERT INTO audit_logs VALUES ($id,$actor,$action,$type,$entity,$reason,$at)',{$id:id('aud'),$actor:user.id,$action:'case.approve_payment_pending',$type:'case',$entity:c.id,$reason:reason,$at:stamp});
-      await run('INSERT INTO notes VALUES ($id,$case,$actor,$old,$new,$note,$vis,$next,$at)',{$id:id('note'),$case:c.id,$actor:user.id,$old:c.status,$new:status,$note:`Admin approved processing with payment pending. ${reason}`,$vis:'sales',$next:'',$at:stamp});
+      await run('INSERT INTO audit_logs VALUES ($id,$actor,$action,$type,$entity,$reason,$at)',{$id:id('aud'),$actor:user.id,$action:'case.approve_payment_'+decision,$type:'case',$entity:c.id,$reason:reason,$at:stamp});
+      await run('INSERT INTO notes VALUES ($id,$case,$actor,$old,$new,$note,$vis,$next,$at)',{$id:id('note'),$case:c.id,$actor:user.id,$old:c.status,$new:status,$note:`${label}. ${reason}`,$vis:'sales',$next:'',$at:stamp});
       await recomputeCase(c.id);
       const updated=await one('SELECT * FROM cases WHERE id=$id',{$id:c.id});
-      await notifyCaseUpdate(updated,user,'Admin approved case with payment pending');
+      await notifyCaseUpdate(updated,user,label);
       return send(res,200,await caseDetailData(updated,user));
     }
     if (req.method === 'POST' && caseMatch[2] === 'claim') {
       if (user.role !== 'backoffice') return send(res, 403, { error: 'Only back office can accept cases' });
       if (!(await documentGate(c, res))) return;
       if (!(await processingGate(c,res))) return;
-      const claimable=[ADMIN_PENDING_STATUS,'Ready for Assignment','Assigned','Document Review','Ready to Submit','Submitted to Official Portal','Under Government Review','Customer Action Required','Document Received','Correction Required','Approved','Application Resubmitted','Rejected'];
+      const claimable=[ADMIN_PENDING_STATUS,ADMIN_PAID_STATUS,'Ready for Assignment','Assigned','Document Review','Ready to Submit','Submitted to Official Portal','Under Government Review','Customer Action Required','Document Received','Correction Required','Approved','Application Resubmitted','Rejected'];
       if(!claimable.includes(c.status)) return send(res,409,{error:'Case is not ready to accept'});
-      const status=['Ready for Assignment',ADMIN_PENDING_STATUS].includes(c.status)?'Assigned':c.status;
+      const status=['Ready for Assignment',ADMIN_PENDING_STATUS,ADMIN_PAID_STATUS].includes(c.status)?'Assigned':c.status;
       const result=await run('UPDATE cases SET backoffice_user_id=$u,status=$status,updated_at=$at WHERE id=$id AND backoffice_user_id IS NULL AND status=$old',{$u:user.id,$status:status,$at:now(),$id:c.id,$old:c.status});
       if(!result.changes) return send(res,409,{error:'Case was already accepted or is not ready'});
       await run('INSERT INTO notes VALUES ($id,$case,$actor,$old,$new,$note,$vis,$next,$at)',{$id:id('note'),$case:c.id,$actor:user.id,$old:c.status,$new:status,$note:`Case accepted by ${user.name}`,$vis:'sales',$next:'',$at:now()});
@@ -1640,6 +1661,7 @@ export async function initialize({setup = false} = {}) {
       await seed();
       await preserveServicePrices();
       await seedServiceCatalog();
+      await restoreEditedServices(db);
       await ensureGazettePricingOptions(db);
       await syncServiceOptions(db);
       await preserveServicePrices();

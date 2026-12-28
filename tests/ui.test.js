@@ -471,7 +471,9 @@ test('sales document and payment queues include corrections, quoted payments and
   assert.equal(run('cases.filter(pendingCaseVisible).map(item=>item.id).join(",")'),'both,quoted,balance');
   assert.equal(run('cases.filter(isActiveCase).map(item=>item.id).join(",")'),'paid');
   run("me.role='admin';view='pending'");
-  assert.equal(run('pendingCaseVisible(cases[2])'),false);
+  assert.equal(run('pendingCaseVisible(cases[2])'),true,'Admin can approve a priced quote while payment is outstanding');
+  assert.equal(run('pendingCaseVisible(cases[1])'),true);
+  assert.equal(run("pendingCaseVisible({status:'Ready for Assignment',document_state:'complete',cashPayment:{processingAllowed:true,releaseAllowed:false}})"),false);
   assert.equal(run('pendingCaseVisible(cases[0])'),true);
   const controls=run("uploadControls('Photo')");
   assert.equal((controls.match(/type="file"/g) || []).length,1);
@@ -1186,10 +1188,13 @@ test('admin payment approval exposes processing without presenting an unpaid cas
   assert.equal(run('adminApprovalPanel(pendingApprovalCase)'),'');
 });
 
-test('admin pending list requires settled payment and outstanding document work',()=>{
+test('admin pending list includes unresolved payments and paid document work without duplicating approved cases',()=>{
   const {run}=client();
   run(`me={id:'admin',role:'admin'};view='pending';services=[];cases=[{id:'quoted-case',ref:'SO-QUOTE',customer:{name:'Quoted Customer',mobile:'9876543210'},service:{name:'Passport'},variant:{name:'Application'},sales:{id:'sales'},status:'Awaiting Quoted Payment',payment_state:'PENDING',document_state:'complete',quote:{submittedAt:'2026-11-20',amount:30000},amounts:{total:30000}}]`);
   assert.equal(run('navLabels.quotes'),'Work-based Pricing');
+  assert.match(run('renderPendingCases()'),/SO-QUOTE/);
+  assert.match(run('adminApprovalPanel(cases[0])'),/Admin Approved Payment Paid/);
+  assert.match(run('adminApprovalPanel(cases[0])'),/Admin Approved Payment Pending/);
   for(const status of ['PENDING','CANCELLED','AWAITING_VERIFICATION','FAILED','REFUNDED']){
     run(`cases[0].payment={status:'${status}'};cases[0].adminPaymentApproval={by:'admin'};cases[0].document_state='missing'`);
     assert.doesNotMatch(run('renderPendingCases()'),/SO-QUOTE/);

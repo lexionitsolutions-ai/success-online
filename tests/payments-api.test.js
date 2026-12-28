@@ -174,6 +174,25 @@ test('direct UPI security, attempts, expiry, manual verification, prices, refund
     assert.equal((await request(`/api/cases/${uploadingCase.id}`,{cookie:admin})).data.case.status,'Admin Approved Payment Pending');
     assert.ok((await request('/api/cases',{cookie:office})).data.cases.some(item=>item.id===uploadingCase.id));
     assert.equal((await request(`/api/cases/${uploadingCase.id}/claim`,{cookie:office,method:'POST'})).status,200);
+    const manual=await create(),manualPath='/api/cases/'+manual.id+'/payment-exception';
+    const decision={reason:'Test operator verified receipt',decision:'paid',amount:manual.payment.amount,confirmed:true};
+    for(const cookie of [office,sales,other])assert.equal((await request(manualPath,{cookie,body:decision})).status,403);
+    for(const change of [{amount:1},{confirmed:false}])assert.equal((await request(manualPath,{cookie:admin,body:{...decision,...change}})).status,409);
+    for(const doc of variant.documents.filter(doc=>doc.required))
+      assert.equal((await request('/api/cases/'+manual.id+'/documents',{cookie:sales,body:{docType:doc.label,fileName:'fixture.pdf',mimeType:'application/pdf',size:pdf.length,content:pdf.toString('base64')}})).status,201);
+    const utr='791354689123';
+    const submitted=await request('/api/payments/'+manual.payment.id+'/submit',{cookie:sales,body:{utr}});
+    assert.equal(submitted.status,200,submitted.data.error);
+    const confirmation=await request(manualPath,{cookie:admin,body:decision});
+    assert.equal(confirmation.status,200,confirmation.data.error);
+    assert.equal(confirmation.data.case.status,'Admin Approved Payment Paid');
+    assert.equal(confirmation.data.case.payment.status,'PAID');
+    assert.equal((await request(manualPath,{cookie:admin,body:decision})).status,200);
+    const ledger=new DatabaseSync(path);
+    assert.equal(ledger.prepare('SELECT payment_id FROM verified_upi_refs WHERE utr=?').get(utr).payment_id,manual.payment.id);
+    assert.equal(ledger.prepare("SELECT count(*) AS n FROM payment_attempts WHERE payment_id=? AND action='admin_paid'").get(manual.payment.id).n,1);
+    ledger.close();
+    assert.equal((await request('/api/cases/'+manual.id+'/claim',{cookie:office,method:'POST'})).status,200);
     const rotationCase=await create(),oldId=rotationCase.payment.id;
     const rotationDb=new DatabaseSync(path);
     rotationDb.prepare('UPDATE upi_orders SET upi_id=? WHERE payment_id=?').run('7558548187-3@ybl',oldId);rotationDb.close();
@@ -189,7 +208,7 @@ test('direct UPI security, attempts, expiry, manual verification, prices, refund
     const check=new DatabaseSync(path);
     assert.ok(check.prepare("SELECT COUNT(*) n FROM audit_logs WHERE action LIKE 'payment.%'").get().n>=10);
     assert.ok(check.prepare('SELECT COUNT(*) n FROM payment_attempts').get().n>=10);
-    assert.equal(check.prepare('SELECT COUNT(*) n FROM verified_upi_refs').get().n,1);
+    assert.equal(check.prepare('SELECT COUNT(*) n FROM verified_upi_refs').get().n,2,'Normal verification and manual case approval each registered one reference');
     assert.equal(check.prepare('SELECT original_price FROM service_prices WHERE variant_id=?').get(variant.id).original_price,0);check.close();
   } finally {child.kill();}
 });

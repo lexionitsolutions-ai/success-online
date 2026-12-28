@@ -316,3 +316,42 @@ dialog.service-builder{width:min(670px,96vw);max-width:100vw;max-height:94dvh;bo
  .service-builder .sb-summary p{display:grid;gap:2px}
  .compact-mobile-viewport .service-builder ol{display:none}
 }
+
+/* Service management */
+.service-card-main .catalog-actions{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:8px;flex-shrink:0}
+.service-card-main .catalog-actions button{display:inline-flex;align-items:center;justify-content:center;gap:6px;margin:0;padding:10px 12px;border:1px solid #d6e4f6;background:#f0f6ff;color:#19599a;border-radius:10px;font:600 13px system-ui;min-height:42px;cursor:pointer}
+.service-card-main .catalog-actions .checklist-button{background:#eef9f5;color:#05725c;border-color:#cce6de}
+.service-card-main .catalog-actions .catalog-delete{background:white;color:#ac2a3b;border-color:#f0d2d6}
+.service-card-main .catalog-actions button:hover{filter:brightness(.95)}
+.service-card-main .service-card-copy{min-width:0;overflow-wrap:anywhere}
+.service-editor .editor-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:13px}
+.service-editor .editor-tabs button{padding:8px}
+.service-editor .editor-tabs button[aria-pressed=true]{background:#00755e;color:white}
+.service-editor .sb-row strong{overflow-wrap:anywhere}
+.service-editor .sb-row button{flex-shrink:0}
+.service-editor button.delete-service{background:#aa2536}
+.service-editor footer small{max-width:54%}
+@media(max-width:1250px){
+ .service-card-main:has(.catalog-actions){flex-wrap:wrap}
+ .service-card-main .catalog-actions{flex-basis:100%;justify-content:flex-start}
+}
+@media(max-width:550px){
+ .service-card-main .catalog-actions{display:grid;grid-template-columns:1fr 1fr}
+ .service-card-main .catalog-actions button{font-size:12px;padding:8px;min-height:44px}
+ .service-card-main .catalog-actions .catalog-delete{grid-column:1/-1}
+ .service-card-main .catalog-actions .ui-icon{display:none}
+ .service-editor .editor-tabs button{font-size:13px;padding:6px 3px}
+}
+@media(min-width:601px){.service-editor:has(.editor-tabs) form{height:min(730px,90dvh)}.service-editor .sb-body{flex:1}}
+@media(max-width:600px){.service-editor:has(.delete-service) form{height:auto}.service-editor:has(.delete-service){margin:auto;top:0;bottom:0;width:94vw;border-radius:16px}}
+.admin-approval-form .check[data-received]{display:flex;align-items:flex-start;gap:10px;margin:14px 0;background:#ebf8f3;border-radius:12px;padding:14px;color:#115c4c}
+.admin-approval-form .check[data-received] input{width:20px;min-width:20px;height:20px;margin:0}
+.admin-approval-form [hidden]{display:none!important}
+.admin-approval-form select{margin-bottom:10px;width:100%;min-width:0;padding:12px;font-size:16px}
+.admin-approval-form [data-unpaid]{padding:10px;background:#fff4dd;color:#734908;border-radius:10px}
+@media(max-width:480px){
+ .shell .top-actions .track-all-progress-button{flex:0 0 36px;max-width:36px;padding:6px;display:flex;justify-content:center}
+ .shell .top-actions .track-all-progress-button span{display:none}
+ .shell .top-actions .track-all-progress-button .ui-icon{display:block;width:18px;height:18px}
+ .shell .top-actions{gap:4px}
+}
