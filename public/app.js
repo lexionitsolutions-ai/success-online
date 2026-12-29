@@ -1469,6 +1469,7 @@ function bindWizard() {
   const collectFields = () => document.querySelectorAll('#serviceFields [data-field]').forEach(input => { draft.details[decodeURIComponent(input.dataset.field)] = input.value; });
   const update = () => {
     const service = services.find(item => item.id === serviceSelect.value);
+    serviceSelect.closest('label')?.classList.toggle('udyam-service-selected',draft.combined && service?.slug==='udyam-aadhaar' && service.variants[0]?.pro);
     if (!service) {
       document.querySelector('#requestVariant')?.remove();
       draft.serviceId = '';
@@ -4151,7 +4152,7 @@ function staffWorkspace(wizard){
   drawer.querySelector('.steps').hidden=true;
   const actions=wizard.querySelector('.form-actions');
   actions.hidden=true;
-  wizard.insertAdjacentHTML('beforebegin',`<nav class="section-links"><button onclick="document.querySelector('#name').focus()">Application details</button><button onclick="document.querySelector('#requestDocuments').scrollIntoView()">Documents</button><button onclick="document.querySelector('#inlineReview').scrollIntoView()">Review & Payment</button></nav>`);
+  wizard.insertAdjacentHTML('beforebegin',`<nav class="section-links intake-steps"><button onclick="document.querySelector('#name').focus()">Application details</button><button onclick="document.querySelector('#requestDocuments').scrollIntoView()">Documents</button><button onclick="document.querySelector('#inlineReview').scrollIntoView()">Review & Payment</button></nav>`);
   wizard.querySelector('.wizard-content').insertAdjacentHTML('afterbegin',`<details class="plan-card" id="serviceGrid" ${draft.serviceId?'':'open'}><summary>Choose a service</summary>${serviceChoices()}</details>`);
   const grid=wizard.querySelector('#serviceGrid');
   const documents=wizard.querySelector('#requestDocuments');

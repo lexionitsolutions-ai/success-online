@@ -65,7 +65,7 @@ globalThis.IntakeRules = (() => {
       'income-certificate':[available], 'domicile-certificate':[birth],
       'non-creamy-layer':['Caste category'], 'caste-certificate':['Caste category'],
       gazette:[evidence], 'caste-validity':[], 'ews-certificate':[], 'food-license':[],
-      passport:[], 'police-clearance':[], 'shop-act':[]
+      passport:[], 'police-clearance':[], 'shop-act':[], 'udyam-aadhaar':[]
     }[slug];
     if(!keep)return {fields,documents};
     fields=fields.filter(f=>keep.includes(f.label)).map(f=>({...f,required:true,when:undefined,
@@ -79,7 +79,7 @@ globalThis.IntakeRules = (() => {
       if(d.when && !keep.includes(d.when.field))return {...d,when:undefined,required:false,note:[d.note,'Include if applicable / लागू असल्यास जोडा'].filter(Boolean).join(' ')};
       return d;
     });
-    const title={'food-license':'Food Licence Information',passport:'Passport Information','police-clearance':'PCC Information','shop-act':'Shop Act Information'}[slug];
+    const title={'food-license':'Food Licence Information',passport:'Passport Information','police-clearance':'PCC Information','shop-act':'Shop Act Information','udyam-aadhaar':'Udyam Aadhaar Information'}[slug];
     if(title)documents.unshift({label:'Completed '+title,templateTitle:title,templateUrl:'/downloads/'+slug+'-information.pdf',required:true,
       formInstructions:slug==='police-clearance'?'Complete both forms and upload them with the supporting documents below.':'Download this form, fill it in and upload it with the documents below.'});
     return {fields,documents,derived:derived && {[derived]:name}};

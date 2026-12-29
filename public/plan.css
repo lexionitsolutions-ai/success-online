@@ -375,3 +375,14 @@ dialog.service-builder{width:min(670px,96vw);max-width:100vw;max-height:94dvh;bo
  .shell .page-head .segmented[aria-label="Analytics period"]{display:flex;width:100%;padding:3px;gap:1px}
  .shell .page-head .segmented[aria-label="Analytics period"] button{min-width:0;flex:1;padding:8px 2px;font-size:11px}
 }
+
+.intake-application .udyam-service-selected{display:none}
+.section-links.intake-steps{counter-reset:intake;flex-wrap:nowrap;gap:26px}
+.section-links.intake-steps button{counter-increment:intake;position:relative;display:flex;align-items:center;justify-content:center;gap:8px}
+.intake-steps button::before{content:counter(intake);background:#1666be;color:white;border-radius:50%;width:1.65em;line-height:1.65;flex:none}
+.intake-steps button:not(:last-child)::after{content:"";position:absolute;right:-17px;width:8px;height:8px;border:solid #1666be;border-width:2px 2px 0 0;transform:rotate(45deg)}
+@media(max-width:760px){
+  .section-links.intake-steps{gap:16px}
+  .section-links.intake-steps button{flex:1;min-width:0;align-self:stretch;flex-direction:column;gap:4px;padding:6px 2px;white-space:normal;overflow-wrap:anywhere}
+  .intake-steps button:not(:last-child)::after{right:-11px;width:6px;height:6px}
+}

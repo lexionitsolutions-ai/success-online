@@ -228,6 +228,9 @@ test('Main branch cash counts immediately and full settlement unlocks final file
     const agreed={...payload,finalPayment:43215,collectionMethod:'online'};
     const branchServices=async()=> (await request('/api/services',{cookie:sales})).data.services;
     const catalog=await branchServices();
+    const udyam=catalog.find(s=>s.slug==='udyam-aadhaar').variants[0];
+    assert.deepEqual(udyam.fields,[]);
+    assert.ok(udyam.documents.some(d=>d.required && d.templateUrl==='/downloads/udyam-aadhaar-information.pdf'));
     assert.ok(catalog.every(service=>service.variants.every(v=>!v.needsQuote)));
     const passport=catalog.find(s=>s.slug==='passport').variants.find(v=>v.name==='Above 60');
     const manual={...payload,variantId:passport.id,details:{'Applicant age':'Above 60'},finalPayment:270000,paidNow:270000,collectionMethod:'other_qr'};
