@@ -69,8 +69,7 @@ export function createCashPayments({db,config}) {
     // An active QR must never remain payable after its balance changes.
     await run("UPDATE payments SET status='CANCELLED' WHERE case_id=$id AND gateway='balance_upi' AND status IN ('PENDING','INITIATED')",{$id:c.id});
 
-    const reviewQR=gateway==='other_qr' && JSON.parse(c.details_json||'{}')._intakeVersion==='pro';
-    return insert(c,user,a,amount,gateway,requestId,cashAccount(user)&&!reviewQR?'PAID':'AWAITING_VERIFICATION');
+    return insert(c,user,a,amount,gateway,requestId,cashAccount(user)?'PAID':'AWAITING_VERIFICATION');
   }
   async function createBalanceOrder(c,user) {
     await authorize(c,user);

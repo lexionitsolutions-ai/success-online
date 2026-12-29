@@ -266,15 +266,10 @@ test('Main branch cash counts immediately and full settlement unlocks final file
         assert.equal((await request('/api/cases',{cookie:sales,body:{...partial,paidNow}})).status,400);
       }
       const create=()=>request('/api/cases',{cookie:sales,body:partial});
-      const initialCase=(await create()).data.case;
-      if(collectionMethod==='other_qr'){
-        assert.equal(initialCase.cashPayment.confirmedPaid,0);
-        assert.equal(initialCase.cashPayment.awaitingVerification,20000);
-        const pid=initialCase.cashReceipts[0].id;
-        assert.equal((await request('/api/payments/'+pid+'/receipt',{cookie:sales})).status,409);
-        assert.equal((await request('/api/payments/'+pid+'/verify',{cookie:admin,body:{}})).status,200);
-      }
       const c=(await create()).data.case;
+      assert.equal(c.cashPayment.awaitingVerification,0);
+      assert.equal(c.cashPayment.processingAllowed,true);
+      assert.equal(c.cashPayment.releaseAllowed,false);
       assert.equal(c.cashPayment.confirmedPaid,20000);
       const receipt=(await request('/api/payments/'+c.cashReceipts[0].id+'/receipt',{cookie:sales})).data;
       assert.equal(receipt.balance.pendingAmount,30000);
@@ -288,6 +283,7 @@ test('Main branch cash counts immediately and full settlement unlocks final file
       const settled=results.find(r=>r.status===201).data.case;
       assert.equal(settled.cashPayment.amountToPay,0);
       assert.equal(settled.cashReceipts.length,2);
+      assert.equal(settled.cashPayment.releaseAllowed,true);
     }
     assert.equal((await request('/api/cases',{cookie:sales,body:{...agreed,paidNow:100}})).status,400);
     for(const collectionMethod of ['cash','other_qr','online']) {
@@ -303,7 +299,6 @@ test('Main branch cash counts immediately and full settlement unlocks final file
         assert.equal(paid.data.payment?.status,'PAID',JSON.stringify(paid.data.error));
       } else assert.equal(item.cashReceipts[0].method,collectionMethod==='cash'?'Cash':'Paid to Other QR');
       for(const doc of variant.documents.filter(d=>d.required)) assert.equal((await upload(item.id,doc.label)).status,201);
-      if(collectionMethod==='other_qr')assert.equal((await request('/api/payments/'+item.cashReceipts[0].id+'/verify',{cookie:admin,body:{}})).status,200);
       const ready=(await request('/api/cases/'+item.id,{cookie:office})).data.case;
       assert.equal(ready.payment_state,'paid');
       assert.equal(ready.status,'Ready for Assignment');

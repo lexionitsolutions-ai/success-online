@@ -150,12 +150,10 @@ test('Pro and Regular bilingual intake in Chromium',{timeout:180000},async()=>{
           const balance=page.waitForResponse(r=>r.url().endsWith('/cash-payment'));
           await page.locator('.cash-balance-form button').first().click();
           const paid=await (await balance).json();
-          assert.equal(paid.case.cashPayment.releaseAllowed,false);
-          assert.equal(paid.case.cashReceipts.filter(p=>p.status==='PAID').length,1);
-          const pendingQR=paid.case.cashReceipts.find(p=>p.status==='AWAITING_VERIFICATION');
-          await ok('/api/payments/'+pendingQR.id+'/verify',{cookie:admin,body:{}});
-          assert.equal((await ok('/api/cases/'+record.id,{cookie:branch})).case.cashPayment.releaseAllowed,true);
-          const pdf=await fetch(origin+'/api/payments/'+pendingQR.id+'/receipt?format=pdf',{headers:{cookie:branch}});
+          assert.equal(paid.case.cashPayment.releaseAllowed,true);
+          assert.equal(paid.case.cashReceipts.filter(p=>p.status==='PAID').length,2);
+          const qrReceipt=paid.case.cashReceipts.find(p=>p.method==='Paid to Other QR');
+          const pdf=await fetch(origin+'/api/payments/'+qrReceipt.id+'/receipt?format=pdf',{headers:{cookie:branch}});
           assert.equal(Buffer.from(await pdf.arrayBuffer()).subarray(0,4).toString(),'%PDF');
         }else{
           assert.match(await page.locator('#reviewTotalPayable').innerText(),/600/);
