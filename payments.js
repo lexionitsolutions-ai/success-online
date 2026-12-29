@@ -192,18 +192,25 @@ export function createPayments({db, recomputeCase, scheduleCaseSync, send, body}
         await audit(user,'intake-version',b.salesUserId,b.intakeVersion);
         send(res,200,{ok:true,intakeVersion:b.intakeVersion});return true;
       }
-      if(typeof b.variantId!=='string'||!b.variantId) fail(400,'Choose a service');
-      const selected=await one('SELECT s.slug FROM variants v JOIN services s ON s.id=v.service_id WHERE v.id=$id AND v.active=1 AND s.active=1',{$id:b.variantId});
-      if(!selected) fail(404,'Service not found');
-      if(b.noReportPrice!==undefined && (selected.slug!=='income-certificate' || b.price===null || !Number.isSafeInteger(b.noReportPrice) || b.noReportPrice<1 || b.noReportPrice>100000000)) fail(400,'Enter a valid Income Certificate price without a Talathi report.');
-      if (b.price === null) {
-        await run('DELETE FROM salesperson_prices WHERE sales_user_id=$sales AND variant_id=$variant',{$sales:b.salesUserId,$variant:b.variantId});
-      } else {
-        if (!Number.isSafeInteger(b.price) || b.price < 1 || b.price > 100000000) fail(400,'Price must be positive integer paise');
-        await run('INSERT INTO salesperson_prices(sales_user_id,variant_id,price,updated_by,updated_at) VALUES ($sales,$variant,$price,$actor,$at) ON CONFLICT(sales_user_id,variant_id) DO UPDATE SET price=$price,updated_by=$actor,updated_at=$at',{$sales:b.salesUserId,$variant:b.variantId,$price:b.price,$actor:user.id,$at:at()});
+      const batch=b.rates!==undefined;
+      if(batch && (!Array.isArray(b.rates) || !b.rates.length || b.rates.length>3 || new Set(b.rates.map(r=>r?.variantId)).size!==b.rates.length)) fail(400,'Invalid service prices');
+      let slug;
+      for(const rate of batch?b.rates:[b]){
+        if(typeof rate?.variantId!=='string'||!rate.variantId) fail(400,'Choose a service');
+        const selected=await one('SELECT s.slug FROM variants v JOIN services s ON s.id=v.service_id WHERE v.id=$id AND v.active=1 AND s.active=1',{$id:rate.variantId});
+        if(!selected) fail(404,'Service not found');
+        if(batch && (!IntakeRules.split(selected.slug) || (slug && slug!==selected.slug) || rate.price===null)) fail(400,'Choose prices for one service');
+        slug=selected.slug;
+        if(rate.noReportPrice!==undefined && (selected.slug!=='income-certificate' || rate.price===null || !Number.isSafeInteger(rate.noReportPrice) || rate.noReportPrice<1 || rate.noReportPrice>100000000)) fail(400,'Enter a valid Income Certificate price without a Talathi report.');
+        if (rate.price === null) {
+          await run('DELETE FROM salesperson_prices WHERE sales_user_id=$sales AND variant_id=$variant',{$sales:b.salesUserId,$variant:rate.variantId});
+        } else {
+          if (!Number.isSafeInteger(rate.price) || rate.price < 1 || rate.price > 100000000) fail(400,'Price must be positive integer paise');
+          await run('INSERT INTO salesperson_prices(sales_user_id,variant_id,price,updated_by,updated_at) VALUES ($sales,$variant,$price,$actor,$at) ON CONFLICT(sales_user_id,variant_id) DO UPDATE SET price=$price,updated_by=$actor,updated_at=$at',{$sales:b.salesUserId,$variant:rate.variantId,$price:rate.price,$actor:user.id,$at:at()});
+        }
+        if(rate.noReportPrice!==undefined) await run('INSERT INTO integration_settings(name,value) VALUES ($name,$value) ON CONFLICT(name) DO UPDATE SET value=$value',{$name:noReportPrefix+b.salesUserId,$value:String(rate.noReportPrice)});
+        await audit(user,'salesperson-price',rate.variantId,JSON.stringify({salesUserId:b.salesUserId,price:rate.price,noReportPrice:rate.noReportPrice}));
       }
-      if(b.noReportPrice!==undefined) await run('INSERT INTO integration_settings(name,value) VALUES ($name,$value) ON CONFLICT(name) DO UPDATE SET value=$value',{$name:noReportPrefix+b.salesUserId,$value:String(b.noReportPrice)});
-      await audit(user,'salesperson-price',b.variantId,JSON.stringify({salesUserId:b.salesUserId,price:b.price,noReportPrice:b.noReportPrice}));
       send(res,200,{ok:true});return true;
     }
     if (url.pathname === '/api/payment-settings') {

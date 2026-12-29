@@ -246,6 +246,14 @@ test('Main branch cash counts immediately and full settlement unlocks final file
     assert.equal(fixed.data.case.quote,null);
     const after=(await branchServices()).flatMap(s=>s.variants).find(v=>v.id===passport.id);
     assert.deepEqual(after.amounts,passport.amounts);
+    for(const slug of ['passport','domicile-certificate']){
+      const rates=catalog.find(s=>s.slug===slug).variants.map((v,i)=>({variantId:v.id,price:12300+i}));
+      const save=rates=>request('/api/admin/pricing',{cookie:admin,body:{salesUserId:CASH_SALES_ID,rates}});
+      assert.equal((await save(rates)).status,200);
+      assert.equal((await save([{...rates[0],price:99999},{...rates[1],price:0}])).status,400);
+      const saved=(await request('/api/admin/pricing',{cookie:admin})).data.overrides;
+      for(const rate of rates)assert.equal(saved.find(o=>o.sales_user_id===CASH_SALES_ID && o.variant_id===rate.variantId).price,rate.price);
+    }
     assert.equal((await request('/api/cases',{cookie:other,body:agreed})).status,403);
     assert.equal((await request('/api/cases',{cookie:sales,body:{...agreed,finalPayment:0}})).status,400);
     {

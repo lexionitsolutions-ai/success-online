@@ -3258,7 +3258,7 @@ function renderPricing() {
   if (pricingError) return `${head}<section class="analytics-panel"><p role="alert">Could not load pricing: ${h(pricingError)}</p><button class="primary" onclick="loadPricing()">Retry</button></section>`;
   if (!pricingData) return head + empty('Loading pricing...');
   const selected = pricingData.salespeople.find(person => person.id === pricingSalesId);
-  return `${head}<section class="analytics-panel pricing-panel"><label class="pricing-salesperson">Salesperson or customer group<select id="pricingSalesperson" onchange="selectPricingSalesperson(this.value)"><option value="">Choose a salesperson or customer group...</option>${pricingData.salespeople.map(person=>`<option value="${h(person.id)}" ${person.id===pricingSalesId?'selected':''}>${h(person.name)}${person.username?' ('+h(person.username)+')':''}${person.active?'':' - Inactive'}</option>`).join('')}</select></label>${selected?versionPicker(selected)+(selected.intakeVersion==='beginner'||selected.id==='pricing_independent'?'':'<button class="primary" onclick="printRates()">Download rate card</button>'):''}</section>${selected?`<section class="pricing-grid" aria-label="Service prices for ${h(selected.name)}">${rateRows(selected).filter(price=>!['pf-assistance','ration-card'].includes(price.service_slug) && !(price.service_slug==='passport' && price.variant_name==='Application')).filter((price,index,prices)=>!['Food License','Caste Validity Certificate','Gazette'].includes(price.service_name) || prices.findIndex(other=>other.service_name===price.service_name)===index).map(price=>renderPricingCard(price)).join('')}</section>`:empty(pricingData.salespeople.length?'Choose a salesperson or customer group to edit their service prices.':'Create a sales employee in Employees to set their prices.')}`;
+  return `${head}<section class="analytics-panel pricing-panel"><label class="pricing-salesperson">Salesperson or customer group<select id="pricingSalesperson" onchange="selectPricingSalesperson(this.value)"><option value="">Choose a salesperson or customer group...</option>${pricingData.salespeople.map(person=>`<option value="${h(person.id)}" ${person.id===pricingSalesId?'selected':''}>${h(person.name)}${person.username?' ('+h(person.username)+')':''}${person.active?'':' - Inactive'}</option>`).join('')}</select></label>${selected?versionPicker(selected)+(selected.intakeVersion==='beginner'||selected.id==='pricing_independent'?'':'<button class="primary" onclick="printRates()">Download rate card</button>'):''}</section>${selected?`<section class="pricing-grid" aria-label="Service prices for ${h(selected.name)}">${rateRows(selected).filter(price=>!['pf-assistance','ration-card'].includes(price.service_slug) && !(price.service_slug==='passport' && price.variant_name==='Application')).filter((price,index,prices)=>IntakeRules.split(price.service_slug) ? prices.findIndex(other=>other.service_slug===price.service_slug)===index : !['Food License','Caste Validity Certificate','Gazette'].includes(price.service_name) || prices.findIndex(other=>other.service_name===price.service_name)===index).map(price=>renderPricingCard(price)).join('')}</section>`:empty(pricingData.salespeople.length?'Choose a salesperson or customer group to edit their service prices.':'Create a sales employee in Employees to set their prices.')}`;
 }
 const pricingVariants = new Map();
 function renderPricingCard(initial) {
@@ -3266,6 +3266,14 @@ function renderPricingCard(initial) {
   const options=grouped?rateRows(pricingData.salespeople.find(p=>p.id===pricingSalesId)).filter(price=>price.service_name===initial.service_name):[];
   const price=grouped ? options.find(price=>price.variant_id===pricingVariants.get(initial.service_name)) || initial : initial;
   const custom=pricingData.overrides.find(item=>item.sales_user_id===pricingSalesId && item.variant_id===price.variant_id);
+  if(IntakeRules.split(price.service_slug) && price.variant_name!=='Application') {
+    const rows=rateRows(pricingData.salespeople.find(p=>p.id===pricingSalesId)).filter(p=>p.service_slug===price.service_slug);
+    const fields=rows.map(row=>{
+      const override=pricingData.overrides.find(p=>p.sales_user_id===pricingSalesId && p.variant_id===row.variant_id);
+      return `<label>${h(row.variant_name)} (Rs.)<input type="number" data-rate-id="${h(row.variant_id)}" required min="0.01" max="1000000" step="0.01" value="${((override?.price ?? row.price)/100).toFixed(2)}"></label>`;
+    }).join('');
+    return `<form class="analytics-panel pricing-card" onsubmit="saveSalespersonPrice(event,'${h(price.variant_id)}')"><h2>${h(price.service_name)} Charges</h2>${fields}<div class="pricing-actions"><button class="primary" type="submit">Update prices</button></div><small class="pricing-result" role="status"></small></form>`;
+  }
   if(price.service_slug==='income-certificate') {
     const standard=custom?.price ?? price.price;
     const pro=pricingData.salespeople?.find(p=>p.id===pricingSalesId)?.intakeVersion==='pro' && pricingSalesId!=='pricing_independent';
@@ -3290,11 +3298,15 @@ async function persistSalespersonPrice(form,variantId,price) {
   buttons.forEach(button=>button.disabled=true);result.textContent='Saving...';
   try {
     const noReportPrice=form.elements.noReportPrice ? Math.round(Number(form.elements.noReportPrice.value)*100) : undefined;
-    await api('/api/admin/pricing',{method:'POST',body:{salesUserId,variantId,price,noReportPrice}});
+    const rates=Array.from(form.querySelectorAll('[data-rate-id]'),input=>({variantId:input.dataset.rateId,price:Math.round(Number(input.value)*100)}));
+    const body=rates.length?{salesUserId,rates}:{salesUserId,variantId,price,noReportPrice};
+    await api('/api/admin/pricing',{method:'POST',body});
     if(me?.id!==owner) return;
     if(noReportPrice!==undefined) (pricingData.noReportPrices ??= {})[salesUserId]=noReportPrice;
-    pricingData.overrides=pricingData.overrides.filter(item=>item.sales_user_id!==salesUserId || item.variant_id!==variantId);
-    if(price!==null) pricingData.overrides.push({sales_user_id:salesUserId,variant_id:variantId,price});
+    for(const rate of rates.length?rates:[{variantId,price}]){
+      pricingData.overrides=pricingData.overrides.filter(item=>item.sales_user_id!==salesUserId || item.variant_id!==rate.variantId);
+      if(rate.price!==null) pricingData.overrides.push({sales_user_id:salesUserId,variant_id:rate.variantId,price:rate.price});
+    }
     if(view==='pricing' && pricingSalesId===salesUserId) {
       // Replace only this card so unsaved prices in other cards stay intact.
       const holder=document.createElement('div');holder.innerHTML=renderPricing();
@@ -3306,7 +3318,7 @@ async function persistSalespersonPrice(form,variantId,price) {
 }
 async function saveSalespersonPrice(event,variantId) {
   event.preventDefault();
-  const price=Math.round(Number(event.target.elements.price.value)*100);
+  const price=event.target.elements.price ? Math.round(Number(event.target.elements.price.value)*100) : undefined;
   await persistSalespersonPrice(event.target,variantId,price);
 }
 Object.assign(window,{loadPricing,selectPricingSalesperson,selectPricingVariant,saveSalespersonPrice});

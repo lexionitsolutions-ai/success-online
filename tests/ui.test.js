@@ -1278,3 +1278,13 @@ test('back office queue groups both approval decisions with ready cases without 
   assert.match(html,/<strong>3<\/strong>/);
   assert.doesNotMatch(html,/<\/article>,/);
 });
+
+test('Passport and Domicile show a single update button per service with independent rates',()=>{
+  const {run}=client();
+  run(`me={role:'admin'};pricingSalesId='sales';pricingData={salespeople:[{id:'sales',name:'Sales',active:true,intakeVersion:'pro'}],overrides:[{sales_user_id:'sales',variant_id:'passport0',price:12345}],prices:['passport','domicile-certificate'].flatMap(slug=>(slug==='passport'?IntakeRules.bands:['Without affidavit charges','With affidavit charges']).map((name,i)=>({variant_id:slug+i,service_slug:slug,service_name:slug,variant_name:name,price:10000})))};`);
+  const html=run('renderPricing()');
+  assert.equal(html.match(/Update prices/g).length,2);
+  assert.equal(html.match(/data-rate-id=/g).length,5);
+  assert.match(html,/value="123.45"/);
+  for(const label of ['Under 18','18 to 60','Above 60','Without affidavit charges','With affidavit charges'])assert.ok(html.includes(label+' (Rs.)'));
+});
